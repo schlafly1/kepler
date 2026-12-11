@@ -1,0 +1,11 @@
+work/
+__pycache__/
+*.pyc
+# LaTeX build products
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+# but keep the logs of the proof passes
+!inequalities/results/*.log

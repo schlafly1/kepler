@@ -1,0 +1,12 @@
+Architecture:                            aarch64
+CPU(s):                                  20
+Model name:                              Cortex-A725
+Mem:              78           1          71           0           6          77
+Swap:             16           0          16
+6.18.58.1-microsoft-standard-WSL2
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU), 24576 MiB, 621.47
+realfp 95ae5a2 2026-12-10
+Lean (version 4.36.0, aarch64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+   "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+flyspeck 3294871 2026-10-13

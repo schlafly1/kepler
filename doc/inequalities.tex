@@ -1,0 +1,517 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{alltt}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\realfp}{\code{realfp}}
+\newcommand{\igrid}{\code{interval\_grid}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{The Flyspeck nonlinear inequalities in Lean 4:\\
+a 13-hour verification on one workstation}
+\author{Roger Schlafly}
+\date{Draft of 11 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The formal proof of the Kepler conjecture (Flyspeck) rests on a list of
+nonlinear real inequalities in at most six variables. Their verification in
+HOL Light took about 5,000 processor-hours. We re-verified the complete list,
+the 812 records of the Flyspeck file \code{prep.hl}, in Lean~4 with the
+\realfp{} library, on a single 20-core workstation with one GPU. All 812
+records are proved, with no \code{sorry}. The run took 133 CPU-hours and 13.1
+hours of elapsed time, with a peak of 22.3~GB of memory for the largest
+record. That is about 38 times less processor time and about 12 times less
+elapsed time than the original. A second pass re-checked every certificate on
+the CPU alone in 76 CPU-hours, so the result does not depend on the GPU.
+The comparison is not like for like: the original proofs are checked by the
+HOL Light kernel, whereas ours rely on compiled code, and our statements are a
+mechanical translation that has not been proved equivalent to the HOL Light
+originals. We state exactly what is trusted, and we describe the changes of
+formulation and the proof techniques that made the run feasible.
+\end{abstract}
+
+\section{Background}
+
+Flyspeck~\cite{flyspeck} is the formal verification of Hales's proof of the
+Kepler conjecture~\cite{hales}. It reduces the conjecture to three
+computations: the classification of tame planar graphs, about 43,000 linear
+programs, and a list of nonlinear inequalities. The inequalities bound
+functions built from square roots, arctangents and rational functions of the
+squared edge lengths $x_1,\dots,x_6$ of a simplex. A typical one says that on
+a box, at least one of several expressions is negative.
+
+In HOL Light the inequalities were proved by Solovyev's formal interval
+arithmetic with Taylor bounds~\cite{solovyev}. The file
+\code{nonlinear/prep.hl} of the Flyspeck sources~\cite{flyspeckrepo} holds
+the 812 preprocessed records that suffice for the theorem
+\code{the\_nonlinear\_inequalities}. During verification they are partitioned
+further into more than 23,000 cases. The published cost is about 5,000
+processor-hours, run on 32 cores in about 156 hours~\cite{flyspeck}.
+
+\realfp~\cite{realfp} is a library for real-number inequalities in
+Lean~4~\cite{lean4} with Mathlib~\cite{mathlib}. Its tactic \igrid{} searches
+for a subdivision of the box on which interval arithmetic proves the goal,
+writes that subdivision to a certificate, and then checks the certificate.
+The search runs outside Lean in a C program, on the CPU or on a GPU, in 64-bit
+floating point with directed rounding. Only the check is part of the proof.
+
+\section{Result}
+
+Table~\ref{tab:passes} gives the cost of the run. Elapsed time was 6.58~h for
+pass~A and 6.51~h for pass~B, 13.1~h in all; the sharp records ran alongside
+pass~B.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+ & Records & Summed wall time & CPU time & Peak memory \\
+\midrule
+Pass A (4 at a time, 600 s limit) & 753 & 17.17 h & 75.64 h & 5.2 GB \\
+Pass B (1 at a time, 3600 s limit) & 53 & 6.51 h & 56.76 h & 22.3 GB \\
+Zero-term fix (Section~\ref{sec:zero}) & 1 & 9 s & & \\
+Sharp records (Section~\ref{sec:sharp}) & 5 & 0.88 h & 0.87 h & 18.1 GB \\
+\midrule
+Total & 812 & 24.55 h & 133.3 h & 22.3 GB \\
+\bottomrule
+\end{tabular}
+\caption{The run. Wall time is summed over records; four records ran in
+parallel in pass~A.}
+\label{tab:passes}
+\end{table}
+
+Of the 812 records, 771 are distinct statements. The other 41 are exact
+copies (35 groups, mostly in the family OXLZLEZ~6346351218). Copies were run
+like any other record, and 36 of them found their certificate in the cache and
+only re-checked it.
+
+Per-record wall time has median 29~s, 90th percentile 327~s, 99th percentile
+886~s and maximum 1,975~s; 515 records finished in under a minute. Per-record
+peak memory has median 3.8~GB (mostly Mathlib and the Lean process itself) and
+90th percentile 4.9~GB; 13 records needed more than 8~GB.
+
+The search evaluated $9.2\times10^{9}$ boxes and kept $2.56\times10^{9}$
+leaves. The certificates total 1.84~GB. Search took 18.2~h of the summed wall
+time and certificate checking 3.4~h. The rest is Lean start-up, the import of
+Mathlib and elaboration.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Family & Records & Wall & CPU & Boxes & Peak memory \\
+\midrule
+OXLZLEZ & 230 & 10.32 h & 67.49 h & $1.23\times10^{9}$ & 5.2 GB \\
+numeric identifiers & 230 & 3.48 h & 19.66 h & $3.97\times10^{9}$ & 5.4 GB \\
+QITNPEA & 26 & 3.19 h & 17.19 h & $1.45\times10^{9}$ & 11.0 GB \\
+GLFVCVK4 & 82 & 1.85 h & 10.66 h & $2.51\times10^{8}$ & 5.5 GB \\
+ZTGIJCF4 & 162 & 1.24 h & 4.65 h & $7.65\times10^{7}$ & 5.1 GB \\
+TEWNSCJ & 2 & 0.62 h & 3.83 h & $3.39\times10^{8}$ & 11.3 GB \\
+FHBVYXZ & 6 & 0.76 h & 2.48 h & $5.87\times10^{8}$ & 12.6 GB \\
+IXPOTPA & 2 & 0.72 h & 1.18 h & $6.35\times10^{8}$ & 22.3 GB \\
+\bottomrule
+\end{tabular}
+\caption{The eight most expensive families of records.}
+\label{tab:families}
+\end{table}
+
+Table~\ref{tab:families} shows where the time went. The family OXLZLEZ takes
+half of all processor time. Its expressions are long, so each box is
+expensive, although the box count is modest.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Record & Wall & Peak memory & Boxes & Certificate & Check \\
+\midrule
+QZECFIC wt0 corner (sharp) & 1,975 s & 18.1 GB & 28 & & \\
+IXPOTPA split 0/2 & 1,617 s & 22.3 GB & $3.55\times10^{8}$ & 133 MB & 201 s \\
+TEWNSCJ split 0/2 & 1,339 s & 11.3 GB & $1.92\times10^{8}$ & 53 MB & 80 s \\
+QITNPEA 5400790175 b split 3/4 & 1,140 s & 10.7 GB & $2.84\times10^{8}$ & 88 MB & 114 s \\
+IXPOTPA split 1/2 & 978 s & 13.6 GB & $2.80\times10^{8}$ & 101 MB & 144 s \\
+FHBVYXZ b split 1/2 & 964 s & 12.6 GB & $2.45\times10^{8}$ & 73 MB & 96 s \\
+\bottomrule
+\end{tabular}
+\caption{The slowest records. The checks in this table ran on the GPU.}
+\label{tab:slow}
+\end{table}
+
+The slowest record of all (Table~\ref{tab:slow}) needs almost no search. Its
+time is Lean elaboration of a symbolic derivative
+(Section~\ref{sec:sharp}).
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Search engine & Records & Wall & CPU & Boxes \\
+\midrule
+CPU (includes the sharp records) & 706 & 17.73 h & 104.51 h & $2.68\times10^{9}$ \\
+GPU & 68 & 6.49 h & 28.26 h & $6.52\times10^{9}$ \\
+certificate cache (duplicates) & 36 & 0.33 h & 0.48 h & \\
+none (closed statements) & 2 & & & \\
+\bottomrule
+\end{tabular}
+\caption{Records by search engine. Both engines use 64-bit floating point.}
+\label{tab:engines}
+\end{table}
+
+The GPU handled 9\% of the records and 71\% of the boxes
+(Table~\ref{tab:engines}). The certificate check ran on the CPU for 591
+records and on the GPU for 219.
+
+\section{Comparison with the original}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & Flyspeck (HOL Light, 2014) & This work \\
+\midrule
+Processor time & about 5,000 h & 133 h \\
+Elapsed time & about 156 h on 32 cores & 13.1 h on 20 cores and one GPU \\
+Proof checker & HOL Light kernel & Lean kernel and compiled checker \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ratio is 38 in processor time and 12 in elapsed time. Three things qualify
+it. The hardware is twelve years newer. The trust base is weaker
+(Section~\ref{sec:trust}). The elapsed time could be lower, because pass~B ran
+one record at a time although most of its records need under 12~GB.
+
+The gain in method comes from three sources. The search is untrusted and runs
+in native floating point, so only the final subdivision is checked. The check
+itself is compiled code, not kernel inference. The certificate format prunes
+with centred forms and monotonicity, so fewer boxes are needed than a plain
+bisection would use.
+
+\section{Setup}
+
+\paragraph{Hardware.} One workstation: an NVIDIA RTX Spark N1X, which has a
+20-core Arm CPU (Cortex-X925 and Cortex-A725 cores) and a 24~GB GPU, with
+102~GB of RAM, under Windows~11. All computation ran in WSL~2 (Ubuntu 26.04,
+kernel 6.18.58.1), which was given 80~GB of RAM and 16~GB of swap.
+
+\paragraph{Software.} Lean 4.36.0; Mathlib at revision \code{fc4f59e}
+(v4.36.0); \realfp{} at revision \code{95ae5a2} (10 December 2026); Flyspeck
+at revision \code{3294871}; CUDA 13.1.
+
+\paragraph{Availability.} The translator, the scripts, the 812 Lean files, the
+logs and a table with one row per record are in the folder
+\code{inequalities} of the repository
+\url{https://github.com/schlafly1/kepler}, with step-by-step instructions for
+reproducing the run. The certificates (1.84~GB) are not stored; the search
+regenerates them.
+
+\section{Translation}
+
+Each record becomes one Lean file holding one theorem. A Python translator of
+about 300 lines parses the HOL Light term and emits the Lean statement. A
+preamble of 239 lines defines the Flyspeck functions in Lean. A record looks
+like this, abridged:
+
+\begin{alltt}\small
+theorem p_7550003505_0_1_1 : \(\forall\) x1 \(\in\) Set.Icc (4:\(\R\)) (3969/625), ... ,
+    (... + flat_term2_234_x 0 4 4 x1 x2 x3 x4 x5 x6 * (-1)) < 0 \(\lor\)
+    eulerA_x x1 x2 x3 x4 x5 x6 < 0 \(\lor\)
+    delta_234_x 4 4 4 x1 x2 x3 x4 x5 x6 < 0 \(\lor\) ... := by
+  intro x1 hx1 x2 hx2 x3 hx3 x4 hx4 x5 hx5 x6 hx6
+  simp only [unit6, proj_x1, ..., edge2_flatD_x1_eq]
+  interval_grid (split := widest)
+\end{alltt}
+
+The following details of the translation matter.
+
+\begin{description}
+\item[Fixed variables.] A variable whose lower and upper bounds coincide is
+substituted by its value. Two records fix all six variables. They become
+closed statements and are proved by the tactic \realfp.
+\item[Irrational bounds.] Bounds such as \code{sqrt8}, \code{2*hminus} or
+\code{const1} are rounded outward to $10^{-9}$, so the Lean box contains the
+Flyspeck box and the Lean statement is slightly stronger.
+\item[The constant \code{hminus}.] Flyspeck defines it as a root of an
+equation. It is translated to an extra variable \code{hm} ranging over
+$[1.2317544220903,\,1.2317544220904]$, and the tactic is told
+\code{(param := hm)} so that it never splits on it. This accounts for the 64
+seven-variable records.
+\item[Dihedral angles.] The function \code{dih\_x} is written in arctangent
+form, which is what the interval engine handles.
+\item[The function \code{matan}.] It is expanded to
+$\arctan(\sqrt{x})/\sqrt{x}$ where the argument is positive.
+\item[Long polynomials.] The polynomials \code{cayleyR6u} and
+\code{cayleytr6u} are generated from the HOL Light text, not typed by hand.
+\end{description}
+
+\section{Shortcuts and tricks}
+
+\subsection{A closed form for \code{edge2\_flatD\_x1}}
+
+This was the largest single gain. Fifteen records (family 7550003505) failed
+in every earlier attempt, even with $2\times10^{10}$ boxes and 77~GB.
+
+The cause was one definition. The function \code{edge2\_flatD\_x1} is the
+root of a quadratic whose coefficients were written through the polynomial
+$\Delta$ (\code{delta\_x}) evaluated at $x_1=0$, $1$ and $-1$. The leading
+coefficient equals $x_4$ exactly, but its interval enclosure contained zero on
+all but tiny boxes, so the quotient could not be bounded.
+
+Three lemmas proved by the tactic \code{ring} give the closed form
+\begin{align*}
+\code{edge2\_flatD\_x1}(d,x_2,\dots,x_6) = \frac{1}{2x_4}\Bigl(
+ & x_4(x_2+x_3-x_4+x_5+x_6) + (x_2-x_3)(x_5-x_6) \\
+ & + \sqrt{\upsilon(x_2,x_3,x_4)\,\upsilon(x_4,x_5,x_6) - 4x_4d}\,\Bigr),
+\end{align*}
+where $\upsilon$ is Flyspeck's \code{ups\_x}, and the simplification set uses
+this lemma in place of the definition. The 15 records then prove in 48 to
+80~s each with about 5~GB (previously 1,190 to 1,800~s, or a timeout).
+
+The general lesson: when a record needs absurdly many boxes, look at the
+interval width of each subexpression before adding memory or time.
+
+\subsection{Splitting the widest variable}
+
+With the option \code{(split := widest)}, \igrid{} bisects the variable with
+the widest interval instead of taking the variables in rotation. On the
+record QITNPEA 5400790175~b split~0/4 the certificate fell from about 200
+million leaves to 11 million. All records use this option.
+
+\subsection{A CPU probe before the GPU}
+
+Compiling the GPU kernel for a long expression takes about 180~s per record,
+for a few seconds of GPU work. With the setting
+\code{RFG\_FAST\_PROBE=50000000} the tool first tries $5\times10^{7}$ boxes on
+the CPU and only then moves to the GPU. Mid-sized records finish in the
+probe. Kernels are cached per expression, but sibling records have different
+expressions and do not share them.
+
+\subsection{Two passes}
+
+Pass~A runs four records at a time with a 600~s limit. Pass~B reruns the
+timeouts one at a time with a 3600~s limit. Heavy records can take 10 to
+22~GB, and the GPU serves one search at a time, so they should not run in
+parallel. Pass~A proved 753 records; 53 timed out and 6 failed. Pass~B proved
+all 53.
+
+\subsection{Certificate cache}
+
+The tool stores each certificate under a hash of the problem. Duplicate
+records and reruns reuse it. The cache also allows the proofs to be replayed
+later without the search (Section~\ref{sec:replay}).
+
+\subsection{A term with weight zero}\label{sec:zero}
+
+The record QZECFIC wt0 sqrt8 failed after $9.6\times10^{8}$ boxes. Its
+statement contains a term of the form $\ell\cdot 0\cdot g$, where $g$
+(Flyspeck's \code{dih\_x\_div\_sqrtdelta\_posbranch}) is singular at a corner
+of the box. The enclosure of $g$ is unbounded there, and unbounded times zero
+is not zero in interval arithmetic. Adding the lemmas \code{mul\_zero} and
+\code{zero\_mul} to the simplification set removes the term. The record then
+proves in 9~s with 494 boxes.
+
+\subsection{Small items}
+
+Bounds containing \code{const1} are rounded like the other irrational bounds;
+three records were untranslatable before. The tactic cannot prove
+$0<\sqrt{E}$ directly, so we prove $0<E$ and apply Mathlib's
+\code{Real.sqrt\_pos}. The runner skips records that already have a status
+file, so a rerun only repeats failures.
+
+\section{Sharp inequalities}\label{sec:sharp}
+
+Five records are equalities at one point of the box: GRKIBMP B V2, OMKYNLT
+3336871894, TSKAJXY-RIBCYXU sharp, TSKAJXY-IYOUOBF sharp v2 and QZECFIC wt0
+corner. No subdivision can prove them, because the margin goes to zero.
+
+Flyspeck handles them by monotonicity (file \code{sharp.hl}), and we follow
+the same plan in Lean.
+
+\begin{enumerate}
+\item \emph{Corner.} Prove the exact identity at the sharp point by hand.
+This needs exact values such as
+$\operatorname{dih}(4,4,4,4,4,4)=\arccos(1/3)$ and
+$\arctan(\sqrt2/4)=\pi/2-\arccos(1/3)$.
+\item \emph{Corner box.} On a small box next to the sharp point, show that the
+function is monotone in each relevant variable. Each partial derivative is
+given with a \code{HasDerivAt} proof term, and its sign is proved by \igrid.
+Mathlib's lemmas \code{antitoneOn\_of\_deriv\_nonpos} and
+\code{monotoneOn\_of\_deriv\_nonneg} then carry the inequality from the corner
+to the box.
+\item \emph{Rest.} On the remainder of the domain the inequality has a margin
+and \igrid{} proves it as usual.
+\end{enumerate}
+
+A Python generator writes the Lean file. It parses the record and the
+preamble definitions, differentiates symbolically, and emits both the
+derivative and its Mathlib proof term. It also evaluates the derivative
+numerically to choose the bounds.
+
+Two problems had to be solved to make this feasible. The first is elaboration
+time. The tactic normalizes its goal with \code{ring\_nf}, which is
+superlinear in the size of the expression, and a whole derivative of a
+Flyspeck function is very large. The generator therefore bounds the
+derivative of each summand separately and adds the bounds with
+\code{linarith}. This cut the record RIBCYXU from 1,523~s to 561~s and IYOUOBF
+from 1,134~s to 553~s. The second is powers. Proving the derivative of a
+square separately at every occurrence was slow; a single lemma for the power
+rule replaced it. QZECFIC wt0 corner then went from a timeout at 3,000~s to a
+proof in 1,975~s.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Sharp record & Wall & Peak memory \\
+\midrule
+GRKIBMP B V2 & 13 s & 4.0 GB \\
+OMKYNLT 3336871894 & 56 s & 4.8 GB \\
+TSKAJXY-RIBCYXU sharp & 561 s & 9.7 GB \\
+TSKAJXY-IYOUOBF sharp v2 & 553 s & 10.5 GB \\
+QZECFIC wt0 corner & 1,975 s & 18.1 GB \\
+\bottomrule
+\end{tabular}
+\caption{The sharp records. Almost all of the time is Lean elaboration, not
+search.}
+\label{tab:sharp}
+\end{table}
+
+\section{What is trusted}\label{sec:trust}
+
+\begin{itemize}
+\item \emph{Lean's kernel and the standard axioms} \code{propext},
+\code{Classical.choice} and \code{Quot.sound}.
+\item \emph{Compiled evaluation} (\code{native\_decide}). The certificate
+checker is a Lean function over 64-bit interval arithmetic, executed as
+compiled code. This trusts the Lean compiler, the C compiler and the
+floating-point rounding behaviour of the machine. The proof that the checker
+is sound is ordinary Lean and is checked by the kernel.
+\item \emph{The GPU check.} In passes A and B, the larger certificates were
+checked on the GPU, which adds an axiom for 219 records.
+Section~\ref{sec:replay} removes it by re-checking everything on the CPU.
+\item \emph{The translation.} The Lean definitions of the Flyspeck functions
+are transcriptions of the HOL Light definitions. They have not been proved
+equal to them, and no tool connects the two systems. An error in a definition
+would make a Lean theorem say something other than the Flyspeck record. Most
+definitions are exercised by many records, which gives some protection against
+errors that make statements false, but none against errors that make them
+weaker.
+\item \emph{Sufficiency.} That these 812 records imply
+\code{the\_nonlinear\_inequalities} is proved in HOL Light, not in Lean.
+\end{itemize}
+
+The search program, the GPU kernels and the cache are not trusted. A wrong
+certificate fails the check.
+
+\section{CPU-only replay}\label{sec:replay}
+
+To remove the GPU from the trust base, all 812 final files were checked again
+with the checker forced to the CPU, using the certificates saved by the
+earlier passes. No search ran. Each file ends with \code{\#print axioms}.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Records proved & 812 of 812 \\
+\code{sorry} or errors in the logs & none \\
+Records using the GPU-check axiom & none \\
+Summed wall time & 14.9 h \\
+CPU time & 76.3 h \\
+Elapsed (4 at a time) & about 4.5 h \\
+Certificate checking & 11.2 h of the wall time \\
+Peak memory & 18.1 GB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Per-record wall time has median 16~s, 90th percentile 105~s and 99th
+percentile 1,087~s. The slowest record is IXPOTPA split 0/2 at 3,935~s, of
+which 3,717~s is the check of its 133~MB certificate (201~s on the GPU).
+
+For 810 records the axioms reported are the three standard ones and the
+\code{native\_decide} axioms of the record itself. The two closed records use
+only the three standard axioms.
+
+One record, QZECFIC wt0 corner, hung at start-up in the parallel run: it used
+2~s of processor time in its 7,200~s limit. Rerun alone it proved in
+1,401~s. The cause was not investigated.
+
+So the full result holds without the GPU. Counting both the original passes
+and this replay, the cost is at most $133+76=209$ CPU-hours, which is still 24
+times less than the original.
+
+\section{History}
+
+The result took three runs over six days.
+
+\begin{description}
+\item[Run 1] (6 to 8 December 2026). 768 of 812 records proved in 26.8~h of
+machine time.
+\item[Run 2] (9 December). Samples and diagnosis. It found the gain from
+splitting the widest variable, the cost of kernel compilation and the CPU
+probe, added the definitions based on \code{matan}, and solved the family
+7550003505 with the closed form.
+\item[Run 3] (10 and 11 December). The full run reported here: 812 of 812.
+\end{description}
+
+Of the 44 records open after run~1, 15 needed the closed form, 12 the
+\code{matan} definitions (two of these also needed
+Sections~\ref{sec:zero} and~\ref{sec:sharp}), 8 were translator fixes, 4 were
+the sharp records held out from the start, and 5 closed with the widest split
+and a longer limit.
+
+\section{Open points}
+
+\begin{itemize}
+\item Connect the Lean definitions to the HOL Light ones, by a mechanical
+translation of the definitions or by importing them.
+\item Prove in Lean that the 812 records imply the main nonlinear statement.
+\item The remaining Flyspeck computations: the linear programs and the
+classification of tame graphs.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{hales}
+T.~C. Hales, \emph{A proof of the Kepler conjecture}, Annals of Mathematics
+\textbf{162} (2005), 1065--1185.
+
+\bibitem{flyspeck}
+T.~Hales, M.~Adams, G.~Bauer, T.~D. Dang, J.~Harrison, L.~T. Hoang,
+C.~Kaliszyk, V.~Magron, S.~McLaughlin, T.~T. Nguyen, Q.~T. Nguyen,
+T.~Nipkow, S.~Obua, J.~Pleso, J.~Rute, A.~Solovyev, T.~H.~A. Ta, N.~T. Tran,
+T.~D. Trieu, J.~Urban, K.~Vu and R.~Zumkeller, \emph{A formal proof of the
+Kepler conjecture}, Forum of Mathematics, Pi \textbf{5} (2017), e2.
+arXiv:1501.02155.
+
+\bibitem{solovyev}
+A.~Solovyev and T.~C. Hales, \emph{Formal verification of nonlinear
+inequalities with Taylor interval approximations}, NASA Formal Methods 2013,
+Lecture Notes in Computer Science 7871, Springer, 2013, 383--397.
+
+\bibitem{flyspeckrepo}
+The Flyspeck project, \url{https://github.com/flyspeck/flyspeck}.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming
+language}, CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021,
+625--635.
+
+\bibitem{mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, Proceedings of
+CPP 2020, ACM, 2020, 367--381.
+
+\bibitem{realfp}
+R.~Schlafly, \emph{realfp}, \url{https://github.com/schlafly1/realfp}.
+
+\end{thebibliography}
+
+\end{document}
