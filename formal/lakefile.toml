@@ -1,0 +1,23 @@
+name = "kepler"
+version = "0.1.0"
+defaultTargets = ["KeplerTame", "Kepler"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+# The tame graph classification: no Mathlib; compiled to native code so that the
+# enumeration runs at full speed inside `native_decide`.
+[[lean_lib]]
+name = "KeplerTame"
+precompileModules = true
+
+# The statement of the Kepler conjecture and the skeleton of its proof.
+[[lean_lib]]
+name = "Kepler"
+
+# Statistics of the enumeration (not part of the proof).
+[[lean_exe]]
+name = "tame_stats"
+root = "TameStats"
