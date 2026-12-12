@@ -1,6 +1,6 @@
 name = "kepler"
 version = "0.1.0"
-defaultTargets = ["KeplerTame", "Kepler"]
+defaultTargets = ["KeplerTame", "TameProofs", "Kepler"]
 
 [[require]]
 name = "mathlib"
@@ -16,6 +16,10 @@ precompileModules = true
 # The statement of the Kepler conjecture and the skeleton of its proof.
 [[lean_lib]]
 name = "Kepler"
+
+# Proofs about the enumeration (no computation; not compiled to native code).
+[[lean_lib]]
+name = "TameProofs"
 
 # Statistics of the enumeration (not part of the proof).
 [[lean_exe]]

@@ -15,10 +15,10 @@ is not yet in Lean; nothing else in this project uses `sorry`.
 | Item | Status |
 |---|---|
 | `KeplerConjecture` | stated (`Kepler.Statement`) |
-| `Tame.TameClassification` | stated; proved from the computation and one open lemma |
+| `Tame.TameClassification` | proved (`tame_classification` below) |
 | `Tame.tameEnumArchive` | proved (`KeplerTame.Computation`, by `native_decide`) |
 | `Tame.tameMaxGon` | proved (`KeplerTame.MaxGon`) |
-| `tameEnumComplete` | `sorry`: proved in Isabelle, to be ported |
+| `Tame.tameEnumComplete` | proved (`TameProofs.Completeness`) |
 | `NonlinearInequalities` | `sorry`: the definition itself is missing, see below |
 | `nonlinear_inequalities` | `sorry`: see below |
 | `kepler_of_tame_and_nonlinear` | `sorry`: the body of the Flyspeck proof |
@@ -26,17 +26,15 @@ is not yet in Lean; nothing else in this project uses `sorry`.
 import Kepler.Statement
 import KeplerTame.Computation
 import KeplerTame.MaxGon
+import TameProofs.Completeness
 
 namespace Kepler
 
 /-! ### The tame graph classification -/
 
-/-- The pruned enumeration loses no tame graph.  Proved in Isabelle (`TameEnum_comp`). -/
-theorem tameEnumComplete : Tame.TameEnumComplete := sorry
-
 /-- Every tame plane graph is isomorphic to one of the 19,715 graphs of the archive. -/
 theorem tame_classification : Tame.TameClassification :=
-  Tame.tameClassification_of tameEnumComplete Tame.tameMaxGon Tame.tameEnumArchive
+  Tame.tameClassification_of Tame.tameEnumComplete Tame.tameMaxGon Tame.tameEnumArchive
 
 /-! ### The nonlinear inequalities
 
