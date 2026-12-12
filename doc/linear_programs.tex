@@ -1,0 +1,508 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{alltt}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\realfp}{\code{realfp}}
+\newcommand{\main}{\code{main}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{The Flyspeck linear programs in Lean 4:\\
+42,501 infeasibility certificates checked in three minutes}
+\author{Roger Schlafly}
+\date{Draft of 11 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The formal proof of the Kepler conjecture (Flyspeck) eliminates each of 19,715
+tame planar graphs by linear programming. Flyspeck reports about 15 hours for
+the verification of these linear programs in HOL Light. We regenerated all of
+them from Flyspeck's own model, in exact rational arithmetic with interval
+enclosures for the irrational constants, and checked in Lean~4 with the
+\realfp{} library that every one is infeasible. There are 42,501 linear
+programs, each with 660 to 1,111 variables and 1,126 to 2,217 rows. On one
+20-core workstation the search for the case splits and certificates took 31
+minutes, and Lean checked all certificates in 3 minutes 18 seconds, with no
+\code{sorry}. For every graph there is one Lean theorem: each linear program
+of the graph is infeasible for every choice of real data inside the stated
+intervals. The result is narrower than Flyspeck's. The certificate check
+relies on compiled code (\code{native\_decide}); the exhaustiveness of the
+case splits and the correspondence between the linear programs and sphere
+packings are not proved in Lean. We state exactly what is checked and what is
+trusted.
+\end{abstract}
+
+\section{Background}
+
+Flyspeck~\cite{flyspeck} is the formal verification of Hales's proof of the
+Kepler conjecture~\cite{hales}. The proof reduces the conjecture to three
+computations: the classification of tame planar graphs, a list of nonlinear
+inequalities, and a family of linear programs. A companion manuscript treats
+the nonlinear inequalities. This one treats the linear programs.
+
+A counterexample to the Kepler conjecture would give rise to a tame graph
+together with real quantities attached to its nodes, edges and faces: lengths,
+angles, solid angles and so on. These quantities satisfy linear relations, and
+the nonlinear inequalities supply further linear relations between them.
+Flyspeck's archive lists 19,715 tame graphs. For each one, the linear
+relations are collected into a linear program, and the proof shows that the
+program has no solution that also satisfies the condition for a
+counterexample. When the program does have such a solution, the case is
+divided, for example according to whether a certain edge is shorter or longer
+than 2.25, and each part gets its own, stronger, linear
+program~\cite{haleslp}.
+
+In Flyspeck the linear programs were solved with GLPK, and their dual
+solutions were turned into HOL Light proofs by Solovyev and
+Hales~\cite{solovyev}. The Flyspeck sources state that this verification takes
+about 15 hours (on a 2~GHz Mac mini with 2~GB of memory).
+
+\realfp{} is a Lean~4 library for proofs by certified numerical computation.
+Its linear programming module checks a certificate of infeasibility: a vector
+of floating-point dual multipliers, verified in outward-rounded interval
+arithmetic.
+
+\section{The linear programs}
+
+\subsection{The model}
+
+Flyspeck states the linear programs in one model file in the GNU MathProg
+language (the files \code{head.mod} and \code{body.mod} in the folder
+\code{formal\_lp/glpk}, about 1,000 lines). A small data file describes a case: the graph, and for each face, node
+and edge the sets it belongs to. GLPK instantiates the model for that case.
+
+The model has 20 families of variables, among them
+\begin{itemize}
+\item \code{yn[i]}, the distance of node $i$ from the origin, in $[2,2.52]$;
+\item \code{ye[i,j]}, the length of an edge, in $[2,3]$;
+\item \code{azim[i,j]}, an angle at node $i$ in face $j$, in $[0,\pi]$;
+\item \code{sol[j]} and \code{tau[j]}, the solid angle and a weighted excess
+of face $j$;
+\item \code{ln[i]}, a linear function of \code{yn[i]}, in $[0,1]$.
+\end{itemize}
+Every variable has finite bounds. The rows are of three kinds: linear
+identities (for example, the angles around a node sum to $2\pi$), definitions
+of the sets of a case (an edge in the set of short edges has length at most
+2.25), and 123 families of linear inequalities that come from the nonlinear
+inequalities and hold for the faces of a given type.
+
+One row, called \main, is the condition for a counterexample:
+\[ \sum_{i} \code{ln[i]} \;\ge\; 12 . \]
+A case is eliminated when the linear program including \main{} is infeasible.
+
+\subsection{The constants}
+
+The model contains four irrational constants: $\pi$, $\sqrt8$,
+$\mathrm{sol}_0 = 3\arccos(1/3)-\pi$, and
+$\rho_{218} = 1 + (\mathrm{sol}_0/\pi)\,(1-(2.52-2.18)/0.52)$. The model file
+gives them as 17-digit decimals. They occur as right-hand sides ($2\pi$,
+$4\pi$, $\pi+\mathrm{sol}_0$, $\sqrt8$) and as coefficients of variables
+($1+\mathrm{sol}_0/\pi$, $\mathrm{sol}_0/\pi$, $\rho_{218}$). All other
+numbers in the model are decimal literals with a few digits, which are exact
+rationals.
+
+\subsection{Case splitting}
+
+We ported the branching of Flyspeck's \code{lpproc.ml} and \code{hard\_lp.ml}
+to Python. A node of the case tree is solved as a linear program without
+\main, maximising the sum of the \code{ln[i]}. If the maximum is at most
+11.9999 (Flyspeck's threshold) or the program is infeasible, the node is a
+leaf. Otherwise it is split:
+\begin{itemize}
+\item a quadrilateral face into 5 cases, a pentagon into 11, a hexagon into 7,
+according to which diagonals are short;
+\item a triangle into two cases, by whether its edge lengths sum to at most or
+at least 6.25;
+\item a node into two cases, by \code{yn} at 2.18 or at 2.36;
+\item an edge into two cases, by \code{ye} at 2.25.
+\end{itemize}
+For 15 graphs that Flyspeck lists as hard, the choice of the triangle, node or
+edge to split follows Flyspeck's heuristic, which compares the angles in the
+solution of the linear program with the angles computed from its lengths.
+
+A split changes the linear program in two ways. It adds the rows that define
+the case, and it turns on the inequality families that are valid only in that
+case. The second effect is what makes the children stronger than the parent.
+
+\section{Method}
+
+\subsection{Exact data}
+
+GLPK computes in floating point, so the coefficients it produces are rounded.
+In a first run we used them as they were. The checked statements were then
+about linear programs close to the intended ones, with $\pi$ replaced by a
+17-digit decimal.
+
+For the run reported here, every row is evaluated a second time, exactly. GLPK
+still instantiates the model: it determines which variables and rows exist for
+a case, which is integer work. A small evaluator (\code{lpexact.py}, 250
+lines) parses the bodies of the model's 174 row families and 23 variable
+declarations and evaluates each row in rational arithmetic. Decimal literals
+are exact rationals. The four irrational constants are rational intervals of
+half-width $10^{-13}$, and interval arithmetic carries them through sums,
+products and quotients.
+
+Two safeguards apply. Every exact coefficient, right-hand side and bound is
+compared with GLPK's floating-point value and must agree to $10^{-9}$, and the
+set of variables in each row must be the same, so an error in our parser would
+be noticed. And a Lean file, \code{Constants.lean}, proves that the four
+intervals contain the true constants. Those proofs use \realfp's
+kernel-checked interval tactic and depend on the three standard axioms only.
+
+On average a linear program has 236 interval entries. The rest of its roughly
+5,500 nonzero entries are exact rationals.
+
+\subsection{Certificates}
+
+Write a linear program as rows $a_i\cdot x \le b_i$ or $a_i\cdot x = b_i$ and
+bounds $l \le x \le u$. For any multipliers $y$ with $y_i \ge 0$ on the
+inequality rows, and $r = -A^{\mathsf T}y$, every feasible $x$ satisfies
+\[
+0 \;=\; \sum_i y_i\,(a_i\cdot x) + r\cdot x
+  \;\le\; \sum_i y_i b_i + \sum_j \max(r_j l_j,\; r_j u_j).
+\]
+If the right side is negative, there is no feasible $x$. This is the bound of
+Neumaier and Shcherbina~\cite{ns}. It does not require $A^{\mathsf T}y = 0$
+exactly, because the bounds on $x$ absorb the residual $r$, so a
+floating-point $y$ is enough.
+
+The vector $y$ comes from the search at no extra cost. The solver
+(HiGHS~\cite{highs}, through scipy) returns the dual solution of ``maximise
+the sum of \code{ln} without \main'', and that vector together with
+multiplier 1 on \main{} is a certificate. For 195 leaves the program is
+infeasible even without \main, the solver returns no duals, and \realfp's
+tool computes a certificate from a phase-one problem.
+
+\realfp{} evaluates the right side in outward-rounded binary64 interval
+arithmetic. With interval data the only change is that the entries of $A$ and
+$b$ enter as intervals. The statement proved is then about every real linear
+program whose data lie in the intervals.
+
+\subsection{The Lean statements}
+
+The linear programs of a graph are stored as one text file, and their
+certificates as another. The Lean file for a graph reads
+
+\begin{alltt}\small
+def L_100414090850_0 : Array IntLP :=
+  IntLP.parseMany (include_str "100414090850.c000.lps")
+
+theorem T_100414090850_0 : \(\forall\) D \(\in\) L_100414090850_0, \(\forall\) a b, D.Encl a b \(\to\)
+    \(\neg\) \(\exists\) x, D.inBox x \(\land\) D.feasibleWith a b x := by
+  realfp_lp (cert := "100414090850.c000.certs")
+\end{alltt}
+
+\code{IntLP} is \realfp's type of linear programs with interval data.
+\code{D.Encl a b} says that the real coefficients \code{a} and right-hand
+sides \code{b} lie in the intervals of \code{D}, \code{D.inBox x} that
+\code{x} satisfies the bounds, and \code{D.feasibleWith a b x} that \code{x}
+satisfies the rows with the data \code{a}, \code{b}. The tactic evaluates the
+check for all linear programs of the list in one \code{native\_decide}.
+
+A graph with more than 200 leaves is divided into chunks of 200, each with a
+theorem of this form in its own module. A further file imports the modules and
+combines the chunk theorems into one theorem about the concatenated list. This
+keeps the memory of a Lean process below 5~GB.
+
+\section{Results}
+
+\subsection{Hardware and software}
+
+The machine is a workstation with a 20-core Arm CPU (Cortex-X925 and
+Cortex-A725 cores), running Ubuntu 26.04 under WSL~2 with 80~GB of memory. No
+GPU was used. Software: Lean 4.36.0, Mathlib v4.36.0, \realfp{}
+\code{f237f42}, Flyspeck \code{3294871}, GLPK 5.0, scipy 1.18.1 (HiGHS).
+
+\subsection{The search}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lr}
+\toprule
+Graphs & 19,715 \\
+Graphs infeasible at the root & 19,237 \\
+Graphs that need splitting & 478 \\
+Linear programs solved (tree nodes) & 61,724 \\
+Leaves & 42,501 \\
+Largest tree & 8,874 leaves \\
+Greatest depth & 33 \\
+Leaves without a certificate & 0 \\
+\bottomrule
+\end{tabular}
+\caption{The case trees.}
+\label{tab:tree}
+\end{table}
+
+The splits were: 902 quadrilaterals, 88 pentagons, 13 hexagons, 5,250
+triangles, 5,234 nodes and 7,736 edges. Flyspeck reports a tree of similar
+size, about 43,000 linear programs.
+
+The trees are very uneven. Six graphs have more than 200 leaves
+(Table~\ref{tab:large}), and five of them account for 17,391 leaves.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Graph & Leaves & Time (one core) \\
+\midrule
+223336279535 & 8,874 & 1,867 s \\
+154005963125 & 3,120 & 712 s \\
+161847242261 & 2,899 & 720 s \\
+75641658977 & 1,741 & 344 s \\
+86506100695 & 757 & 244 s \\
+164470574315 & 281 & 66 s \\
+\bottomrule
+\end{tabular}
+\caption{The graphs with more than 200 leaves.}
+\label{tab:large}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lr}
+\toprule
+Elapsed, 18 processes & 31 min 24 s \\
+CPU, summed over graphs & 2.27 h \\
+\quad of which exact evaluation of the leaves & 1.28 h \\
+\quad of which certificate check in Python & 0.31 h \\
+Peak memory of a process & 0.15 GB \\
+\bottomrule
+\end{tabular}
+\caption{The search.}
+\label{tab:search}
+\end{table}
+
+The elapsed time is that of the largest graph, which runs on one core. The
+exact evaluation in Python (0.11~s per leaf) costs more than solving the
+linear programs, and was not optimised.
+
+\subsection{The linear programs}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+ & Smallest & Median & Largest \\
+\midrule
+Variables & 660 & 869 & 1,111 \\
+Rows & 1,126 & 1,684 & 2,217 \\
+\bottomrule
+\end{tabular}
+\caption{Size of the leaf linear programs.}
+\label{tab:size}
+\end{table}
+
+The text of the 42,501 linear programs takes 4.7~GB, about 110~KB each, and
+the certificates 1.2~GB. Neither is stored in the repository; they are
+regenerated in 31 minutes.
+
+The checked bound must be negative. Table~\ref{tab:margin} gives its
+distribution over the leaves. The weakest bounds sit at $10^{-4}$ because of
+the threshold 11.9999 in the search. The intervals for the constants have
+width $2\times10^{-13}$ and binary64 rounding is near $10^{-16}$, so neither
+is close to mattering.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lr}
+\toprule
+Weakest (closest to zero) & $-1.0\times10^{-4}$ \\
+Median & $-0.196$ \\
+Leaves with bound above $-10^{-3}$ & 453 \\
+Leaves with bound above $-10^{-2}$ & 3,951 \\
+\bottomrule
+\end{tabular}
+\caption{The checked bounds.}
+\label{tab:margin}
+\end{table}
+
+\subsection{The Lean check}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lr}
+\toprule
+Batch theorems & 19,800 \\
+Lean files & 225 (219 with batches, 6 that combine chunks) \\
+Files that pass & 225 \\
+Elapsed, 10 processes & 3 min 18 s \\
+Wall time, summed over files & 32 min \\
+CPU & 44 min \\
+Peak memory of a process & 4.6 GB \\
+\bottomrule
+\end{tabular}
+\caption{The Lean check.}
+\label{tab:lean}
+\end{table}
+
+That is 46~ms of wall time per linear program, including reading and parsing
+its text. There are no errors and no \code{sorry}. As a negative test,
+reversing the order of the certificates of one graph makes Lean reject the
+batch.
+
+\subsection{Comparison}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{p{0.52\textwidth}rl}
+\toprule
+ & Elapsed & Machine \\
+\midrule
+Flyspeck, HOL Light (as stated in its sources) & about 15 h & Mac mini, 2 GHz, 2 GB \\
+First run here: floating-point data, one theorem per linear program & 11 min 24 s & this workstation \\
+This run: exact interval data, one theorem per graph & 3 min 18 s & this workstation \\
+\bottomrule
+\end{tabular}
+\caption{Time to check the certificates.}
+\label{tab:compare}
+\end{table}
+
+The machines differ by many years and by the number of cores, so this is not a
+measurement of the methods. And the checks are not equivalent, as the next
+section explains. The fair conclusion is that the linear programs are a small
+part of the computation: under an hour in all, against 133 CPU-hours for the
+nonlinear inequalities.
+
+The gain from the first run to this one comes from \realfp's batch check,
+which makes one \code{native\_decide} call per graph in place of one per
+linear program, and from a faster conversion of rationals to floating-point
+intervals.
+
+\section{What is trusted}
+
+\subsection{Checked by Lean}
+
+For each graph, Lean checks that each stored linear program is infeasible for
+all data in its intervals. The soundness theorem of the check is proved in
+\realfp{} from the three standard axioms. Its application uses
+\code{native\_decide}: the check is run as compiled code, including \realfp's
+C interval kernels, and Lean accepts the result. Each batch theorem therefore
+depends on one compiler-trust axiom. This is the same trust as in our proofs
+of the nonlinear inequalities.
+
+Lean also checks, with standard axioms only, that the intervals for $\pi$,
+$\sqrt8$, $\mathrm{sol}_0$ and $\rho_{218}$ contain those numbers.
+
+\subsection{Not checked by Lean}
+\label{sec:gaps}
+
+\begin{description}
+\item[The data.] The theorems say ``for all data in the intervals''. That the
+linear program defined by Flyspeck's model lies in the intervals is the claim
+of our generator. It is supported by exact arithmetic and by the comparison
+with GLPK, and not by a Lean proof. In particular the enclosures of derived
+quantities such as $\mathrm{sol}_0/\pi$ are computed by interval arithmetic in
+Python. A Lean proof would need the model itself as a Lean definition.
+\item[The case tree.] Lean sees only leaves. That the leaves of a graph cover
+the root case is established by the Python search. Each split is exhaustive by
+its definition (a length is at most or at least 2.25), but this is not stated
+in Lean.
+\item[Two deductions.] Flyspeck's \code{hard\_lp.ml} strengthens a case by two
+deductions before solving it. One marks edges and triangles as long or short
+when that follows from the case. The other uses \main: with 13 nodes, too
+many high nodes contradict it, and then the remaining nodes are low. Of the
+61,724 tree nodes, 35,241 use such a deduction, nearly all in the 15 hard
+graphs. We ported the deductions as they are. No certificate checks them.
+\item[The geometry.] That the rows of the linear programs hold for the
+quantities of a real packing is Flyspeck's theory of linear programming
+inequalities, proved in HOL Light. That the 19,715 graphs are all the tame
+graphs is a separate part of Flyspeck. Neither is in Lean.
+\item[The search.] The search itself needs no trust, with the exception of the
+points above: a wrong dual vector is rejected by Lean.
+\end{description}
+
+\subsection{What Flyspeck proves that we do not}
+
+Flyspeck's linear programs are HOL Light theorems, derived inside the logic
+from the nonlinear inequalities and the properties of tame hypermaps, and
+their infeasibility is proved by the HOL Light kernel. Our result replaces
+only the last step, the arithmetic of the certificates, and uses compiled code
+for it.
+
+\section{Notes on the method}
+
+\begin{description}
+\item[Use the original model.] The model has about 1,000 lines and 123
+inequality families with six-digit coefficients. Letting GLPK instantiate it,
+and evaluating the row bodies of the same file a second time, avoids retyping
+any number.
+\item[Exact evaluation with a floating-point cross-check.] The two evaluations
+are independent. GLPK supplies the structure and a check value for every
+number; the exact evaluator supplies the number. Agreement on all 42,501
+linear programs is strong evidence that the evaluator reads the model as GLPK
+does.
+\item[Intervals for the constants.] With interval data the irrational
+constants need no special treatment in the certificate. The margins are near
+$10^{-4}$ at worst and the intervals near $10^{-13}$.
+\item[Duals from the search.] The search solves each leaf anyway. Its dual
+vector is the certificate, so no second solve is needed, except for the 195
+leaves that are infeasible without \main.
+\item[Bounded variables.] Every variable of the model has finite bounds. This
+is what lets a floating-point dual vector serve as a rigorous certificate,
+since the residual of the dual equations is multiplied by a bounded quantity.
+\item[Batches.] Checking one linear program takes milliseconds, and starting
+Lean with Mathlib takes seconds. One theorem per graph, and about 200 linear
+programs per Lean file, keeps the overhead small.
+\item[Compiled checker.] The Lean files must be run through \code{lake lean},
+which loads \realfp's precompiled modules. Run with plain \code{lean}, the
+same check is interpreted and takes about six times longer.
+\end{description}
+
+\section{Further work}
+
+The gaps of Section~\ref{sec:gaps} suggest the order of further work. The
+model can be written as a Lean function from a case to a linear program with
+real coefficients; the enclosure hypotheses of our theorems then become
+provable, and the theorems become statements about the true linear programs.
+The case tree can be represented in Lean with the covering property of each
+split as a lemma, and the two deductions can be replaced by certificates or
+proved. The correspondence with packings requires porting Flyspeck's theory of
+tame hypermaps and is a much larger task.
+
+\section{Reproduction}
+
+The repository \url{https://github.com/schlafly1/kepler} contains, in the
+folder \code{linear\_programs}, the scripts, the logs and tables of the
+reported run, the case trees of all graphs, one graph in full as a sample, and
+step-by-step instructions (\code{REPRODUCE.md}).
+
+\begin{thebibliography}{9}
+
+\bibitem{flyspeck} T. Hales, M. Adams, G. Bauer, T. D. Dang, J. Harrison,
+L. T. Hoang, C. Kaliszyk, V. Magron, S. McLaughlin, T. T. Nguyen,
+Q. T. Nguyen, T. Nipkow, S. Obua, J. Pleso, J. Rute, A. Solovyev,
+T. H. A. Ta, N. T. Tran, T. D. Trieu, J. Urban, K. Vu, R. Zumkeller,
+\emph{A formal proof of the Kepler conjecture}, Forum of Mathematics, Pi
+\textbf{5} (2017), e2.
+
+\bibitem{hales} T. C. Hales, \emph{A proof of the Kepler conjecture}, Annals
+of Mathematics \textbf{162} (2005), 1065--1185.
+
+\bibitem{haleslp} T. C. Hales, \emph{Linear programs for the Kepler conjecture
+(extended abstract)}, in: Mathematical Software -- ICMS 2010, Lecture Notes in
+Computer Science 6327, Springer, 2010.
+
+\bibitem{solovyev} A. Solovyev and T. C. Hales, \emph{Efficient formal
+verification of bounds of linear programs}, in: Intelligent Computer
+Mathematics, Lecture Notes in Computer Science 6824, Springer, 2011.
+
+\bibitem{ns} A. Neumaier and O. Shcherbina, \emph{Safe bounds in linear and
+mixed-integer linear programming}, Mathematical Programming \textbf{99}
+(2004), 283--296.
+
+\bibitem{highs} Q. Huangfu and J. A. J. Hall, \emph{Parallelizing the dual
+revised simplex method}, Mathematical Programming Computation \textbf{10}
+(2018), 119--142.
+
+\end{thebibliography}
+
+\end{document}

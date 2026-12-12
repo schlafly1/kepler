@@ -25,4 +25,5 @@ The work is divided into several projects, each in its own folder. Papers and no
 | Folder | Content |
 |---|---|
 | [`inequalities`](inequalities) | the nonlinear inequalities, proved in Lean 4 |
+| [`linear_programs`](linear_programs) | the linear programs, with infeasibility certificates checked in Lean 4 |
 | [`doc`](doc) | manuscripts |

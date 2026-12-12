@@ -9,3 +9,4 @@ __pycache__/
 *.synctex.gz
 # but keep the logs of the proof passes
 !inequalities/results/*.log
+!linear_programs/results/*.log

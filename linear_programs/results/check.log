@@ -1,0 +1,7 @@
+42501 leaves, 19715 graphs (6 with several chunks), 19800 batch theorems, 219 Lean files + 6 combining files
+start 2026-12-11 16:27:56
+end 2026-12-11 16:31:14
+files 225  ok 225  elapsed 198 s (stage 1: 197 s)
+summed wall 1947 s  cpu 2613 s  max rss 4.6 GB
+logs with error: 0  sorry: 0
+per-graph theorems of multi-chunk graphs: 6
