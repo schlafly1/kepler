@@ -124,7 +124,10 @@ the kernel. `Kepler.kepler_conjecture` depends in addition on `sorryAx`.
 * The definitions (`nextPlane`, `tame`, `Iso` and so on) were ported by hand from the Isabelle
   theories. That they agree with the Isabelle definitions, and with the HOL Light definitions
   behind Flyspeck's `import_tame_classification`, is not checked by a machine. The exact
-  reproduction of the archive is evidence that the port of the enumeration is right.
+  reproduction of the archive is evidence that the port of the enumeration is right. `tame`
+  was compared by hand with `Tame.thy` and with Flyspeck's `import_tame_classification.hl`: the
+  constants and all conditions agree. (`facesAt g v` is `[]` in Lean for `v` out of range and
+  unspecified there; `tame` uses it for `v < countVertices` only.)
 * The archive is read from text files (`KeplerTame/Archive/*.txt`), converted by
   `scripts/mk_archive.py` from `formal_graph/archive/*.ML` of Flyspeck. Flyspeck's HOL Light
   proof uses its own copy, `archive_all.ml`. `scripts/cmp_archive.py FLYSPECK KeplerTame/Archive`

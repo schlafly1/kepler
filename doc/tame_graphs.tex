@@ -537,6 +537,17 @@ only the pruning tests, and \code{tame} enters through the proofs of
 section~\ref{sec:complete}. An error that made the Lean \code{tame} stronger
 than Flyspeck's would leave our theorem true and make it too weak to use.
 
+We compared \code{tame} by hand with both sources. They are \code{Tame.thy} of Isabelle and, in Flyspeck, the file
+\code{import\_tame\_classification.hl}, which holds the HOL Light definition used in the final theorem (with supporting
+definitions in \code{tame\_defs.hl}). The constants, the three admissibility
+conditions and the six tameness conditions agree term by term. One difference
+is immaterial. The faces at a vertex $v$ are the entry $v$ of the face lists,
+which Isabelle and HOL Light leave unspecified when $v$ is out of range, and
+which is the empty list in Lean. Tameness refers to vertices below the number
+of vertices only, and for a graph of the enumeration the face lists have that
+length (the part \code{len} of \Inv). This review is not a machine check, and
+it covers \code{tame} only, not \code{PlaneGraphs} or \code{Iso}.
+
 \item[The archive.] The archive files were converted by a script from the
 files \code{*.ML} in \code{formal\_graph/archive} of Flyspeck. Flyspeck's HOL Light proof uses
 its own copy, \code{archive\_all.ml}. A script
@@ -576,8 +587,7 @@ subject to the translation of section~\ref{sec:gaps}.
 
 The translation can be tested further. The Isabelle theories can export code,
 and the Lean and Isabelle versions of \code{nextPlane} could be compared on
-many graphs. For \code{tame} the definition is short (90 lines), and a review
-against \code{tame\_defs.hl} is feasible.
+many graphs.
 
 The four \code{native\_decide} runs could be replaced by kernel computation
 only at great cost: $2 \times 10^9$ graphs are far beyond what the kernel

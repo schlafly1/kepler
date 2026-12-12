@@ -244,6 +244,8 @@ The search for isomorphisms and the hash table need no trust. A wrong candidate 
 
 The exact reproduction of the archive is evidence for the port of the enumeration and of isomorphism: an error in `nextPlane`, in the pruning or in `IsIso` would very probably change the set of final graphs. It is weaker evidence for `tame`, which is not executed. The computation runs only the pruning tests, and `tame` enters through the proofs of section 5. An error that made the Lean `tame` stronger than Flyspeck's would leave our theorem true and make it too weak to use.
 
+We compared `tame` by hand with both sources: `Tame.thy` of Isabelle, and `import_tame_classification.hl` of Flyspeck, which holds the HOL Light definition used in the final theorem (with supporting definitions in `tame_defs.hl`). The constants, the three admissibility conditions and the six tameness conditions agree term by term. One difference is immaterial. The faces at a vertex `v` are the entry `v` of the face lists, which Isabelle and HOL Light leave unspecified when `v` is out of range, and which is the empty list in Lean. Tameness refers to vertices below the number of vertices only, and for a graph of the enumeration the face lists have that length (the part `len` of `Inv`). This review is not a machine check, and it covers `tame` only, not `PlaneGraphs` or `Iso`.
+
 **The archive.** The archive files were converted by a script from Flyspeck's `formal_graph/archive/*.ML`. Flyspeck's HOL Light proof uses its own copy, `archive_all.ml`. A script (`scripts/cmp_archive.py`) compares the two: they hold the same 19,715 graphs, with the same faces and vertices in the same order. The comparison is done outside Lean, and it does not cover the HOL Light term that Flyspeck builds from `archive_all.ml`.
 
 **The geometry.** That a counterexample to the Kepler conjecture yields a tame plane graph in the sense of these definitions is the body of the Flyspeck proof. It is not in Lean.
@@ -261,7 +263,7 @@ So one of the two hypotheses of Flyspeck's final theorem is now a Lean theorem, 
 
 ## 8. Further work
 
-The translation can be tested further. The Isabelle theories can export code, and the Lean and Isabelle versions of `nextPlane` could be compared on many graphs. For `tame` the definition is short (90 lines), and a review against `tame_defs.hl` is feasible.
+The translation can be tested further. The Isabelle theories can export code, and the Lean and Isabelle versions of `nextPlane` could be compared on many graphs.
 
 The four `native_decide` runs could be replaced by kernel computation only at great cost: 2 × 10⁹ graphs are far beyond what the kernel evaluates in reasonable time.
 
