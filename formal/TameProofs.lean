@@ -7,3 +7,4 @@ import TameProofs.Replace
 import TameProofs.Split
 import TameProofs.Step
 import TameProofs.Completeness
+import TameProofs.Heights

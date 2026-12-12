@@ -557,8 +557,9 @@ of an empty list), its value is unspecified, and Lean returns a default. No
 such application occurs on a graph of the enumeration. For most of them this
 is immediate or follows from \Inv: a face has at least three vertices, and
 there is a face list for each vertex. For the list of heights it needs that
-there is a height for each vertex. That is clear from the three definitions
-that build a graph, and it is not proved in Lean. Isomorphism is stated
+there is a height for each vertex. That is proved in Lean as well
+(\code{heights\_length}, in the file \code{TameProofs/Heights.lean}); it is not
+used in the classification. Isomorphism is stated
 differently: HOL Light uses sets of faces and their quotient by rotation, where
 Lean uses lists and bounded quantifiers. The two say the same, because rotation
 is an equivalence relation and a rotation by $n$ is a rotation by $n$ modulo
