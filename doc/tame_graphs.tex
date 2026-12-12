@@ -539,7 +539,11 @@ than Flyspeck's would leave our theorem true and make it too weak to use.
 
 \item[The archive.] The archive files were converted by a script from the
 files \code{*.ML} in \code{formal\_graph/archive} of Flyspeck. Flyspeck's HOL Light proof uses
-its own copy, \code{archive\_all.ml}. We did not compare the two.
+its own copy, \code{archive\_all.ml}. A script
+(\code{scripts/cmp\_archive.py}) compares the two: they hold the same 19,715
+graphs, with the same faces and vertices in the same order. The comparison is
+done outside Lean, and it does not cover the HOL Light term that Flyspeck
+builds from \code{archive\_all.ml}.
 
 \item[The geometry.] That a counterexample to the Kepler conjecture yields a
 tame plane graph in the sense of these definitions is the body of the Flyspeck
@@ -572,8 +576,7 @@ subject to the translation of section~\ref{sec:gaps}.
 
 The translation can be tested further. The Isabelle theories can export code,
 and the Lean and Isabelle versions of \code{nextPlane} could be compared on
-many graphs. The archive files can be compared with \code{archive\_all.ml} by a
-script. For \code{tame} the definition is short (90 lines), and a review
+many graphs. For \code{tame} the definition is short (90 lines), and a review
 against \code{tame\_defs.hl} is feasible.
 
 The four \code{native\_decide} runs could be replaced by kernel computation

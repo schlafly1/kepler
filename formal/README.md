@@ -127,7 +127,9 @@ the kernel. `Kepler.kepler_conjecture` depends in addition on `sorryAx`.
   reproduction of the archive is evidence that the port of the enumeration is right.
 * The archive is read from text files (`KeplerTame/Archive/*.txt`), converted by
   `scripts/mk_archive.py` from `formal_graph/archive/*.ML` of Flyspeck. Flyspeck's HOL Light
-  proof uses its own copy, `archive_all.ml`; the two were not compared here.
+  proof uses its own copy, `archive_all.ml`. `scripts/cmp_archive.py FLYSPECK KeplerTame/Archive`
+  compares the two: they hold the same 19,715 graphs, with the same faces and vertices in the same
+  order. This comparison is done outside Lean.
 
 ## Files
 

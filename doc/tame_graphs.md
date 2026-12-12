@@ -244,7 +244,7 @@ The search for isomorphisms and the hash table need no trust. A wrong candidate 
 
 The exact reproduction of the archive is evidence for the port of the enumeration and of isomorphism: an error in `nextPlane`, in the pruning or in `IsIso` would very probably change the set of final graphs. It is weaker evidence for `tame`, which is not executed. The computation runs only the pruning tests, and `tame` enters through the proofs of section 5. An error that made the Lean `tame` stronger than Flyspeck's would leave our theorem true and make it too weak to use.
 
-**The archive.** The archive files were converted by a script from Flyspeck's `formal_graph/archive/*.ML`. Flyspeck's HOL Light proof uses its own copy, `archive_all.ml`. We did not compare the two.
+**The archive.** The archive files were converted by a script from Flyspeck's `formal_graph/archive/*.ML`. Flyspeck's HOL Light proof uses its own copy, `archive_all.ml`. A script (`scripts/cmp_archive.py`) compares the two: they hold the same 19,715 graphs, with the same faces and vertices in the same order. The comparison is done outside Lean, and it does not cover the HOL Light term that Flyspeck builds from `archive_all.ml`.
 
 **The geometry.** That a counterexample to the Kepler conjecture yields a tame plane graph in the sense of these definitions is the body of the Flyspeck proof. It is not in Lean.
 
@@ -261,7 +261,7 @@ So one of the two hypotheses of Flyspeck's final theorem is now a Lean theorem, 
 
 ## 8. Further work
 
-The translation can be tested further. The Isabelle theories can export code, and the Lean and Isabelle versions of `nextPlane` could be compared on many graphs. The archive files can be compared with `archive_all.ml` by a script. For `tame` the definition is short (90 lines), and a review against `tame_defs.hl` is feasible.
+The translation can be tested further. The Isabelle theories can export code, and the Lean and Isabelle versions of `nextPlane` could be compared on many graphs. For `tame` the definition is short (90 lines), and a review against `tame_defs.hl` is feasible.
 
 The four `native_decide` runs could be replaced by kernel computation only at great cost: 2 × 10⁹ graphs are far beyond what the kernel evaluates in reasonable time.
 
