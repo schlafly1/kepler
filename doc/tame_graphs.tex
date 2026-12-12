@@ -563,7 +563,12 @@ used in the classification. Isomorphism is stated
 differently: HOL Light uses sets of faces and their quotient by rotation, where
 Lean uses lists and bounded quantifiers. The two say the same, because rotation
 is an equivalence relation and a rotation by $n$ is a rotation by $n$ modulo
-the length; this equivalence is an argument on paper. The HOL Light archive is
+the length. This is proved in Lean: the file \code{TameProofs/IsoEquiv.lean}
+restates the HOL Light definitions, with a set as a predicate, and proves that
+\code{iso\_fgraph} holds exactly when \code{Iso} does (\code{isoFgraph\_iff}).
+The theorem \code{tame\_classification\_hol} states the classification with
+that form of isomorphism. What remains by hand is that the restated
+definitions are those of HOL Light, eleven short lines. The HOL Light archive is
 the list of the graphs of \code{archive\_all.ml} in their order.
 
 These reviews are not machine checks.

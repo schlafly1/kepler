@@ -27,6 +27,7 @@ import Kepler.Statement
 import KeplerTame.Computation
 import KeplerTame.MaxGon
 import TameProofs.Completeness
+import TameProofs.IsoEquiv
 
 namespace Kepler
 
@@ -35,6 +36,16 @@ namespace Kepler
 /-- Every tame plane graph is isomorphic to one of the 19,715 graphs of the archive. -/
 theorem tame_classification : Tame.TameClassification :=
   Tame.tameClassification_of Tame.tameEnumComplete Tame.tameMaxGon Tame.tameEnumArchive
+
+/-- The classification with isomorphism as HOL Light and Isabelle state it (sets of faces and
+their quotient by rotation; `TameProofs/IsoEquiv.lean`).  Flyspeck:
+
+    import_tame_classification <=>
+      (!g. PlaneGraphs g /\ tame g ==> (?y. y IN archive /\ iso_fgraph (fgraph g) y)) -/
+theorem tame_classification_hol (g : Tame.Graph) (hg : Tame.PlaneGraphs g) (ht : Tame.tame g) :
+    ∃ y ∈ Tame.Archive, Tame.HOL.isoFgraph (Tame.fgraph g) y := by
+  obtain ⟨a, ha, hiso⟩ := tame_classification g hg ht
+  exact ⟨a, ha, (Tame.isoFgraph_iff _ _).2 hiso⟩
 
 /-! ### The nonlinear inequalities
 

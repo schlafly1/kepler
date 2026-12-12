@@ -107,6 +107,7 @@ to the proof and does not occur in the statement of the classification.
 | `TameProofs/Split.lean` | splitting a face and making a face final preserve `Inv` |
 | `TameProofs/Step.lean` | a step of the enumeration preserves `Inv` and adds one final face; the seed satisfies `Inv` |
 | `TameProofs/Completeness.lean` | `tameEnumComplete` |
+| `TameProofs/IsoEquiv.lean` | isomorphism as HOL Light states it, and its equivalence with `Iso` |
 | `TameProofs/Heights.lean` | every vertex of a generated graph has a height (not used in the classification; see "What is not checked") |
 
 ### Axioms
@@ -134,7 +135,10 @@ the kernel. `Kepler.kepler_conjecture` depends in addition on `sorryAx`.
   their domain (`HD`, `LAST`, `EL`, `the`), which do not occur on graphs of the enumeration, and
   up to the formulation of isomorphism (sets and quotients there, lists and bounded quantifiers
   here). That every vertex of a generated graph has a height, which this uses, is
-  `Tame.heights_length` (`TameProofs/Heights.lean`).
+  `Tame.heights_length` (`TameProofs/Heights.lean`). The equivalence of the two formulations of
+  isomorphism is `Tame.isoFgraph_iff` (`TameProofs/IsoEquiv.lean`), where the HOL Light
+  definitions are restated in Lean; `Kepler.tame_classification_hol` is the classification with
+  the HOL Light form of isomorphism.
 * The archive is read from text files (`KeplerTame/Archive/*.txt`), converted by
   `scripts/mk_archive.py` from `formal_graph/archive/*.ML` of Flyspeck. Flyspeck's HOL Light
   proof uses its own copy, `archive_all.ml`. `scripts/cmp_archive.py FLYSPECK KeplerTame/Archive`

@@ -8,3 +8,4 @@ import TameProofs.Split
 import TameProofs.Step
 import TameProofs.Completeness
 import TameProofs.Heights
+import TameProofs.IsoEquiv
