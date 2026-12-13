@@ -39,7 +39,7 @@ set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
-set_option maxHeartbeats 4000000
+set_option maxHeartbeats 0
 
 namespace Flyspeck.Derive
 
@@ -62,7 +62,7 @@ def start(r):
     if r['dart'] == 'dart_std3_big': darts.append('dart_std3')
     return ['theorem d_%s (P : PreparedNonlinear) : %s := by' % (r['name'][2:], r['name']),
             '  intro ' + ' '.join(r['vars']),
-            '  simp only [ineq, %s]' % ', '.join(darts + ['h0', 'hplus']),
+            '  simp only [ineq, %s]' % ', '.join(darts + ['pathL', 'pathR', 'h0', 'hplus']),
             '  intro ' + ' '.join('h_' + v for v in r['box'])]
 
 def finish(L, ndisj):
@@ -156,26 +156,120 @@ def angle_proof(r, prep_src):
                 ', '.join('Flyspeck.' + f for f in POLY_F)))
     return finish(L, ndisj)
 
+PAIR = ['FST', 'SND', 'pathL', 'pathR']
+GAMMA_F = ['gamma4fgcy', 'lmfun', 'beta_bump_force_y', 'beta_bump_lb', 'a_spine5', 'b_spine5', 'dih_y', 'y_of_x', 'rad2_x']
+GAMMA_FS = (['unit6'] + ['gchi%d_x' % i for i in range(1, 7)] + ['gchi'] + ['dih%d_x' % i for i in range(2, 7)]
+            + ['halfbump_x1', 'halfbump_x4', 'bump', 'proj_x1', 'proj_x2', 'proj_x3', 'proj_x4', 'proj_x5', 'proj_x6'] + ['sqrt_x%d' % i for i in range(1, 7)])
+
+def lin_proof(r, prep_src):
+    """a record that is linear in its variables; the prepared inequality has the same variables"""
+    pname = prep_name(r); binders, ndisj = prep_info(prep_src, pname)
+    box = r['box']
+    if len(binders) != len(box): return None
+    L = start(r)
+    L.append('  have hp := P.%s %s' % (pname, ' '.join('%s (by bndh h_%s)' % (v, v) for v in box)))
+    L.append('  try simp only [FS.unit6, FS.proj_x1, FS.proj_x2, FS.proj_x3, FS.proj_x4, FS.proj_x5, FS.proj_x6] at hp')
+    return finish(L, ndisj)
+
+def gamma_proof(r, prep_src):
+    """a record in y1 .. y6 with gamma4fgcy .. lmfun, on boxes where delta > 0 at the vertices.
+    Several prepared inequalities: one for each choice of y_i <= 2 h0 or y_i >= 2 h0 for the split variables."""
+    from fractions import Fraction
+    import itertools
+    box = r['box']
+    if sorted(box) != ['y%d' % i for i in range(1, 7)] or 'lmfun' not in r['funs']: return None
+    c = Fraction(3969, 625)          # (2 h0)^2
+    def delta(x1, x2, x3, x4, x5, x6):
+        return (x1*x4*(-x1+x2+x3-x4+x5+x6) + x2*x5*(x1-x2+x3+x4-x5+x6) + x3*x6*(x1+x2-x3+x4+x5-x6)
+                - x2*x3*x4 - x1*x3*x5 - x1*x2*x6 - x4*x5*x6)
+    preps = []
+    for p in r['prep']:
+        pname = 'p_' + re.sub(r'[^A-Za-z0-9]+', '_', p.replace('prep-', '')).strip('_')
+        binders, ndisj = prep_info(prep_src, pname)
+        if binders and binders[0] == 'hm': return None
+        icc = prep_icc(prep_src, pname)
+        if sorted(icc) != ['x%d' % i for i in range(1, 7)]: return None
+        ends = [(Fraction(icc['x%d' % i][0]), Fraction(icc['x%d' % i][1])) for i in range(1, 7)]
+        if min(delta(*v) for v in itertools.product(*ends)) <= Fraction(1, 1000): return None
+        side = ['L' if hi <= c else 'H' if lo >= c else None for lo, hi in ends]
+        if None in side: return None
+        preps.append((pname, icc, side, ndisj))
+    split = [i for i in range(6) if len({p[2][i] for p in preps}) > 1]
+    table = {tuple(p[2][i] for i in split): p for p in preps}
+    if len(table) != 2 ** len(split) or len(preps) != len(table): return None
+    ys = ['y%d' % i for i in range(1, 7)]
+    L = start(r)
+    for v in ys: L.append('  have hn_%s : 0 < %s := by linarith [h_%s.1, sqrt8_nonneg, sqrt8_gt, hminus_lo]' % (v, v, v))
+    def leaf(pat, ind):
+        pname, icc, side, ndisj = table[pat]
+        def bs(i):
+            s = 's_%s, ' % ys[i] if i in split else ''
+            return ('(by constructor <;> nlinarith [h_%s.1, h_%s.2, %ssqrt8_mul_self, sqrt8_nonneg, sqrt8_gt, sqrt8_lt, hminus_lo, hminus_hi])'
+                    % (ys[i], ys[i], s))
+        A = []
+        A.append('have hd : 0 < FS.delta_x (y1 * y1) (y2 * y2) (y3 * y3) (y4 * y4) (y5 * y5) (y6 * y6) :=')
+        A.append('  lt_of_lt_of_le (by norm_num : (0:ℝ) < 1/1000)')
+        A.append('    (delta_box %s' % ' '.join('(a%d := %s) (b%d := %s)' % (i, icc['x%d' % i][0], i, icc['x%d' % i][1]) for i in range(1, 7)))
+        A.append('      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)')
+        A.append('      (by vertices) %s)' % ' '.join(bs(i) for i in range(6)))
+        A.append('have hp := P.%s %s' % (pname, ' '.join('(%s * %s) %s' % (ys[i], ys[i], bs(i)) for i in range(6))))
+        A.append('have D1 := dih_y_eq (y1 := y1) (y2 := y2) (y3 := y3) (y4 := y4) (y5 := y5) (y6 := y6) hn_y1 hd')
+        for i, v in enumerate(ys):
+            s = 's_%s, ' % v if i in split else ''
+            if side[i] == 'L':
+                A.append('have L%d : lmfun (%s / 2) = (63/50 - %s / 2) / (63/50 - 1) := lmfun_low (by linarith [%sh_%s.2, hminus_hi, sqrt8_lt])' % (i + 1, v, v, s, v))
+            else:
+                A.append('have L%d : lmfun (%s / 2) = 0 := lmfun_high (by linarith [%sh_%s.1, hminus_lo, sqrt8_gt])' % (i + 1, v, s, v))
+        A.append('try rw [gamma4fgcy_eq lmfun hn_y1 hn_y2 hn_y3 hn_y4 hn_y5 hn_y6 hd]')
+        A.append('try simp only [D1, L1, L2, L3, L4, L5, L6, Flyspeck.beta_bump_force_y, Flyspeck.bump, Flyspeck.beta_bump_lb, '
+                 'Flyspeck.a_spine5, Flyspeck.b_spine5, Flyspeck.y_of_x, rad2_x_eq, h0, hplus, div_pi]')
+        A.append('try simp only [%s, %s, mm1_shape, mm1_shape2, div_pi] at hp'
+                 % (', '.join('FS.' + f for f in GAMMA_FS), ', '.join('Real.sqrt_mul_self hn_%s.le' % v for v in ys)))
+        fin = ['first', '  | close_disj', '  | (norm_num at hp; close_disj)', '  | (norm_num at hp ⊢; close_disj)', '  | (ring_nf at hp ⊢; close_disj)']
+        if ndisj > 1:
+            A.append('rcases hp with %s <;>' % ' | '.join(['hp'] * ndisj))
+        A += fin
+        return [ind + a for a in A]
+    def tree(k, pat, ind):
+        if k == len(split): return leaf(pat, ind)
+        v = ys[split[k]]
+        out = [ind + 'rcases le_total %s (63/25) with s_%s | s_%s' % (v, v, v)]
+        for sd in ('L', 'H'):
+            sub = tree(k + 1, pat + (sd,), ind + '  ')
+            sub[0] = ind + '· ' + sub[0][len(ind) + 2:]
+            out += sub
+        return out
+    L += tree(0, (), '  ')
+    return '\n'.join(L) + '\n'
+
 def main():
     out = sys.argv[1]
+    only = sys.argv[2:]          # optional: write only these classes (faster when working on one)
     d = json.load(open(os.path.join(out, 'records.json')))
     prep_src = open(os.path.join(out, 'Prep.lean'), encoding='utf-8').read()
     os.makedirs(os.path.join(out, 'Derive'), exist_ok=True)
     skip_path = os.path.join(out, 'Derive', 'skip.txt')
     skip = set(open(skip_path).read().split()) if os.path.exists(skip_path) else set()
-    classes = {'Poly': ('polynomial inequalities', []), 'Angle': ('dihedral angles on boxes where the simplex is not degenerate', [])}
+    classes = {'Poly': ('polynomial inequalities', []),
+               'Angle': ('dihedral angles on boxes where the simplex is not degenerate', []),
+               'Lin': ('linear inequalities in the variables (the rows `OXLZLEZ 6346351218 0 n`)', []),
+               'Gamma4': ('the function `gamma4fgcy` on boxes where the simplex is not degenerate', [])}
     done, todo = [], []
     for r in d['records']:
-        fs = set(r['funs']) - {'ineq'} - set(CONST) - ({r['dart']} if r['dart'] else set()) - {'dart_std3'}
+        fs = set(r['funs']) - {'ineq'} - set(CONST) - ({r['dart']} if r['dart'] else set()) - {'dart_std3'} - set(PAIR)
         t, c = None, None
-        if len(r['prep']) == 1 and 'd_' + r['name'][2:] not in skip:
-            if fs <= set(POLY_F): t, c = poly_proof(r, prep_src), 'Poly'
+        if 'd_' + r['name'][2:] in skip: pass
+        elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F): t, c = gamma_proof(r, prep_src), 'Gamma4'
+        elif len(r['prep']) == 1:
+            if not fs and len(r['box']) == 5: t, c = lin_proof(r, prep_src), 'Lin'
+            elif fs <= set(POLY_F): t, c = poly_proof(r, prep_src), 'Poly'
             elif fs <= set(POLY_F) | set(ANGLE_F): t, c = angle_proof(r, prep_src), 'Angle'
         if t: classes[c][1].append((r, t)); done.append(r['id'])
         else: todo.append(r['id'])
     for c, (doc, rs) in classes.items():
+        if only and c not in only: print(c, len(rs)); continue
         with open(os.path.join(out, 'Derive', c + '.lean'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write(HEADER % doc)
+            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.Gamma'))
             for r, t in rs: f.write('/-- Record `%s`. -/\n%s\n' % (r['id'], t))
             f.write('end Flyspeck.Derive\n')
         print(c, len(rs))
