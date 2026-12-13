@@ -175,11 +175,13 @@ theorem hminus_lo : (12317544220903/10000000000000 : ℝ) ≤ hminus := hminus_m
 
 theorem hminus_hi : hminus ≤ (12317544220904/10000000000000 : ℝ) := hminus_mem.2
 
+theorem sqrt2_eq : Flyspeck.sqrt2 = s2 := by unfold Flyspeck.sqrt2; exact hsqrt2
+
 /-- As `bnd`, for bounds that involve `hminus`. -/
 syntax "bndh " term : tactic
 macro_rules
   | `(tactic| bndh $h) =>
     `(tactic| (constructor <;>
-        nlinarith [($h).1, ($h).2, sqrt8_mul_self, sqrt8_nonneg, sqrt8_gt, sqrt8_lt, hminus_lo, hminus_hi]))
+        nlinarith [($h).1, ($h).2, sqrt8_mul_self, sqrt8_nonneg, sqrt8_gt, sqrt8_lt, hminus_lo, hminus_hi, s2_sq, s2_pos, s2_gt, s2_lt]))
 
 end Flyspeck.Derive

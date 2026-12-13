@@ -218,12 +218,15 @@ and checked by Lean, with the three standard axioms only.
 | `Derive/Lin.lean` | 46 | the linear rows `OXLZLEZ 6346351218 0 n` |
 | `Derive/Gamma4.lean` | 221 | `gamma4fgcy`: the other 184 rows of that table and 37 packing inequalities, with a case for each choice of `y ≤ 2 h0` or `y ≥ 2 h0` where Flyspeck splits a record |
 | `Derive/Hex.lean` | 35 | the family `7550003505` of the main estimate. Its boxes contain degenerate simplices; Flyspeck's record `7823243247` (`Δ > 0` or `eulerA_x < 0`) covers them |
+| `Derive/Escape.lean` | | escape clauses on boxes with degenerate simplices: `Δ₄² + 4 x₁ Δ = ups · ups`, and `ups > 0` on a box from its vertices |
+| `Derive/Main1.lean` | 15 | `mud`, `flat_term2`, `tame_table_d` on boxes without degenerate simplices; angles on boxes with degenerate simplices and an escape clause `4 x₁ Δ < K Δ₄²` or `Δ < c` |
+| `Derive/Misc.lean` | 11 | `eulerA_x`, `rad2_x`, `lfun`, constants |
 
-So 463 of the 541 records are derived. Not yet derived (78): main estimate inequalities with
-`taud`, `tau_residual`, `num1`, `mud` and `flat_term2` outside the family above (about 30), packing
-inequalities with `eta_y`, `gamma3f`, `gamma23`, `norm2hh` and similar functions (about 30),
-angles on boxes that contain degenerate simplices (8), and about 10 others. `Derive/status.json`
-lists them.
+So 489 of the 541 records are derived. Not yet derived (52): packing inequalities with `eta_y`,
+`gamma3f`, `gamma23`, `gamma3f_x_div_sqrtdelta`, `gamma2_x1_div_a_v2` and `norm2hh` (26), main
+estimate inequalities with `taud`, `tau_residual`, `num1` and `flat_term2` with `d ≠ 0` (14), the
+inequalities with arc length and arcsine (5), three with Cayley determinants, two angle records
+whose escape clause is not handled, and two others. `Derive/status.json` lists them.
 
 ## Files
 

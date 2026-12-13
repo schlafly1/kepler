@@ -5,3 +5,5 @@ import KeplerIneq.Derive.Angle
 import KeplerIneq.Derive.Lin
 import KeplerIneq.Derive.Gamma4
 import KeplerIneq.Derive.Hex
+import KeplerIneq.Derive.Main1
+import KeplerIneq.Derive.Misc

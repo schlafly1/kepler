@@ -19,7 +19,7 @@ theorem d_TSKAJXY_delta_x4 (P : PreparedNonlinear) : r_TSKAJXY_delta_x4 := by
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_x1 h_x2 h_x3 h_x4 h_x5 h_x6
   have hp := P.p_TSKAJXY_delta_x4 x1 (by bndh h_x1) x2 (by bndh h_x2) x3 (by bndh h_x3) x4 (by bndh h_x4) x5 (by bndh h_x5) x6 (by bndh h_x6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -31,14 +31,14 @@ theorem d_BIXPCGW_b (P : PreparedNonlinear) : r_BIXPCGW_b := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_BIXPCGW_b (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp | hp <;>
   first
     | close_disj
@@ -51,14 +51,14 @@ theorem d_FWGKMBZ (P : PreparedNonlinear) : r_FWGKMBZ := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_FWGKMBZ (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -70,14 +70,14 @@ theorem d_4717061266 (P : PreparedNonlinear) : r_4717061266 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_4717061266 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -90,7 +90,7 @@ theorem d_JNTEFVP_1 (P : PreparedNonlinear) : r_JNTEFVP_1 := by
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_x1 h_x2 h_x3 h_x4 h_x5 h_x6
   have hp := P.p_JNTEFVP_1 x1 (by bndh h_x1) x2 (by bndh h_x2) x3 (by bndh h_x3) x4 (by bndh h_x4) x5 (by bndh h_x5) x6 (by bndh h_x6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -102,14 +102,14 @@ theorem d_3287695934 (P : PreparedNonlinear) : r_3287695934 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_3287695934 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -121,14 +121,14 @@ theorem d_8673686234_a (P : PreparedNonlinear) : r_8673686234_a := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_8673686234_a (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -141,13 +141,13 @@ theorem d_8673686234_b (P : PreparedNonlinear) : r_8673686234_b := by
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y4.2 h_y4.1
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_8673686234_b (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -160,14 +160,14 @@ theorem d_8673686234_c (P : PreparedNonlinear) : r_8673686234_c := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_8673686234_c (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp | hp <;>
   first
     | close_disj
@@ -181,13 +181,13 @@ theorem d_6170936724 (P : PreparedNonlinear) : r_6170936724 := by
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y1.2 h_y1.1
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_6170936724 (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -199,14 +199,14 @@ theorem d_6078657299 (P : PreparedNonlinear) : r_6078657299 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_6078657299 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -219,14 +219,14 @@ theorem d_8384429938 (P : PreparedNonlinear) : r_8384429938 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_8384429938 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -239,14 +239,14 @@ theorem d_9893763499 (P : PreparedNonlinear) : r_9893763499 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_9893763499 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -259,14 +259,14 @@ theorem d_2327525027 (P : PreparedNonlinear) : r_2327525027 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_2327525027 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -280,7 +280,7 @@ theorem d_4092227918 (P : PreparedNonlinear) : r_4092227918 := by
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_x1 h_x2 h_x3 h_x4 h_x5 h_x6
   have hp := P.p_4092227918 x1 (by bndh h_x1) x2 (by bndh h_x2) x3 (by bndh h_x3) x4 (by bndh h_x4) x5 (by bndh h_x5) x6 (by bndh h_x6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -293,14 +293,14 @@ theorem d_8425800388 (P : PreparedNonlinear) : r_8425800388 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_8425800388 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -313,14 +313,14 @@ theorem d_3253650737 (P : PreparedNonlinear) : r_3253650737 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_3253650737 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -334,12 +334,12 @@ theorem d_5691615370 (P : PreparedNonlinear) : r_5691615370 := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y1.2 h_y1.1
   obtain rfl := le_antisymm h_y4.2 h_y4.1
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_5691615370 (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp | hp | hp | hp | hp <;>
   first
     | close_disj
@@ -352,14 +352,14 @@ theorem d_5584033259 (P : PreparedNonlinear) : r_5584033259 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_5584033259 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -375,11 +375,11 @@ theorem d_1117202051 (P : PreparedNonlinear) : r_1117202051 := by
   obtain rfl := le_antisymm h_y3.2 h_y3.1
   obtain rfl := le_antisymm h_y4.2 h_y4.1
   obtain rfl := le_antisymm h_y6.2 h_y6.1
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_1117202051 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y5 * y5) (by bndh h_y5)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y5, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y5, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -393,12 +393,12 @@ theorem d_4559601669 (P : PreparedNonlinear) : r_4559601669 := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y2.2 h_y2.1
   obtain rfl := le_antisymm h_y3.2 h_y3.1
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_4559601669 (y1 * y1) (by bndh h_y1) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -413,11 +413,11 @@ theorem d_4559601669b (P : PreparedNonlinear) : r_4559601669b := by
   obtain rfl := le_antisymm h_y2.2 h_y2.1
   obtain rfl := le_antisymm h_y4.2 h_y4.1
   obtain rfl := le_antisymm h_y6.2 h_y6.1
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_4559601669b (y1 * y1) (by bndh h_y1) (y3 * y3) (by bndh h_y3) (y5 * y5) (by bndh h_y5)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -429,14 +429,14 @@ theorem d_2485876245a (P : PreparedNonlinear) : r_2485876245a := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_2485876245a (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -448,14 +448,14 @@ theorem d_2485876245b (P : PreparedNonlinear) : r_2485876245b := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_2485876245b (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -470,12 +470,12 @@ theorem d_7175074394 (P : PreparedNonlinear) : r_7175074394 := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y4.2 h_y4.1
   obtain rfl := le_antisymm h_y6.2 h_y6.1
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_7175074394 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y5 * y5) (by bndh h_y5)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -490,12 +490,12 @@ theorem d_3078028960 (P : PreparedNonlinear) : r_3078028960 := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y5.2 h_y5.1
   obtain rfl := le_antisymm h_y6.2 h_y6.1
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_3078028960 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -510,12 +510,12 @@ theorem d_6459846571 (P : PreparedNonlinear) : r_6459846571 := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y5.2 h_y5.1
   obtain rfl := le_antisymm h_y6.2 h_y6.1
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_6459846571 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -529,7 +529,7 @@ theorem d_5744538693 (P : PreparedNonlinear) : r_5744538693 := by
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_x1 h_x2 h_x3 h_x4 h_x5 h_x6
   have hp := P.p_5744538693 x1 (by bndh h_x1) x2 (by bndh h_x2) x3 (by bndh h_x3) x4 (by bndh h_x4) x5 (by bndh h_x5) x6 (by bndh h_x6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -544,12 +544,12 @@ theorem d_8346775862 (P : PreparedNonlinear) : r_8346775862 := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y5.2 h_y5.1
   obtain rfl := le_antisymm h_y6.2 h_y6.1
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_8346775862 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -564,12 +564,12 @@ theorem d_8631418063 (P : PreparedNonlinear) : r_8631418063 := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y4.2 h_y4.1
   obtain rfl := le_antisymm h_y6.2 h_y6.1
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_8631418063 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y5 * y5) (by bndh h_y5)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -581,14 +581,14 @@ theorem d_6184614449 (P : PreparedNonlinear) : r_6184614449 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_6184614449 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -600,14 +600,14 @@ theorem d_2073661826 (P : PreparedNonlinear) : r_2073661826 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_2073661826 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -621,12 +621,12 @@ theorem d_1348932091_delta (P : PreparedNonlinear) : r_1348932091_delta := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y1.2 h_y1.1
   obtain rfl := le_antisymm h_y4.2 h_y4.1
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_1348932091_delta (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -640,12 +640,12 @@ theorem d_5557288534_delta (P : PreparedNonlinear) : r_5557288534_delta := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y1.2 h_y1.1
   obtain rfl := le_antisymm h_y4.2 h_y4.1
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_5557288534_delta (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -659,12 +659,12 @@ theorem d_9368433105 (P : PreparedNonlinear) : r_9368433105 := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y1.2 h_y1.1
   obtain rfl := le_antisymm h_y4.2 h_y4.1
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_9368433105 (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -678,12 +678,12 @@ theorem d_8405387449 (P : PreparedNonlinear) : r_8405387449 := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y1.2 h_y1.1
   obtain rfl := le_antisymm h_y4.2 h_y4.1
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_8405387449 (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   rcases hp with hp | hp <;>
   first
     | close_disj
@@ -698,12 +698,12 @@ theorem d_5550839403_delta (P : PreparedNonlinear) : r_5550839403_delta := by
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
   obtain rfl := le_antisymm h_y1.2 h_y1.1
   obtain rfl := le_antisymm h_y4.2 h_y4.1
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_5550839403_delta (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -719,10 +719,10 @@ theorem d_4680581274_delta_top_issue (P : PreparedNonlinear) : r_4680581274_delt
   obtain rfl := le_antisymm h_y3.2 h_y3.1
   obtain rfl := le_antisymm h_y5.2 h_y5.1
   obtain rfl := le_antisymm h_y6.2 h_y6.1
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_4680581274_delta_top_issue (y1 * y1) (by bndh h_y1) (y4 * y4) (by bndh h_y4)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y4, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y4, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -738,10 +738,10 @@ theorem d_2171548893 (P : PreparedNonlinear) : r_2171548893 := by
   obtain rfl := le_antisymm h_y2.2 h_y2.1
   obtain rfl := le_antisymm h_y4.2 h_y4.1
   obtain rfl := le_antisymm h_y5.2 h_y5.1
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_2171548893 (y3 * y3) (by bndh h_y3) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -757,10 +757,10 @@ theorem d_8495326405 (P : PreparedNonlinear) : r_8495326405 := by
   obtain rfl := le_antisymm h_y2.2 h_y2.1
   obtain rfl := le_antisymm h_y4.2 h_y4.1
   obtain rfl := le_antisymm h_y5.2 h_y5.1
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_8495326405 (y3 * y3) (by bndh h_y3) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)
@@ -772,14 +772,14 @@ theorem d_2125338128 (P : PreparedNonlinear) : r_2125338128 := by
   intro y1 y2 y3 y4 y5 y6
   simp only [ineq, pathL, pathR, h0, hplus]
   intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
-  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo]
-  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo]
-  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo]
-  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo]
-  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo]
-  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo]
+  have hn_y1 : 0 ≤ y1 := by linarith [h_y1.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y2 : 0 ≤ y2 := by linarith [h_y2.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y3 : 0 ≤ y3 := by linarith [h_y3.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
   have hp := P.p_2125338128 (y1 * y1) (by bndh h_y1) (y2 * y2) (by bndh h_y2) (y3 * y3) (by bndh h_y3) (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
-  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y1, Real.sqrt_mul_self hn_y2, Real.sqrt_mul_self hn_y3, Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
   first
     | close_disj
     | (norm_num at hp; close_disj)

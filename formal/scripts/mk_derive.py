@@ -72,12 +72,15 @@ def finish(L, ndisj):
     L.append('  rcases hp with %s <;>\n  %s' % (' | '.join(['hp'] * ndisj), fin) if ndisj > 1 else '  ' + fin)
     return '\n'.join(L) + '\n'
 
-def poly_proof(r, prep_src):
+MISC_F = ['eulerA_x', 'rad2_x', 'lfun', 'lfun_y1', 'a_spine5', 'b_spine5', 'sqrt2']
+
+def poly_proof(r, prep_src, extra=False):
     """a record whose functions are polynomials (and square roots of the variables)"""
     if len(r['box']) > 6: return None
     pname = prep_name(r); binders, ndisj = prep_info(prep_src, pname)
     box = r['box']; isy = any(v.startswith('y') for v in box)
     L = start(r)
+    if extra: L.append('  try simp only [sqrt2_eq] at *')
     for v in box:
         if 'x' + v[1:] not in binders: L.append('  obtain rfl := le_antisymm h_%s.2 h_%s.1' % (v, v))
     args, sq = [], []
@@ -87,15 +90,28 @@ def poly_proof(r, prep_src):
         if v not in box: return None
         args.append('%s (by bndh h_%s)' % ('(%s * %s)' % (v, v) if isy else v, v))
         if isy:
-            L.append('  have hn_%s : 0 ≤ %s := by linarith [h_%s.1, sqrt8_nonneg, hminus_lo]' % (v, v, v))
+            L.append('  have hn_%s : 0 ≤ %s := by linarith [h_%s.1, sqrt8_nonneg, hminus_lo, s2_pos]' % (v, v, v))
             sq.append('Real.sqrt_mul_self hn_%s' % v)
+        elif extra:
+            L.append('  have hn_%s : 0 ≤ %s := by linarith [h_%s.1]' % (v, v, v))
+            sq.append('hn_%s' % v)
     L.append('  have hp := P.%s %s' % (pname, ' '.join(args)))
-    L.append('  try simp only [sqrt8_eq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), %s, %s, %s] at hp ⊢'
+    if extra:
+        if not args: L.append('  unfold Flyspeck.Prep.%s at hp' % pname)
+        # eulerA_x and rad2_x are kept as the transcribed functions on both sides
+        L.append('  try simp only [Flyspeck.y_of_x, eulerA_eq, mul_self_nonneg, Nat.ofNat_nonneg, rad2_x_eq, Flyspeck.lfun_y1, Flyspeck.lfun, '
+                 'Flyspeck.a_spine5, Flyspeck.b_spine5, h0%s]' % ''.join(', ' + x for x in sq if x.startswith('hn_')))
+        L.append('  try simp only [FS.lfun_y1, FS.lfun] at hp')
+        L.append('  try simp only [s2_sq] at hp ⊢')
+    L.append('  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), %s, %s, %s] at hp ⊢'
              % (', '.join(sq + ['FS.sqrt_x%d' % i for i in range(1, 7)]), ', '.join('Flyspeck.' + f for f in POLY_F),
                 ', '.join('FS.' + f for f in POLY_FS)))
     return finish(L, ndisj)
 
-def angle_proof(r, prep_src):
+def frac_s(q):
+    return '%d' % q.numerator if q.denominator == 1 else '%d/%d' % (q.numerator, q.denominator)
+
+def angle_proof(r, prep_src, rec_src=None):
     """a record in y1 .. y6 with dihedral angles, on a box where delta > 0 at the vertices"""
     box = r['box']
     if sorted(box) != ['y%d' % i for i in range(1, 7)]: return None
@@ -119,7 +135,21 @@ def angle_proof(r, prep_src):
         return (x1*x4*(-x1+x2+x3-x4+x5+x6) + x2*x5*(x1-x2+x3+x4-x5+x6) + x3*x6*(x1+x2-x3+x4+x5-x6)
                 - x2*x3*x4 - x1*x3*x5 - x1*x2*x6 - x4*x5*x6)
     ends = [(Fraction(bd['y%d' % i][1][1]), Fraction(bd['y%d' % i][2][1])) for i in range(1, 7)]
-    if min(delta(*v) for v in itertools.product(*ends)) <= Fraction(1, 1000): return None
+    esc = None
+    if min(delta(*v) for v in itertools.product(*ends)) <= Fraction(1, 1000):
+        # the box contains degenerate simplices: use an escape clause of the record, if it has one we know
+        if rec_src is None: return None
+        m = re.search(r'^def %s : Prop :=\n(.*?)\n\n' % re.escape(r['name']), rec_src, re.S | re.M)
+        body0 =re.sub(r'\s+', ' ', m.group(1))
+        m1 = re.search(r'\(\(\(4 : ℝ\) \* \(x1_delta_y y1 y2 y3 y4 y5 y6\)\) < \(\(([\d/]+) : ℝ\) \* \(delta4_squared_y y1 y2 y3 y4 y5 y6\)\)\)', body0)
+        m2 = re.search(r'\(\(delta_y y1 y2 y3 y4 y5 y6\) < \(([\d/]+) : ℝ\)\)', body0)
+        if m1:
+            def ups(a, b, c): return -a*a - b*b - c*c + 2*a*c + 2*a*b + 2*b*c
+            for t in ((0, 1, 5), (0, 2, 4)):
+                if min(ups(*v) for v in itertools.product(*[ends[k] for k in t])) <= Fraction(1, 1000): return None
+            esc = ('x1delta', m1.group(1))
+        elif m2 and Fraction(m2.group(1)) > 0: esc = ('delta', m2.group(1))
+        else: return None
     L = start(r)
     bnds, eks, sqs, args = [], [], [], []
     for i in range(1, 7):
@@ -136,17 +166,67 @@ def angle_proof(r, prep_src):
             L.append('  have ek_%s : %s * %s = (%s : ℝ) := by rw [e_%s]; first | exact sqrt8_mul_self | norm_num' % (v, v, v, lo[1], v))
             bnds.append('(by rw [ek_%s]; exact ⟨le_refl _, le_refl _⟩)' % v); eks.append(v)
     ab = ' '.join('(a%d := %s) (b%d := %s)' % (i, bd['y%d' % i][1][1], i, bd['y%d' % i][2][1]) for i in range(1, 7))
-    L.append('  have hd : 0 < FS.delta_x (y1 * y1) (y2 * y2) (y3 * y3) (y4 * y4) (y5 * y5) (y6 * y6) :=')
-    L.append('    lt_of_lt_of_le (by norm_num : (0:ℝ) < 1/1000)')
-    L.append('      (delta_box %s' % ab)
-    L.append('        (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)')
-    L.append('        (by vertices) %s)' % ' '.join(bnds))
+    if esc is None:
+        L.append('  have hd : 0 < FS.delta_x (y1 * y1) (y2 * y2) (y3 * y3) (y4 * y4) (y5 * y5) (y6 * y6) :=')
+        L.append('    lt_of_lt_of_le (by norm_num : (0:ℝ) < 1/1000)')
+        L.append('      (delta_box %s' % ab)
+        L.append('        (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)')
+        L.append('        (by vertices) %s)' % ' '.join(bnds))
+    else:
+        L.append('  by_cases hd : 0 < FS.delta_x (y1 * y1) (y2 * y2) (y3 * y3) (y4 * y4) (y5 * y5) (y6 * y6)')
+        L.append('  swap')
+        L.append('  · push_neg at hd')
+        if esc[0] == 'x1delta':
+            for nm, t in (('u1', (1, 2, 6)), ('u2', (1, 3, 5))):
+                L.append('    have %s : 0 < FS.ups_x %s :=' % (nm, ' '.join('(y%d * y%d)' % (k, k) for k in t)))
+                L.append('      lt_of_lt_of_le (by norm_num : (0:ℝ) < 1/1000) (ups_box %s (by vertices3) %s)'
+                         % (' '.join('(a%d := %s) (b%d := %s)' % (q + 1, bd['y%d' % k][1][1], q + 1, bd['y%d' % k][2][1]) for q, k in enumerate(t)),
+                            ' '.join(bnds[k - 1] for k in t)))
+            L.append('    have esc := x1delta_escape (K := %s) (mul_pos hn_y1 hn_y1) (by norm_num) hd u1 u2' % esc[1])
+            L.append('    simp only [Flyspeck.x1_delta_y, Flyspeck.delta4_squared_y, Flyspeck.y_of_x, Flyspeck.x1_delta_x, Flyspeck.delta4_squared_x, delta_x_eq, delta_x4_eq]')
+        else:
+            L.append('    simp only [Flyspeck.delta_y, delta_x_eq]')
+        if eks: L.append('    try simp only [%s] at hd ⊢' % ', '.join('ek_' + v for v in eks))
+        L.append('    close_disj')
     # the dihedral angles at the three edges at the origin, in the argument orders that occur
     L.append('  have D1 := dih_y_eq (y1 := y1) (y2 := y2) (y3 := y3) (y4 := y4) (y5 := y5) (y6 := y6) hn_y1 hd')
     L.append('  have D2 := dih_y_eq (y1 := y2) (y2 := y3) (y3 := y1) (y4 := y5) (y5 := y6) (y6 := y4) hn_y2 (by rw [delta_rot2]; exact hd)')
     L.append('  have D3 := dih_y_eq (y1 := y3) (y2 := y1) (y3 := y2) (y4 := y6) (y5 := y4) (y6 := y5) hn_y3 (by rw [delta_rot3]; exact hd)')
     L.append('  have D2s := dih_y_eq (y1 := y2) (y2 := y1) (y3 := y3) (y4 := y5) (y5 := y4) (y6 := y6) hn_y2 (by rw [delta_swap2]; exact hd)')
+    # main estimate terms (class Main1): mud (needs its delta >= 0 on the box) and flat_term2 with d = 0
+    rw = []
+    if rec_src is not None:
+        m = re.search(r'^def %s : Prop :=\n(.*?)\n\n' % re.escape(r['name']), rec_src, re.S | re.M)
+        body = re.sub(r'\s+', ' ', m.group(1))
+        pos = {'126': (3, 4, 5), '135': (2, 4, 6), '234': (1, 5, 6)}
+        abc = {'234': (2, 3, 4), '126': (1, 2, 6), '135': (1, 3, 5)}
+        X = ' '.join('(y%d * y%d)' % (i, i) for i in range(1, 7))
+        for f in sorted(set(re.findall(r'mud_(\d+)_x_v1', body))):
+            if not re.search(r'\(mud_%s_x_v1 \(2 : ℝ\) \(2 : ℝ\) \(2 : ℝ\)\)' % f, body) or len(re.findall(r'mud_%s_x_v1' % f, body)) != 1: return None
+            e2 = list(ends)
+            for k in pos[f]: e2[k - 1] = (Fraction(4), Fraction(4))
+            if min(delta(*v) for v in itertools.product(*e2)) < 0: return None
+            bb = [bnds[i] if (i + 1) not in pos[f] else '(by constructor <;> norm_num)' for i in range(6)]
+            L.append('  have q_%s : 0 ≤ FS.delta_%s_x ((2:ℝ) * 2) (2 * 2) (2 * 2) %s := by' % (f, f, X))
+            L.append('    unfold FS.delta_%s_x' % f)
+            L.append('    exact delta_box (m := 0) %s' % ' '.join('(a%d := %s) (b%d := %s)' % (i + 1, frac_s(e2[i][0]), i + 1, frac_s(e2[i][1])) for i in range(6)))
+            L.append('      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)')
+            L.append('      (by vertices) %s' % ' '.join(bb))
+            a, b, c = abc[f]
+            rw.append('mud_%s_eq (mul_self_nonneg y%d) (mul_self_nonneg y%d) q_%s' % (f, a, b, f))
+        for f in sorted(set(re.findall(r'flat_term2_(\d+)_x', body))):
+            if not re.search(r'\(flat_term2_%s_x \(0 : ℝ\) \(4 : ℝ\) \(4 : ℝ\)\)' % f, body) or len(re.findall(r'flat_term2_%s_x' % f, body)) != 1: return None
+            a, b, c = abc[f]
+            lo4, hi4 = Fraction(4), Fraction(3969, 625)
+            if not (lo4 <= ends[a-1][0] and ends[a-1][1] <= hi4 and lo4 <= ends[b-1][0] and ends[b-1][1] <= hi4
+                    and Fraction(90601, 10000) <= ends[c-1][0] and ends[c-1][1] <= Fraction(613089, 40000)): return None
+            L.append('  have F_%s := flat0_ok (a := y%d * y%d) (b := y%d * y%d) (c := y%d * y%d) (by bndh h_y%d) (by bndh h_y%d) (by bndh h_y%d)'
+                     % (f, a, a, b, b, c, c, a, b, c))
+            rest = {'234': (1, 5, 6), '126': (3, 4, 5), '135': (2, 4, 6)}
+            rw.append('flat_term2_%s_eq %s F_%s.1 F_%s.2' % (f, ' '.join('(y%d * y%d)' % (i, i) for i in rest[f]), f, f))
     L.append('  have hp := P.%s %s%s' % (pname, "hminus hminus_mem' " if hm else '', ' '.join(args)))
+    if rec_src is not None:
+        L.append('  try simp only [Flyspeck.y_of_x, Flyspeck.tame_table_d, sol0_pi, delta_126_eq, delta_135_eq, delta_234_eq%s]' % ''.join(', ' + x for x in rw))
     L.append('  try simp only [%s, const1_eq, D1, D2, D3, D2s]' % ', '.join('Flyspeck.' + f for f in ANGLE_UNFOLD + POLY_F))
     if eks:
         L.append('  try simp only [%s]' % ', '.join('ek_' + v for v in eks))
@@ -157,6 +237,7 @@ def angle_proof(r, prep_src):
     return finish(L, ndisj)
 
 PAIR = ['FST', 'SND', 'pathL', 'pathR']
+MAIN_F = ['sol0', 'tame_table_d'] + ['mud_%s_x_v1' % f for f in ('126', '135', '234')] + ['flat_term2_%s_x' % f for f in ('126', '135', '234')]
 GAMMA_F = ['gamma4fgcy', 'lmfun', 'beta_bump_force_y', 'beta_bump_lb', 'a_spine5', 'b_spine5', 'dih_y', 'y_of_x', 'rad2_x']
 GAMMA_FS = (['unit6'] + ['gchi%d_x' % i for i in range(1, 7)] + ['gchi'] + ['dih%d_x' % i for i in range(2, 7)]
             + ['halfbump_x1', 'halfbump_x4', 'bump', 'proj_x1', 'proj_x2', 'proj_x3', 'proj_x4', 'proj_x5', 'proj_x6'] + ['sqrt_x%d' % i for i in range(1, 7)])
@@ -294,12 +375,15 @@ def main():
     only = sys.argv[2:]          # optional: write only these classes (faster when working on one)
     d = json.load(open(os.path.join(out, 'records.json')))
     prep_src = open(os.path.join(out, 'Prep.lean'), encoding='utf-8').read()
+    rec_src = open(os.path.join(out, 'Records.lean'), encoding='utf-8').read()
     os.makedirs(os.path.join(out, 'Derive'), exist_ok=True)
     skip_path = os.path.join(out, 'Derive', 'skip.txt')
     skip = set(open(skip_path).read().split()) if os.path.exists(skip_path) else set()
     classes = {'Poly': ('polynomial inequalities', []),
                'Angle': ('dihedral angles on boxes where the simplex is not degenerate', []),
                'Lin': ('linear inequalities in the variables (the rows `OXLZLEZ 6346351218 0 n`)', []),
+               'Main1': ('main estimate inequalities with `mud` and `flat_term2` on boxes where the simplex is not degenerate', []),
+               'Misc': ('inequalities with `eulerA_x`, `rad2_x`, `lfun` and constants', []),
                'Hex': ('the family `7550003505` of the main estimate', []),
                'Gamma4': ('the function `gamma4fgcy` on boxes where the simplex is not degenerate', [])}
     done, todo = [], []
@@ -312,13 +396,16 @@ def main():
         elif len(r['prep']) == 1:
             if not fs and len(r['box']) == 5: t, c = lin_proof(r, prep_src), 'Lin'
             elif fs <= set(POLY_F): t, c = poly_proof(r, prep_src), 'Poly'
+            elif fs <= set(POLY_F) | set(MISC_F): t, c = poly_proof(r, prep_src, True), 'Misc'
             elif fs <= set(POLY_F) | set(ANGLE_F): t, c = angle_proof(r, prep_src), 'Angle'
+            elif fs <= set(POLY_F) | set(ANGLE_F) | set(MAIN_F): t, c = angle_proof(r, prep_src, rec_src), 'Main1'
+            if t is None and fs <= set(POLY_F) | set(ANGLE_F) and not fs <= set(POLY_F): t, c = angle_proof(r, prep_src, rec_src), 'Main1'
         if t: classes[c][1].append((r, t)); done.append(r['id'])
         else: todo.append(r['id'])
     for c, (doc, rs) in classes.items():
         if only and c not in only: print(c, len(rs)); continue
         with open(os.path.join(out, 'Derive', c + '.lean'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'))
+            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.Escape' if c in ('Main1', 'Misc') else 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'))
             for r, t in rs: f.write('/-- Record `%s`. -/\n%s\n' % (r['id'], t))
             f.write('end Flyspeck.Derive\n')
         print(c, len(rs))
