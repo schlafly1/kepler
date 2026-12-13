@@ -19,7 +19,7 @@ is not yet in Lean; nothing else in this project uses `sorry`.
 | `Tame.tameEnumArchive` | proved (`KeplerTame.Computation`, by `native_decide`) |
 | `Tame.tameMaxGon` | proved (`KeplerTame.MaxGon`) |
 | `Tame.tameEnumComplete` | proved (`TameProofs.Completeness`) |
-| `NonlinearInequalities` | `sorry`: the definition itself is missing, see below |
+| `NonlinearInequalities` | stated (`KeplerIneq`, generated from the HOL Light sources) |
 | `nonlinear_inequalities` | `sorry`: see below |
 | `kepler_of_tame_and_nonlinear` | `sorry`: the body of the Flyspeck proof |
 -/
@@ -28,6 +28,7 @@ import KeplerTame.Computation
 import KeplerTame.MaxGon
 import TameProofs.Completeness
 import TameProofs.IsoEquiv
+import KeplerIneq.Records
 
 namespace Kepler
 
@@ -49,18 +50,19 @@ theorem tame_classification_hol (g : Tame.Graph) (hg : Tame.PlaneGraphs g) (ht :
 
 /-! ### The nonlinear inequalities
 
-Flyspeck's `the_nonlinear_inequalities` is a conjunction of several hundred inequalities about
-functions of the edge lengths of simplices (dihedral angle, solid angle, volume and so on), defined
-through the geometry of `ℝ³`.
+Flyspeck's `the_nonlinear_inequalities` is a conjunction of six parts, each a conjunction of
+records of the list `!Ineq.ineqs`: inequalities about functions of the edge lengths of simplices
+(dihedral angle, solid angle, volume and so on).  The library `KeplerIneq` has the Flyspeck
+definitions of these functions and one Lean proposition for each of the 541 records, translated
+term by term from the HOL Light sources (`KeplerIneq/Basic.lean` states the conventions).
 
 The folder `inequalities` of this repository proves 812 Lean theorems, the records of Flyspeck's
-`prep.hl`, which suffice for `the_nonlinear_inequalities` in Flyspeck.  They are stated with
-transcribed, partly simplified definitions of those functions, repeated in each file.  To replace
-the two `sorry`s below one needs: the Flyspeck definitions in Lean, the statement of the
-conjunction, and the proof that the 812 theorems imply it. -/
+`prep.hl`, from which Flyspeck derives the 541 records.  They are stated with transcribed, partly
+simplified definitions, repeated in each file.  The derivation of the 541 records from them is not
+yet in Lean: that is the `sorry` below. -/
 
-/-- Flyspeck's `the_nonlinear_inequalities`.  Not yet defined in Lean. -/
-def NonlinearInequalities : Prop := sorry
+/-- Flyspeck's `the_nonlinear_inequalities`. -/
+def NonlinearInequalities : Prop := Flyspeck.TheNonlinearInequalities
 
 theorem nonlinear_inequalities : NonlinearInequalities := sorry
 

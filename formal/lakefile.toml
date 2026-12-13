@@ -1,6 +1,6 @@
 name = "kepler"
 version = "0.1.0"
-defaultTargets = ["KeplerTame", "TameProofs", "Kepler"]
+defaultTargets = ["KeplerTame", "TameProofs", "KeplerIneq", "Kepler"]
 
 [[require]]
 name = "mathlib"
@@ -25,3 +25,6 @@ name = "TameProofs"
 [[lean_exe]]
 name = "tame_stats"
 root = "TameStats"
+
+[[lean_lib]]
+name = "KeplerIneq"

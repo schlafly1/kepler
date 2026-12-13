@@ -1,6 +1,6 @@
 # Skeleton of the proof and the classification of tame graphs
 
-A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with three libraries.
+A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with four libraries.
 
 * `Kepler` states the Kepler conjecture and the top-level decomposition of the Flyspeck proof.
   The parts that are not yet in Lean are marked `sorry`.
@@ -10,6 +10,9 @@ A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with three libraries.
   graphs of the archive.
 * `TameProofs` proves that the pruned enumeration loses no tame graph. With it the classification
   is a Lean theorem without `sorry`.
+* `KeplerIneq` states the nonlinear inequalities of Flyspeck (`the_nonlinear_inequalities`): the
+  Flyspeck functions and the 541 inequalities, translated from the HOL Light sources by a script.
+  It has statements only; the proof is not yet connected (see below).
 
 ## The skeleton
 
@@ -29,11 +32,11 @@ Flyspeck's final theorem is
 | `Tame.tameEnumArchive` | `KeplerTame/Computation.lean` | proved, by computation (`native_decide`) |
 | `Tame.tameMaxGon` | `KeplerTame/MaxGon.lean` | proved |
 | `Tame.tameEnumComplete` | `TameProofs/Completeness.lean` | proved |
-| `NonlinearInequalities` | `Kepler/Skeleton.lean` | `sorry`: the definition is missing |
-| `nonlinear_inequalities` | `Kepler/Skeleton.lean` | `sorry` |
+| `NonlinearInequalities` | `KeplerIneq/Records.lean` | stated (`Flyspeck.TheNonlinearInequalities`) |
+| `nonlinear_inequalities` | `Kepler/Skeleton.lean` | `sorry`: not yet derived from the 812 theorems of `inequalities` |
 | `kepler_of_tame_and_nonlinear` | `Kepler/Skeleton.lean` | `sorry`: the body of the Flyspeck proof |
 
-These three are the only uses of `sorry`.
+These two are the only uses of `sorry`.
 
 ## The classification of tame graphs
 
@@ -145,6 +148,77 @@ the kernel. `Kepler.kepler_conjecture` depends in addition on `sorryAx`.
   compares the two: they hold the same 19,715 graphs, with the same faces and vertices in the same
   order. This comparison is done outside Lean.
 
+## The nonlinear inequalities
+
+Flyspeck's `the_nonlinear_inequalities` is the conjunction of six parts, each a conjunction of
+records of the list `!Ineq.ineqs` (`nonlinear/ineq.hl`, `nonlinear/main_estimate_ineq.hl`). A
+record is an inequality in up to ten real variables on a box, about functions such as the dihedral
+angle `dih_y` or `taum`.
+
+`scripts/mk_nonlinear.py` reads the HOL Light sources and writes two Lean files.
+
+* `KeplerIneq/Functions.lean`: the 183 definitions that the records use (from `general/sphere.hl`,
+  `nonlinear/nonlin_def.hl` and three other files), translated term by term. Each is preceded by
+  its HOL Light source.
+* `KeplerIneq/Records.lean`: one proposition `r_<id>` for each of the 541 records, also with its
+  HOL Light source; `Nonlinear`, the conjunction of all of them (Flyspeck's `nonlinear`); the six
+  parts (`P_pack_nonlinear_non_ox3q1h` with 81 records, `P_ox3q1h` 230, `P_main_nonlinear_terminal_v11`
+  109, `P_lp_ineqs` 127, `P_pack_ineq_def_a` 5, `P_kcblrqc_ineq_def` 28); `TheNonlinearInequalities`;
+  and the proof that `Nonlinear` implies it.
+
+`KeplerIneq/Basic.lean` is written by hand. It states the conventions of the translation and
+defines the few functions that the script does not translate (`ineq`, `atn2`, HOL Light's square
+root and others).
+
+Flyspeck builds many records by OCaml code from templates and tables, and there is no HOL Light
+on our machine, so the script reimplements that code. Two checks support the result. The record
+identifiers are exactly the 541 identifiers from which the 812 records of `prep.hl` are derived.
+And the six records that Flyspeck leaves out as deprecated are exactly those that mention
+`enclosed` or `tauq`. The translation of the terms themselves is checked only by reading: every
+definition and record carries its source for that purpose.
+
+Points where the Lean statement can differ from HOL Light:
+
+* HOL Light's `sqrt` is odd (`sqrt (-x) = -sqrt x`). The translation uses a function `hsqrt` with
+  that property, not Mathlib's `Real.sqrt`.
+* `log` of a number that is not positive is unspecified in HOL Light and is `Real.log` here. It
+  occurs in `matan` for negative arguments.
+* `hminus` is defined by the choice operator in both systems.
+
+The theorem `nonlinear_inequalities` is still `sorry`. The folder `inequalities` proves the 812
+records of `prep.hl` with transcribed and partly simplified definitions (for example the dihedral
+angle in its arctangent form, which differs from Flyspeck's where the simplex is degenerate).
+What remains is the derivation of the 541 records from those 812, which Flyspeck does by a
+sequence of rewriting tactics (`nonlinear/mk_all_ineq.hl`), and the assembly of the 812 proofs
+into one library.
+
+To regenerate the two files:
+
+    python3 scripts/mk_nonlinear.py FLYSPECK KeplerIneq
+
+### Derivation from the prepared inequalities (in progress)
+
+`KeplerIneq/Prep.lean` (written by `scripts/mk_prep.py ../inequalities KeplerIneq`) has the
+statements of the 812 theorems of the folder `inequalities`, copied without their proofs, and
+their conjunction `PreparedNonlinear`. `KeplerIneq/PrepDefs.lean` has the transcribed definitions
+with which they are stated.
+
+`KeplerIneq/Derive` derives records from `PreparedNonlinear`: one theorem
+`d_<id> (P : PreparedNonlinear) : r_<id>` per record, written by `scripts/mk_derive.py KeplerIneq`
+and checked by Lean, with the three standard axioms only.
+
+| File | Records | Content |
+|---|---|---|
+| `Derive/Tactics.lean`, `Derive/Bridge.lean` | | lemmas: the Flyspeck dihedral angle is the transcribed one where `Δ > 0`; `Δ` is concave in each variable, so `Δ > 0` on a box follows from the 64 vertices; the constant `const1` |
+| `Derive/Poly.lean` | 39 | polynomial inequalities |
+| `Derive/Angle.lean` | 115 | dihedral angle, solid angle, `taum`, `rhazim` on boxes without degenerate simplices |
+
+So 154 of the 541 records are derived. Not yet derived (387): the table `OXLZLEZ 6346351218`
+(230), the other packing inequalities with the functions `gamma4fgcy` and so on (58), the family
+`7550003505` (35), other main estimate inequalities (26), records with bounds in `hminus` (12),
+angles on boxes that contain degenerate simplices (8), and 18 others. `Derive/status.json` lists
+them.
+
 ## Files
 
 | File | Content | Isabelle theory |
@@ -162,12 +236,13 @@ the kernel. `Kepler.kepler_conjecture` depends in addition on `sorryAx`.
 | `KeplerTame/Computation.lean`, `Computation/*.lean` | the four checks, `tameEnumArchive` | `ArchComp` |
 | `TameStats.lean` | program `tame_stats` | |
 | `Kepler/Statement.lean`, `Kepler/Skeleton.lean` | statement and skeleton | |
+| `KeplerIneq/Basic.lean`, `Functions.lean`, `Records.lean` | the nonlinear inequalities (statements) | HOL Light: `sphere.hl`, `nonlin_def.hl`, `ineq.hl`, `main_estimate_ineq.hl`, `ineqdata3q1h.hl` |
 
 ## To reproduce
 
     cd formal
     lake exe cache get          # Mathlib binaries
-    lake build KeplerTame TameProofs Kepler   # about 5 hours, mostly Computation/Pent.lean
+    lake build KeplerTame TameProofs KeplerIneq Kepler   # about 5 hours, mostly Computation/Pent.lean
     lake build tame_stats
     .lake/build/bin/tame_stats 0   # counts for p = 0; likewise 1, 2, 3
 

@@ -26,5 +26,5 @@ The work is divided into several projects, each in its own folder. Papers and no
 |---|---|
 | [`inequalities`](inequalities) | the nonlinear inequalities, proved in Lean 4 |
 | [`linear_programs`](linear_programs) | the linear programs, with infeasibility certificates checked in Lean 4 |
-| [`formal`](formal) | Lean 4 skeleton of the whole proof, and the classification of tame graphs |
+| [`formal`](formal) | Lean 4 skeleton of the whole proof, the classification of tame graphs, and the statement of the nonlinear inequalities |
 | [`doc`](doc) | manuscripts: [`inequalities`](doc/inequalities.pdf), [`linear_programs`](doc/linear_programs.pdf), [`tame_graphs`](doc/tame_graphs.pdf) |

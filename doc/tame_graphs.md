@@ -261,7 +261,7 @@ The repository has a Lean skeleton with the shape of Flyspeck's final theorem:
     theorem kepler_conjecture : KeplerConjecture :=
       kepler_of_tame_and_nonlinear tame_classification nonlinear_inequalities
 
-`KeplerConjecture` is stated with Mathlib, as Flyspeck states it: for every packing `V` there is a constant `c` such that the number of points of `V` in the ball of radius `r` is at most `π r³/√18 + c r²` for all `r ≥ 1`. `tame_classification` is the theorem of this manuscript. The other two items are marked `sorry`: the statement and proof of the nonlinear inequalities as one Lean proposition, and the reduction, which is the text part of Flyspeck and its use of the linear programs. The inequalities themselves and the linear programs are proved in Lean in the form described in the companion manuscripts, and are not yet connected to the skeleton.
+`KeplerConjecture` is stated with Mathlib, as Flyspeck states it: for every packing `V` there is a constant `c` such that the number of points of `V` in the ball of radius `r` is at most `π r³/√18 + c r²` for all `r ≥ 1`. `tame_classification` is the theorem of this manuscript. The other two items are marked `sorry`: the proof of the nonlinear inequalities as one Lean proposition (the proposition itself is stated, by a translation of the HOL Light sources), and the reduction, which is the text part of Flyspeck and its use of the linear programs. The inequalities themselves and the linear programs are proved in Lean in the form described in the companion manuscripts, and are not yet connected to the skeleton.
 
 So one of the two hypotheses of Flyspeck's final theorem is now a Lean theorem, subject to the translation of section 6.2.
 
