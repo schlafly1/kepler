@@ -11,7 +11,8 @@ records that is handled, writes OUTDIR/Derive/<Class>.lean with one theorem
 
 per record.  The proofs are checked by Lean; this script only chooses which tactic text to try.
 A file OUTDIR/Derive/skip.txt may list theorem names (one per line) whose proof text is known not to
-work yet; they are left out.  Prints the numbers of records handled and not handled.
+work yet; they are left out.  OUTDIR/Derive/hand.txt lists the identifiers of the records that are
+derived by hand in Derive/Hand.lean.  Prints the numbers of records handled and not handled.
 """
 import json, os, re, sys
 
@@ -309,7 +310,9 @@ def gamma_proof(r, prep_src, rec_src=None):
     from fractions import Fraction
     import itertools
     box = r['box']
-    if sorted(box) != ['y%d' % i for i in range(1, 7)] or 'lmfun' not in r['funs']: return None
+    if sorted(box) != ['y%d' % i for i in range(1, 7)]: return None
+    haslm = 'lmfun' in r['funs']
+    if not haslm and rec_src is None: return None
     c = Fraction(3969, 625)          # (2 h0)^2
     def delta(x1, x2, x3, x4, x5, x6):
         return (x1*x4*(-x1+x2+x3-x4+x5+x6) + x2*x5*(x1-x2+x3+x4-x5+x6) + x3*x6*(x1+x2-x3+x4+x5-x6)
@@ -324,9 +327,10 @@ def gamma_proof(r, prep_src, rec_src=None):
         ends = [(Fraction(icc['x%d' % i][0]), Fraction(icc['x%d' % i][1])) for i in range(1, 7)]
         if min(delta(*v) for v in itertools.product(*ends)) <= Fraction(1, 1000): return None
         side = ['L' if hi <= c else 'H' if lo >= c else None for lo, hi in ends]
-        if None in side: return None
+        if None in side and (haslm or len(r['prep']) == 1 and False): return None
         preps.append((pname, icc, side, ndisj))
     split = [i for i in range(6) if len({p[2][i] for p in preps}) > 1]
+    if any(p[2][i] is None for p in preps for i in split): return None
     table = {tuple(p[2][i] for i in split): p for p in preps}
     if len(table) != 2 ** len(split) or len(preps) != len(table): return None
     ys = ['y%d' % i for i in range(1, 7)]
@@ -352,13 +356,14 @@ def gamma_proof(r, prep_src, rec_src=None):
             if e is None: raise ValueError('eta')
             A += e[0]; eta = ''.join(', ' + x for x in e[1])
         for i, v in enumerate(ys):
+            if not haslm: break
             s = 's_%s, ' % v if i in split else ''
             if side[i] == 'L':
                 A.append('have L%d : lmfun (%s / 2) = (63/50 - %s / 2) / (63/50 - 1) := lmfun_low (by linarith [%sh_%s.2, hminus_hi, sqrt8_lt])' % (i + 1, v, v, s, v))
             else:
                 A.append('have L%d : lmfun (%s / 2) = 0 := lmfun_high (by linarith [%sh_%s.1, hminus_lo, sqrt8_gt])' % (i + 1, v, s, v))
         A.append('try rw [gamma4fgcy_eq lmfun hn_y1 hn_y2 hn_y3 hn_y4 hn_y5 hn_y6 hd]')
-        A.append('try simp only [D1, L1, L2, L3, L4, L5, L6, Flyspeck.beta_bump_force_y, Flyspeck.bump, Flyspeck.beta_bump_lb, '
+        A.append('try simp only [D1, ' + ('L1, L2, L3, L4, L5, L6, ' if haslm else '') + 'Flyspeck.beta_bump_force_y, Flyspeck.bump, Flyspeck.beta_bump_lb, '
                  'Flyspeck.a_spine5, Flyspeck.b_spine5, Flyspeck.y_of_x, rad2_x_eq, h0, hplus, div_pi%s]' % eta)
         A.append('try simp only [%s, %s, mm1_shape, mm1_shape2, div_pi] at hp'
                  % (', '.join('FS.' + f for f in GAMMA_FS), ', '.join('Real.sqrt_mul_self hn_%s.le' % v for v in ys)))
@@ -391,6 +396,42 @@ def gamma_proof(r, prep_src, rec_src=None):
             else:
                 hi1 = '(by linarith [%sh_y1.1, hminus_lo, sqrt8_gt])' % ('s_y1, ' if 0 in split else '')
                 A.append('rw [gamma3f_sqrt2_eq_high (y3 * y3) (y4 * y4) (y5 * y5) hn_y1 hn_y2 hn_y6 hd3 %s %s %s]' % (hi1, low(2), low(6)))
+        g23 = [g for g in ('gamma23_full8_x', 'gamma23_keep135_x') if g in r['funs']]
+        if rec_src is not None and g23:
+            # gamma23_*_x (h0cut y1): the small simplices are not degenerate unless a clause eta_y ^ 2 > 1.34 ^ 2 holds
+            from fractions import Fraction
+            import itertools
+            g = g23[0]
+            def ups(a, b, c): return -a*a - b*b - c*c + 2*a*c + 2*a*b + 2*b*c
+            tris = [(1, 2, 6), (1, 3, 5)] if g == 'gamma23_full8_x' else [(1, 3, 5)]
+            if 0 not in split or len(g23) != 1: raise ValueError('gamma23')
+            for t in tris:
+                e3 = [(Fraction(icc['x%d' % k][0]), Fraction(icc['x%d' % k][1])) for k in t]
+                if min(ups(*v) for v in itertools.product(*e3)) < Fraction(1, 1000): raise ValueError('gamma23')
+                nm = '%d%d%d' % t
+                q = ('y{0} * y{0} * (y{1} * y{1}) * (y{2} * y{2}) / FS.ups_x (y{0} * y{0}) (y{1} * y{1}) (y{2} * y{2})').format(*t)
+                A.append('have V_%s : 0 < FS.ups_x %s :=' % (nm, ' '.join('(y%d * y%d)' % (k, k) for k in t)))
+                A.append('  lt_of_lt_of_le (by norm_num : (0:ℝ) < 1/1000) (ups_box (m := 1/1000) %s (by vertices3) %s)'
+                         % (' '.join('(a%d := %s) (b%d := %s)' % (j + 1, icc['x%d' % k][0], j + 1, icc['x%d' % k][1]) for j, k in enumerate(t)),
+                            ' '.join(bs(k - 1) for k in t)))
+                A.append('by_cases he%s : %s ≤ (67/50 : ℝ) ^ 2' % (nm, q))
+                A.append('swap')
+                A.append('· push_neg at he%s' % nm)
+                A.append('  close_disj')
+                A.append('have hd%s : 0 < FS.delta_x (y%d * y%d) (y%d * y%d) 2 2 2 (y%d * y%d) := by' % ((nm,) + tuple(k for k in t for _ in (0, 1))))
+                A.append('  rw [delta_222]')
+                A.append('  have h3 := (div_le_iff₀ V_%s).1 he%s' % (nm, nm))
+                A.append('  nlinarith [V_%s]' % nm)
+            pos = lambda k: '(mul_pos hn_y%d hn_y%d)' % (k, k)
+            if g == 'gamma23_full8_x':
+                A.append('rw [gamma23_full8_eq (h0cut y1) %s %s %s %s %s hd hd126 hd135]' % (pos(1), pos(2), pos(3), pos(5), pos(6)))
+            else:
+                A.append('rw [gamma23_keep135_eq (h0cut y1) %s %s %s hd hd135]' % (pos(1), pos(3), pos(5)))
+            short = g.replace('gamma23_', '').replace('_x', '')
+            if side[0] == 'L':
+                A.append('rw [h0cut_low s_y1]')
+            else:
+                A.append('rw [gamma23_%s_h0cut_high _ _ _ _ _ hn_y1 s_y1]' % short)
         fin = ['first', '  | close_disj', '  | (norm_num at hp; close_disj)', '  | (norm_num at hp ⊢; close_disj)', '  | (ring_nf at hp ⊢; close_disj)']
         if ndisj > 1:
             A.append('rcases hp with %s <;>' % ' | '.join(['hp'] * ndisj))
@@ -477,10 +518,15 @@ def main():
                'Gamma5': ('`gamma4fgcy` with the circumradius `eta_y` of a face', []),
                'Gamma6': ('`gamma4fgcy` with `gamma3f`', []),
                'Main2': ('main estimate inequalities with `taud` and `tau_residual`', []),
+               'Gamma7': ('the functions `gamma23_full8_x` and `gamma23_keep135_x`', []),
                'Hex': ('the family `7550003505` of the main estimate', []),
                'Gamma4': ('the function `gamma4fgcy` on boxes where the simplex is not degenerate', [])}
     done, todo = [], []
+    # records derived by hand in Derive/Hand.lean: one identifier per line in Derive/hand.txt
+    hand_path = os.path.join(out, 'Derive', 'hand.txt')
+    hand = set(l.strip() for l in open(hand_path, encoding='utf-8') if l.strip()) if os.path.exists(hand_path) else set()
     for r in d['records']:
+        if r['id'] in hand: done.append(r['id']); continue
         fs = set(r['funs']) - {'ineq'} - set(CONST) - ({r['dart']} if r['dart'] else set()) - {'dart_std3'} - set(PAIR)
         t, c = None, None
         if 'd_' + r['name'][2:] in skip: pass
@@ -488,6 +534,7 @@ def main():
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F): t, c = gamma_proof(r, prep_src), 'Gamma4'
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F) | {'eta_y'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma5'
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F) | {'eta_y', 'gamma3f', 'sqrt2'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma6'
+        elif fs & {'gamma23_full8_x', 'gamma23_keep135_x'} and fs <= set(GAMMA_F) | {'eta_y', 'gamma23_full8_x', 'gamma23_keep135_x', 'h0cut'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma7'
         elif len(r['prep']) == 1:
             if not fs and len(r['box']) == 5: t, c = lin_proof(r, prep_src), 'Lin'
             elif fs <= set(POLY_F): t, c = poly_proof(r, prep_src), 'Poly'
@@ -501,12 +548,12 @@ def main():
     for c, (doc, rs) in classes.items():
         if only and c not in only: print(c, len(rs)); continue
         with open(os.path.join(out, 'Derive', c + '.lean'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.Taud' if c == 'Main2' else 'KeplerIneq.Derive.Gamma3' if c == 'Gamma6' else 'KeplerIneq.Derive.Escape' if c in ('Main1', 'Misc', 'Gamma5') else 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'))
+            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.Gamma23' if c == 'Gamma7' else 'KeplerIneq.Derive.Taud' if c == 'Main2' else 'KeplerIneq.Derive.Gamma3' if c == 'Gamma6' else 'KeplerIneq.Derive.Escape' if c in ('Main1', 'Misc', 'Gamma5') else 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'))
             for r, t in rs: f.write('/-- Record `%s`. -/\n%s\n' % (r['id'], t))
             f.write('end Flyspeck.Derive\n')
         print(c, len(rs))
     json.dump({'done': done, 'todo': todo}, open(os.path.join(out, 'Derive', 'status.json'), 'w'), indent=1)
-    print('attempted:', len(done), ' not yet:', len(todo), ' skipped by skip.txt:', len(skip))
+    print('derived:', len(done), '(of which by hand: %d)' % len(hand), ' not yet:', len(todo))
 
 if __name__ == '__main__':
     main()

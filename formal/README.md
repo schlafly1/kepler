@@ -226,13 +226,15 @@ and checked by Lean, with the three standard axioms only.
 | `Derive/Gamma6.lean` | 2 | `gamma4fgcy` with `gamma3f` |
 | `Derive/Taud.lean` | | `taud_x`, `taud_D1_num_x`, `taud_D2_num_x`, `tau_residual_x` in terms of the transcribed functions, where `Δ ≥ 0` |
 | `Derive/Main2.lean` | 7 | main estimate inequalities with those functions; where `Δ < 0` a clause `Δ < c` of the record holds |
+| `Derive/Gamma23.lean` | | `gamma3_x`, `gamma23_full8_x`, `gamma23_keep135_x`, and the factor `h0cut` |
+| `Derive/Gamma7.lean` | 4 | inequalities with `gamma23_full8_x` and `gamma23_keep135_x` |
+| `Derive/Hand.lean` | 5 | written by hand: `gamma2_x1_div_a_v2` (2) and the Cayley determinants (3) |
 
-So 507 of the 541 records are derived. Not yet derived (34): packing inequalities with
-`gamma23`, `gamma3f_x_div_sqrtdelta`, `gamma2_x1_div_a_v2`, `norm2hh` and two others (15), main
-estimate inequalities with `num1` (bounds in `sol0/pi`), `flat_term2` with `d ≠ 0`, `taum_x` and one
-with `taud_x` and `taum` (9), the inequalities with arc length and arcsine (5), three with Cayley
-determinants, and two angle records whose escape clause is not handled. `Derive/status.json` lists
-them.
+So 516 of the 541 records are derived. Not yet derived (25): packing inequalities with
+`gamma3f_x_div_sqrtdelta` (5), `norm2hh` (1) and three others; main estimate inequalities with `num1`
+(3, bounds in `sol0/pi`), `flat_term2` with `d ≠ 0` (4), `taum_x` and one with `taud_x` and `taum`;
+the inequalities with arc length and arcsine (5); and two angle records whose escape clause is not
+handled. `Derive/status.json` lists them.
 
 ## Files
 
