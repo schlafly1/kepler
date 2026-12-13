@@ -97,6 +97,8 @@ def eta_lines(r, rec_src, icc, bound, ind):
     if len(re.findall(r'eta_y', body)) != len(re.findall(r'\(eta_y y\d y\d y\d\)', body)): return None
     return lines, rws
 
+TAUD_F = ['taud_x', 'taud_D1_num_x', 'taud_D2_num_x', 'tau_residual_x']
+
 def poly_proof(r, prep_src, extra=False, rec_src=None):
     """a record whose functions are polynomials (and square roots of the variables)"""
     if len(r['box']) > 6: return None
@@ -118,6 +120,26 @@ def poly_proof(r, prep_src, extra=False, rec_src=None):
         elif extra:
             L.append('  have hn_%s : 0 ≤ %s := by linarith [h_%s.1]' % (v, v, v))
             sq.append('hn_%s' % v)
+    taud = ''
+    if extra and set(r['funs']) & set(TAUD_F):
+        # these functions contain the square root of delta: where delta < 0 the record has a clause `delta < c`
+        m = re.search(r'^def %s : Prop :=\n(.*?)\n\n' % re.escape(r['name']), rec_src, re.S | re.M)
+        body = re.sub(r'\s+', ' ', m.group(1))
+        vs6 = ' '.join(box)
+        if len(box) != 6 or not re.search(r'\(\((delta_y|delta_x) %s\) < \((\d+) : ℝ\)\)' % vs6, body): return None
+        bd = {b[0]: b for b in r['bounds']}
+        X = []
+        for v in box:
+            if ('x' + v[1:]) in binders: X.append('(%s * %s)' % (v, v) if isy else v)
+            else:
+                if bd[v][1] is None or bd[v][1][0] == 'sqrt8': return None
+                X.append('((%s : ℝ) * (%s))' % (bd[v][1][0], bd[v][1][0]) if isy else '(%s : ℝ)' % bd[v][1][0])
+        L.append('  by_cases hd : 0 ≤ FS.delta_x %s' % ' '.join(X))
+        L.append('  swap')
+        L.append('  · push_neg at hd')
+        L.append('    simp only [Flyspeck.delta_y, Flyspeck.y_of_x, delta_x_eq]')
+        L.append('    close_disj')
+        taud = ', Flyspeck.delta_y, delta_x_eq, taud_D2_eq, taud_D1_eq, taud_eq, tau_residual_eq, hd'
     L.append('  have hp := P.%s %s' % (pname, ' '.join(args)))
     if extra:
         if not args: L.append('  unfold Flyspeck.Prep.%s at hp' % pname)
@@ -129,7 +151,7 @@ def poly_proof(r, prep_src, extra=False, rec_src=None):
             L.append('  simp only [FS.eta2_126, FS.eta2_135, FS.eta2_456] at hp')
         # eulerA_x and rad2_x are kept as the transcribed functions on both sides
         L.append('  try simp only [Flyspeck.y_of_x, eulerA_eq, mul_self_nonneg, Nat.ofNat_nonneg, rad2_x_eq, Flyspeck.lfun_y1, Flyspeck.lfun, '
-                 'Flyspeck.a_spine5, Flyspeck.b_spine5, h0%s]' % ''.join(', ' + x for x in sq if x.startswith('hn_')))
+                 'Flyspeck.a_spine5, Flyspeck.b_spine5, h0%s%s]' % (''.join(', ' + x for x in sq if x.startswith('hn_')), taud))
         L.append('  try simp only [FS.lfun_y1, FS.lfun] at hp')
         L.append('  try simp only [s2_sq] at hp ⊢')
     L.append('  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), %s, %s, %s] at hp ⊢'
@@ -454,6 +476,7 @@ def main():
                'Misc': ('inequalities with `eulerA_x`, `rad2_x`, `lfun` and constants', []),
                'Gamma5': ('`gamma4fgcy` with the circumradius `eta_y` of a face', []),
                'Gamma6': ('`gamma4fgcy` with `gamma3f`', []),
+               'Main2': ('main estimate inequalities with `taud` and `tau_residual`', []),
                'Hex': ('the family `7550003505` of the main estimate', []),
                'Gamma4': ('the function `gamma4fgcy` on boxes where the simplex is not degenerate', [])}
     done, todo = [], []
@@ -469,6 +492,7 @@ def main():
             if not fs and len(r['box']) == 5: t, c = lin_proof(r, prep_src), 'Lin'
             elif fs <= set(POLY_F): t, c = poly_proof(r, prep_src), 'Poly'
             elif fs <= set(POLY_F) | set(MISC_F): t, c = poly_proof(r, prep_src, True, rec_src), 'Misc'
+            elif fs <= set(POLY_F) | set(MISC_F) | set(TAUD_F): t, c = poly_proof(r, prep_src, True, rec_src), 'Main2'
             elif fs <= set(POLY_F) | set(ANGLE_F): t, c = angle_proof(r, prep_src), 'Angle'
             elif fs <= set(POLY_F) | set(ANGLE_F) | set(MAIN_F): t, c = angle_proof(r, prep_src, rec_src), 'Main1'
             if t is None and fs <= set(POLY_F) | set(ANGLE_F) and not fs <= set(POLY_F): t, c = angle_proof(r, prep_src, rec_src), 'Main1'
@@ -477,7 +501,7 @@ def main():
     for c, (doc, rs) in classes.items():
         if only and c not in only: print(c, len(rs)); continue
         with open(os.path.join(out, 'Derive', c + '.lean'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.Gamma3' if c == 'Gamma6' else 'KeplerIneq.Derive.Escape' if c in ('Main1', 'Misc', 'Gamma5') else 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'))
+            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.Taud' if c == 'Main2' else 'KeplerIneq.Derive.Gamma3' if c == 'Gamma6' else 'KeplerIneq.Derive.Escape' if c in ('Main1', 'Misc', 'Gamma5') else 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'))
             for r, t in rs: f.write('/-- Record `%s`. -/\n%s\n' % (r['id'], t))
             f.write('end Flyspeck.Derive\n')
         print(c, len(rs))
