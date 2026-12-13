@@ -242,6 +242,53 @@ def gamma_proof(r, prep_src):
     L += tree(0, (), '  ')
     return '\n'.join(L) + '\n'
 
+def hex_proof(r, prep_src):
+    """the family 7550003505: taum plus three terms, each a flat_term2 (index 0), nothing (1), a mud (2),
+    a mudLs (3) or a constant (4).  Record 7823243247 gives delta > 0 or eulerA_x < 0 on the box."""
+    m = re.fullmatch(r'7550003505 (\d) (\d) (\d)', r['id'])
+    idx = {'234': int(m.group(1)), '126': int(m.group(2)), '135': int(m.group(3))}
+    pname = prep_name(r); binders, ndisj = prep_info(prep_src, pname)
+    ys = ['y%d' % i for i in range(1, 7)]
+    X = ' '.join('(%s * %s)' % (v, v) for v in ys)
+    inst = ' '.join('(%s * %s) (by bndh h_%s)' % (v, v, v) for v in ys)
+    L = start(r)
+    for v in ys: L.append('  have hn_%s : 0 < %s := by linarith [h_%s.1]' % (v, v, v))
+    L.append('  rcases P.p_7823243247 %s with hD | hE' % inst)
+    L.append('  swap')
+    L.append('  · simp only [Flyspeck.y_of_x, eulerA_eq _ _ _ (mul_self_nonneg y1) (mul_self_nonneg y2) (mul_self_nonneg y3)]')
+    L.append('    close_disj')
+    L.append('  have hd : 0 < FS.delta_x %s := by linarith' % X)
+    abc = {'234': (2, 3, 4), '126': (1, 2, 6), '135': (1, 3, 5)}
+    rest = {'234': (1, 5, 6), '126': (3, 4, 5), '135': (2, 4, 6)}
+    rw = []
+    for f in ('234', '126', '135'):
+        a, b, c = abc[f]
+        if idx[f] == 0:
+            L.append('  have F_%s := flat0_ok (a := y%d * y%d) (b := y%d * y%d) (c := y%d * y%d) (by bndh h_y%d) (by bndh h_y%d) (by bndh h_y%d)'
+                     % (f, a, a, b, b, c, c, a, b, c))
+            rw.append('flat_term2_%s_eq %s F_%s.1 F_%s.2' % (f, ' '.join('(y%d * y%d)' % (i, i) for i in rest[f]), f, f))
+        elif idx[f] == 2:
+            L.append('  by_cases q_%s : 0 ≤ FS.delta_%s_x ((2:ℝ) * 2) (2 * 2) (2 * 2) %s' % (f, f, X))
+            L.append('  swap')
+            L.append('  · norm_num at q_%s' % f)
+            L.append('    simp only [Flyspeck.y_of_x, delta_126_eq, delta_135_eq, delta_234_eq]')
+            L.append('    close_disj')
+            rw.append('mud_%s_eq (mul_self_nonneg y%d) (mul_self_nonneg y%d) q_%s' % (f, a, b, f))
+        elif idx[f] == 3:
+            rw.append('mudLs_%s_eq (mul_self_nonneg y%d) (mul_self_nonneg y%d)' % (f, a, b))
+    L.append('  have D1 := dih_y_eq (y1 := y1) (y2 := y2) (y3 := y3) (y4 := y4) (y5 := y5) (y6 := y6) hn_y1 hd')
+    L.append('  have D2 := dih_y_eq (y1 := y2) (y2 := y3) (y3 := y1) (y4 := y5) (y5 := y6) (y6 := y4) hn_y2 (by rw [delta_rot2]; exact hd)')
+    L.append('  have D3 := dih_y_eq (y1 := y3) (y2 := y1) (y3 := y2) (y4 := y6) (y5 := y4) (y6 := y5) hn_y3 (by rw [delta_rot3]; exact hd)')
+    L.append('  have hp := P.%s %s' % (pname, inst))
+    L.append('  simp only [Flyspeck.y_of_x, %s, const1_eq, D1, D2, D3, sol0_pi, delta_126_eq, delta_135_eq, delta_234_eq, '
+             'eulerA_eq _ _ _ (mul_self_nonneg y1) (mul_self_nonneg y2) (mul_self_nonneg y3)%s]'
+             % (', '.join('Flyspeck.' + f for f in ANGLE_UNFOLD), ''.join(', ' + x for x in rw)))
+    L.append('  simp only [%s, %s, %s] at hp ⊢'
+             % (', '.join('FS.' + f for f in ['unit6', 'rhazim_x', 'rhazim2_x', 'rhazim3_x', 'rho', 'ly', 'delta_126_x', 'delta_135_x', 'delta_234_x', 'delta_x']
+                          + ['sqrt_x%d' % i for i in range(1, 7)]),
+                ', '.join('Real.sqrt_mul_self hn_%s.le' % v for v in ys), 'h0'))
+    return finish(L, ndisj)
+
 def main():
     out = sys.argv[1]
     only = sys.argv[2:]          # optional: write only these classes (faster when working on one)
@@ -253,12 +300,14 @@ def main():
     classes = {'Poly': ('polynomial inequalities', []),
                'Angle': ('dihedral angles on boxes where the simplex is not degenerate', []),
                'Lin': ('linear inequalities in the variables (the rows `OXLZLEZ 6346351218 0 n`)', []),
+               'Hex': ('the family `7550003505` of the main estimate', []),
                'Gamma4': ('the function `gamma4fgcy` on boxes where the simplex is not degenerate', [])}
     done, todo = [], []
     for r in d['records']:
         fs = set(r['funs']) - {'ineq'} - set(CONST) - ({r['dart']} if r['dart'] else set()) - {'dart_std3'} - set(PAIR)
         t, c = None, None
         if 'd_' + r['name'][2:] in skip: pass
+        elif r['id'].startswith('7550003505 '): t, c = hex_proof(r, prep_src), 'Hex'
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F): t, c = gamma_proof(r, prep_src), 'Gamma4'
         elif len(r['prep']) == 1:
             if not fs and len(r['box']) == 5: t, c = lin_proof(r, prep_src), 'Lin'
@@ -269,7 +318,7 @@ def main():
     for c, (doc, rs) in classes.items():
         if only and c not in only: print(c, len(rs)); continue
         with open(os.path.join(out, 'Derive', c + '.lean'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.Gamma'))
+            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'))
             for r, t in rs: f.write('/-- Record `%s`. -/\n%s\n' % (r['id'], t))
             f.write('end Flyspeck.Derive\n')
         print(c, len(rs))

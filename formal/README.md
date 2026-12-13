@@ -212,15 +212,18 @@ and checked by Lean, with the three standard axioms only.
 | `Derive/Tactics.lean`, `Derive/Bridge.lean` | | lemmas: the Flyspeck dihedral angle is the transcribed one where `Δ > 0`; `Δ` is concave in each variable, so `Δ > 0` on a box follows from the 64 vertices; the constant `const1` |
 | `Derive/Hminus.lean` | | `hminus`, which Flyspeck defines by the choice operator as a solution of `marchal_quartic x = lmfun x` in `[1.2, 1.3)`: the solution exists, is unique, and lies in the interval of width 10⁻¹³ that the prepared inequalities use (`hminus_mem`) |
 | `Derive/Gamma.lean` | | `gamma4fgcy` (volume minus solid and dihedral angles) in terms of the transcribed functions, where `Δ > 0` |
+| `Derive/MainEst.lean` | | `flat_term2`, `mud`, `mudLs` and `eulerA_x` in terms of the transcribed functions |
 | `Derive/Poly.lean` | 41 | polynomial inequalities |
 | `Derive/Angle.lean` | 120 | dihedral angle, solid angle, `taum`, `rhazim` on boxes without degenerate simplices |
 | `Derive/Lin.lean` | 46 | the linear rows `OXLZLEZ 6346351218 0 n` |
 | `Derive/Gamma4.lean` | 221 | `gamma4fgcy`: the other 184 rows of that table and 37 packing inequalities, with a case for each choice of `y ≤ 2 h0` or `y ≥ 2 h0` where Flyspeck splits a record |
+| `Derive/Hex.lean` | 35 | the family `7550003505` of the main estimate. Its boxes contain degenerate simplices; Flyspeck's record `7823243247` (`Δ > 0` or `eulerA_x < 0`) covers them |
 
-So 428 of the 541 records are derived. Not yet derived (113): the family `7550003505` (35),
-other main estimate inequalities (26), packing inequalities with `eta_y`, `gamma3f`, `gamma23` and
-similar functions (21), records with bounds in `hminus` and other functions (5), angles on boxes
-that contain degenerate simplices (8), and 18 others. `Derive/status.json` lists them.
+So 463 of the 541 records are derived. Not yet derived (78): main estimate inequalities with
+`taud`, `tau_residual`, `num1`, `mud` and `flat_term2` outside the family above (about 30), packing
+inequalities with `eta_y`, `gamma3f`, `gamma23`, `norm2hh` and similar functions (about 30),
+angles on boxes that contain degenerate simplices (8), and about 10 others. `Derive/status.json`
+lists them.
 
 ## Files
 
