@@ -148,6 +148,87 @@ theorem d_QITNPEA_4003532128_a (P : PreparedNonlinear) : r_QITNPEA_4003532128_a 
     | (norm_num at hp ⊢; close_disj)
     | (ring_nf at hp ⊢; close_disj)
 
+/-- Record `CIHTIUM`. -/
+theorem d_CIHTIUM (P : PreparedNonlinear) : r_CIHTIUM := by
+  intro y1 y2 y3 y4 y5 y6
+  simp only [ineq, pathL, pathR, h0, hplus]
+  intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
+  try simp only [sqrt2_eq] at *
+  obtain rfl := le_antisymm h_y1.2 h_y1.1
+  obtain rfl := le_antisymm h_y2.2 h_y2.1
+  obtain rfl := le_antisymm h_y3.2 h_y3.1
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hp := P.p_CIHTIUM (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
+  have U_456 : 0 ≤ FS.ups_x (y4 * y4) (y5 * y5) (y6 * y6) :=
+    ups_box (m := 0) (a1 := 242755033/40000000) (b1 := 8) (a2 := 242755033/40000000) (b2 := 8) (a3 := 242755033/40000000) (b3 := 8) (by vertices3) (by bndh h_y4) (by bndh h_y5) (by bndh h_y6)
+  simp only [eta_y_sq U_456]
+  simp only [FS.eta2_126, FS.eta2_135, FS.eta2_456] at hp
+  try simp only [Flyspeck.y_of_x, eulerA_eq, mul_self_nonneg, Nat.ofNat_nonneg, rad2_x_eq, Flyspeck.lfun_y1, Flyspeck.lfun, Flyspeck.a_spine5, Flyspeck.b_spine5, h0]
+  try simp only [FS.lfun_y1, FS.lfun] at hp
+  try simp only [s2_sq] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  first
+    | close_disj
+    | (norm_num at hp; close_disj)
+    | (norm_num at hp ⊢; close_disj)
+    | (ring_nf at hp ⊢; close_disj)
+
+/-- Record `CJFZZDW`. -/
+theorem d_CJFZZDW (P : PreparedNonlinear) : r_CJFZZDW := by
+  intro y1 y2 y3 y4 y5 y6
+  simp only [ineq, pathL, pathR, h0, hplus]
+  intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
+  try simp only [sqrt2_eq] at *
+  obtain rfl := le_antisymm h_y1.2 h_y1.1
+  obtain rfl := le_antisymm h_y2.2 h_y2.1
+  obtain rfl := le_antisymm h_y3.2 h_y3.1
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hp := P.p_CJFZZDW (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
+  have U_456 : 0 ≤ FS.ups_x (y4 * y4) (y5 * y5) (y6 * y6) :=
+    ups_box (m := 0) (a1 := 43917129/6250000) (b1 := 8) (a2 := 43917129/6250000) (b2 := 8) (a3 := 4) (b3 := 8) (by vertices3) (by bndh h_y4) (by bndh h_y5) (by bndh h_y6)
+  simp only [eta_y_sq U_456]
+  simp only [FS.eta2_126, FS.eta2_135, FS.eta2_456] at hp
+  try simp only [Flyspeck.y_of_x, eulerA_eq, mul_self_nonneg, Nat.ofNat_nonneg, rad2_x_eq, Flyspeck.lfun_y1, Flyspeck.lfun, Flyspeck.a_spine5, Flyspeck.b_spine5, h0]
+  try simp only [FS.lfun_y1, FS.lfun] at hp
+  try simp only [s2_sq] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  first
+    | close_disj
+    | (norm_num at hp; close_disj)
+    | (norm_num at hp ⊢; close_disj)
+    | (ring_nf at hp ⊢; close_disj)
+
+/-- Record `JSPEVYT`. -/
+theorem d_JSPEVYT (P : PreparedNonlinear) : r_JSPEVYT := by
+  intro y1 y2 y3 y4 y5 y6
+  simp only [ineq, pathL, pathR, h0, hplus]
+  intro h_y1 h_y2 h_y3 h_y4 h_y5 h_y6
+  try simp only [sqrt2_eq] at *
+  obtain rfl := le_antisymm h_y1.2 h_y1.1
+  obtain rfl := le_antisymm h_y2.2 h_y2.1
+  obtain rfl := le_antisymm h_y3.2 h_y3.1
+  have hn_y4 : 0 ≤ y4 := by linarith [h_y4.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y5 : 0 ≤ y5 := by linarith [h_y5.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hn_y6 : 0 ≤ y6 := by linarith [h_y6.1, sqrt8_nonneg, hminus_lo, s2_pos]
+  have hp := P.p_JSPEVYT (y4 * y4) (by bndh h_y4) (y5 * y5) (by bndh h_y5) (y6 * y6) (by bndh h_y6)
+  have U_456 : 0 ≤ FS.ups_x (y4 * y4) (y5 * y5) (y6 * y6) :=
+    ups_box (m := 0) (a1 := 242755033/40000000) (b1 := 8) (a2 := 242755033/40000000) (b2 := 8) (a3 := 4) (b3 := 8) (by vertices3) (by bndh h_y4) (by bndh h_y5) (by bndh h_y6)
+  simp only [eta_y_sq U_456]
+  simp only [FS.eta2_126, FS.eta2_135, FS.eta2_456] at hp
+  try simp only [Flyspeck.y_of_x, eulerA_eq, mul_self_nonneg, Nat.ofNat_nonneg, rad2_x_eq, Flyspeck.lfun_y1, Flyspeck.lfun, Flyspeck.a_spine5, Flyspeck.b_spine5, h0]
+  try simp only [FS.lfun_y1, FS.lfun] at hp
+  try simp only [s2_sq] at hp ⊢
+  try simp only [sqrt8_eq, s2_sq, Real.mul_self_sqrt (show (0:ℝ) ≤ 8 by norm_num), Real.sqrt_mul_self hn_y4, Real.sqrt_mul_self hn_y5, Real.sqrt_mul_self hn_y6, FS.sqrt_x1, FS.sqrt_x2, FS.sqrt_x3, FS.sqrt_x4, FS.sqrt_x5, FS.sqrt_x6, Flyspeck.delta_x, Flyspeck.delta_x4, Flyspeck.delta_x1, Flyspeck.delta_y, Flyspeck.delta4_y, Flyspeck.delta4_squared_x, Flyspeck.delta4_squared_y, Flyspeck.x1_delta_x, Flyspeck.x1_delta_y, Flyspeck.y_of_x, Flyspeck.delta_126_x, Flyspeck.delta_135_x, Flyspeck.delta_234_x, Flyspeck.ups_x, Flyspeck.cayleyR, Flyspeck.cayleytr, FS.unit6, FS.delta_x, FS.delta_x4, FS.delta_x1, FS.delta4_squared_x, FS.x1_delta_x, FS.delta_126_x, FS.delta_135_x, FS.delta_234_x, FS.ups_x, FS.ups234_x, FS.cayleyR6u, FS.cayleytr6u, FS.deltaL_x, FS.deltaL_x4] at hp ⊢
+  first
+    | close_disj
+    | (norm_num at hp; close_disj)
+    | (norm_num at hp ⊢; close_disj)
+    | (ring_nf at hp ⊢; close_disj)
+
 /-- Record `1965189142 34`. -/
 theorem d_1965189142_34 (P : PreparedNonlinear) : r_1965189142_34 := by
   intro x1 x2 x3 x4 x5 x6

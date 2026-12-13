@@ -7,3 +7,5 @@ import KeplerIneq.Derive.Gamma4
 import KeplerIneq.Derive.Hex
 import KeplerIneq.Derive.Main1
 import KeplerIneq.Derive.Misc
+import KeplerIneq.Derive.Gamma5
+import KeplerIneq.Derive.Gamma6

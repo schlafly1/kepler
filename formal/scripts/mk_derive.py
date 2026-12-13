@@ -72,9 +72,32 @@ def finish(L, ndisj):
     L.append('  rcases hp with %s <;>\n  %s' % (' | '.join(['hp'] * ndisj), fin) if ndisj > 1 else '  ' + fin)
     return '\n'.join(L) + '\n'
 
-MISC_F = ['eulerA_x', 'rad2_x', 'lfun', 'lfun_y1', 'a_spine5', 'b_spine5', 'sqrt2']
+MISC_F = ['eulerA_x', 'rad2_x', 'lfun', 'lfun_y1', 'a_spine5', 'b_spine5', 'sqrt2', 'eta_y']
 
-def poly_proof(r, prep_src, extra=False):
+def eta_lines(r, rec_src, icc, bound, ind):
+    """the triangles of the occurrences of eta_y: `ups >= 0` on the box, from its vertices.
+    Returns (lines, rewrite lemmas), or None if a triangle can be degenerate."""
+    from fractions import Fraction
+    import itertools
+    m = re.search(r'^def %s : Prop :=\n(.*?)\n\n' % re.escape(r['name']), rec_src, re.S | re.M)
+    body = re.sub(r'\s+', ' ', m.group(1))
+    def ups(a, b, c): return -a*a - b*b - c*c + 2*a*c + 2*a*b + 2*b*c
+    lines, rws = [], []
+    for t in sorted(set(re.findall(r'\(eta_y y(\d) y(\d) y(\d)\)', body))):
+        t = tuple(int(k) for k in t)
+        if any('x%d' % k not in icc for k in t): return None
+        ends = [(Fraction(icc['x%d' % k][0]), Fraction(icc['x%d' % k][1])) for k in t]
+        if min(ups(*v) for v in itertools.product(*ends)) < 0: return None
+        nm = 'U_%d%d%d' % t
+        lines.append(ind + 'have %s : 0 ≤ FS.ups_x %s :=' % (nm, ' '.join('(y%d * y%d)' % (k, k) for k in t)))
+        lines.append(ind + '  ups_box (m := 0) %s (by vertices3) %s'
+                     % (' '.join('(a%d := %s) (b%d := %s)' % (q + 1, icc['x%d' % k][0], q + 1, icc['x%d' % k][1]) for q, k in enumerate(t)),
+                        ' '.join(bound(k) for k in t)))
+        rws.append('eta_y_sq ' + nm)
+    if len(re.findall(r'eta_y', body)) != len(re.findall(r'\(eta_y y\d y\d y\d\)', body)): return None
+    return lines, rws
+
+def poly_proof(r, prep_src, extra=False, rec_src=None):
     """a record whose functions are polynomials (and square roots of the variables)"""
     if len(r['box']) > 6: return None
     pname = prep_name(r); binders, ndisj = prep_info(prep_src, pname)
@@ -98,6 +121,12 @@ def poly_proof(r, prep_src, extra=False):
     L.append('  have hp := P.%s %s' % (pname, ' '.join(args)))
     if extra:
         if not args: L.append('  unfold Flyspeck.Prep.%s at hp' % pname)
+        if 'eta_y' in r['funs']:
+            e = eta_lines(r, rec_src, prep_icc(prep_src, pname), lambda k: '(by bndh h_y%d)' % k, '  ')
+            if e is None: return None
+            L += e[0]
+            L.append('  simp only [%s]' % ', '.join(e[1]))
+            L.append('  simp only [FS.eta2_126, FS.eta2_135, FS.eta2_456] at hp')
         # eulerA_x and rad2_x are kept as the transcribed functions on both sides
         L.append('  try simp only [Flyspeck.y_of_x, eulerA_eq, mul_self_nonneg, Nat.ofNat_nonneg, rad2_x_eq, Flyspeck.lfun_y1, Flyspeck.lfun, '
                  'Flyspeck.a_spine5, Flyspeck.b_spine5, h0%s]' % ''.join(', ' + x for x in sq if x.startswith('hn_')))
@@ -252,7 +281,7 @@ def lin_proof(r, prep_src):
     L.append('  try simp only [FS.unit6, FS.proj_x1, FS.proj_x2, FS.proj_x3, FS.proj_x4, FS.proj_x5, FS.proj_x6] at hp')
     return finish(L, ndisj)
 
-def gamma_proof(r, prep_src):
+def gamma_proof(r, prep_src, rec_src=None):
     """a record in y1 .. y6 with gamma4fgcy .. lmfun, on boxes where delta > 0 at the vertices.
     Several prepared inequalities: one for each choice of y_i <= 2 h0 or y_i >= 2 h0 for the split variables."""
     from fractions import Fraction
@@ -295,6 +324,11 @@ def gamma_proof(r, prep_src):
         A.append('      (by vertices) %s)' % ' '.join(bs(i) for i in range(6)))
         A.append('have hp := P.%s %s' % (pname, ' '.join('(%s * %s) %s' % (ys[i], ys[i], bs(i)) for i in range(6))))
         A.append('have D1 := dih_y_eq (y1 := y1) (y2 := y2) (y3 := y3) (y4 := y4) (y5 := y5) (y6 := y6) hn_y1 hd')
+        eta = ''
+        if rec_src is not None:
+            e = eta_lines(r, rec_src, icc, lambda k: bs(k - 1), '')
+            if e is None: raise ValueError('eta')
+            A += e[0]; eta = ''.join(', ' + x for x in e[1])
         for i, v in enumerate(ys):
             s = 's_%s, ' % v if i in split else ''
             if side[i] == 'L':
@@ -303,9 +337,38 @@ def gamma_proof(r, prep_src):
                 A.append('have L%d : lmfun (%s / 2) = 0 := lmfun_high (by linarith [%sh_%s.1, hminus_lo, sqrt8_gt])' % (i + 1, v, s, v))
         A.append('try rw [gamma4fgcy_eq lmfun hn_y1 hn_y2 hn_y3 hn_y4 hn_y5 hn_y6 hd]')
         A.append('try simp only [D1, L1, L2, L3, L4, L5, L6, Flyspeck.beta_bump_force_y, Flyspeck.bump, Flyspeck.beta_bump_lb, '
-                 'Flyspeck.a_spine5, Flyspeck.b_spine5, Flyspeck.y_of_x, rad2_x_eq, h0, hplus, div_pi]')
+                 'Flyspeck.a_spine5, Flyspeck.b_spine5, Flyspeck.y_of_x, rad2_x_eq, h0, hplus, div_pi%s]' % eta)
         A.append('try simp only [%s, %s, mm1_shape, mm1_shape2, div_pi] at hp'
                  % (', '.join('FS.' + f for f in GAMMA_FS), ', '.join('Real.sqrt_mul_self hn_%s.le' % v for v in ys)))
+        if rec_src is not None and 'gamma3f' in r['funs']:
+            # gamma3f y1 y2 y6 sqrt2 lmfun: its simplex is not degenerate unless the clause eta_y y1 y2 y6 ^ 2 > 1.34 ^ 2 holds
+            from fractions import Fraction
+            import itertools
+            def ups(a, b, c): return -a*a - b*b - c*c + 2*a*c + 2*a*b + 2*b*c
+            t = (1, 2, 6)
+            e3 = [(Fraction(icc['x%d' % k][0]), Fraction(icc['x%d' % k][1])) for k in t]
+            if min(ups(*v) for v in itertools.product(*e3)) < Fraction(1, 1000) or any(side[k - 1] != 'L' for k in (2, 6)): raise ValueError('gamma3f')
+            q = 'y1 * y1 * (y2 * y2) * (y6 * y6) / FS.ups_x (y1 * y1) (y2 * y2) (y6 * y6)'
+            A.append('have V_126 : 0 < FS.ups_x (y1 * y1) (y2 * y2) (y6 * y6) :=')
+            A.append('  lt_of_lt_of_le (by norm_num : (0:ℝ) < 1/1000) (ups_box (m := 1/1000) %s (by vertices3) %s)'
+                     % (' '.join('(a%d := %s) (b%d := %s)' % (j + 1, icc['x%d' % k][0], j + 1, icc['x%d' % k][1]) for j, k in enumerate(t)),
+                        ' '.join(bs(k - 1) for k in t)))
+            A.append('by_cases he : %s ≤ (67/50 : ℝ) ^ 2' % q)
+            A.append('swap')
+            A.append('· push_neg at he')
+            A.append('  close_disj')
+            A.append('have hd3 : 0 < FS.delta_x (y1 * y1) (y2 * y2) 2 2 2 (y6 * y6) := by')
+            A.append('  rw [delta_222]')
+            A.append('  have h3 := (div_le_iff₀ V_126).1 he')
+            A.append('  nlinarith [V_126]')
+            def low(k):
+                v = 'y%d' % k
+                return '(by linarith [%sh_%s.2, hminus_hi, sqrt8_lt])' % ('s_%s, ' % v if (k - 1) in split else '', v)
+            if side[0] == 'L':
+                A.append('rw [gamma3f_sqrt2_eq (y3 * y3) (y4 * y4) (y5 * y5) hn_y1 hn_y2 hn_y6 hd3 %s %s %s]' % (low(1), low(2), low(6)))
+            else:
+                hi1 = '(by linarith [%sh_y1.1, hminus_lo, sqrt8_gt])' % ('s_y1, ' if 0 in split else '')
+                A.append('rw [gamma3f_sqrt2_eq_high (y3 * y3) (y4 * y4) (y5 * y5) hn_y1 hn_y2 hn_y6 hd3 %s %s %s]' % (hi1, low(2), low(6)))
         fin = ['first', '  | close_disj', '  | (norm_num at hp; close_disj)', '  | (norm_num at hp ⊢; close_disj)', '  | (ring_nf at hp ⊢; close_disj)']
         if ndisj > 1:
             A.append('rcases hp with %s <;>' % ' | '.join(['hp'] * ndisj))
@@ -320,8 +383,13 @@ def gamma_proof(r, prep_src):
             sub[0] = ind + '· ' + sub[0][len(ind) + 2:]
             out += sub
         return out
-    L += tree(0, (), '  ')
-    return '\n'.join(L) + '\n'
+    try:
+        L += tree(0, (), '  ')
+    except ValueError:
+        return None
+    out = '\n'.join(L) + '\n'
+    if rec_src is not None: out = out.replace('mm1_shape, mm1_shape2, div_pi] at hp', 'mm1_shape, mm1_shape2, div_pi, FS.eta2_126, FS.eta2_135, FS.eta2_456] at hp')
+    return out
 
 def hex_proof(r, prep_src):
     """the family 7550003505: taum plus three terms, each a flat_term2 (index 0), nothing (1), a mud (2),
@@ -384,6 +452,8 @@ def main():
                'Lin': ('linear inequalities in the variables (the rows `OXLZLEZ 6346351218 0 n`)', []),
                'Main1': ('main estimate inequalities with `mud` and `flat_term2` on boxes where the simplex is not degenerate', []),
                'Misc': ('inequalities with `eulerA_x`, `rad2_x`, `lfun` and constants', []),
+               'Gamma5': ('`gamma4fgcy` with the circumradius `eta_y` of a face', []),
+               'Gamma6': ('`gamma4fgcy` with `gamma3f`', []),
                'Hex': ('the family `7550003505` of the main estimate', []),
                'Gamma4': ('the function `gamma4fgcy` on boxes where the simplex is not degenerate', [])}
     done, todo = [], []
@@ -393,10 +463,12 @@ def main():
         if 'd_' + r['name'][2:] in skip: pass
         elif r['id'].startswith('7550003505 '): t, c = hex_proof(r, prep_src), 'Hex'
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F): t, c = gamma_proof(r, prep_src), 'Gamma4'
+        elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F) | {'eta_y'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma5'
+        elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F) | {'eta_y', 'gamma3f', 'sqrt2'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma6'
         elif len(r['prep']) == 1:
             if not fs and len(r['box']) == 5: t, c = lin_proof(r, prep_src), 'Lin'
             elif fs <= set(POLY_F): t, c = poly_proof(r, prep_src), 'Poly'
-            elif fs <= set(POLY_F) | set(MISC_F): t, c = poly_proof(r, prep_src, True), 'Misc'
+            elif fs <= set(POLY_F) | set(MISC_F): t, c = poly_proof(r, prep_src, True, rec_src), 'Misc'
             elif fs <= set(POLY_F) | set(ANGLE_F): t, c = angle_proof(r, prep_src), 'Angle'
             elif fs <= set(POLY_F) | set(ANGLE_F) | set(MAIN_F): t, c = angle_proof(r, prep_src, rec_src), 'Main1'
             if t is None and fs <= set(POLY_F) | set(ANGLE_F) and not fs <= set(POLY_F): t, c = angle_proof(r, prep_src, rec_src), 'Main1'
@@ -405,7 +477,7 @@ def main():
     for c, (doc, rs) in classes.items():
         if only and c not in only: print(c, len(rs)); continue
         with open(os.path.join(out, 'Derive', c + '.lean'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.Escape' if c in ('Main1', 'Misc') else 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'))
+            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.Gamma3' if c == 'Gamma6' else 'KeplerIneq.Derive.Escape' if c in ('Main1', 'Misc', 'Gamma5') else 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'))
             for r, t in rs: f.write('/-- Record `%s`. -/\n%s\n' % (r['id'], t))
             f.write('end Flyspeck.Derive\n')
         print(c, len(rs))

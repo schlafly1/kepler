@@ -56,6 +56,20 @@ macro_rules
        rcases m1 with rfl | rfl <;> rcases m2 with rfl | rfl <;> rcases m3 with rfl | rfl <;>
        norm_num [FS.ups_x, sqrt8_mul_self]))
 
+theorem ups_eq (x1 x2 x6 : ℝ) : Flyspeck.ups_x x1 x2 x6 = FS.ups_x x1 x2 x6 := by
+  unfold Flyspeck.ups_x FS.ups_x; ring
+
+/-- The square of the circumradius `eta_y` of a triangle that is not degenerate.  (Flyspeck's
+square root is odd, so the square of `eta_y` is the absolute value of the quotient.) -/
+theorem eta_y_sq {y1 y2 y3 : ℝ} (hu : 0 ≤ FS.ups_x (y1 * y1) (y2 * y2) (y3 * y3)) :
+    Flyspeck.eta_y y1 y2 y3 ^ 2 =
+      (y1 * y1) * (y2 * y2) * (y3 * y3) / FS.ups_x (y1 * y1) (y2 * y2) (y3 * y3) := by
+  unfold Flyspeck.eta_y Flyspeck.eta_x
+  rw [ups_eq]
+  have h : 0 ≤ (y1 * y1) * (y2 * y2) * (y3 * y3) / FS.ups_x (y1 * y1) (y2 * y2) (y3 * y3) :=
+    div_nonneg (mul_nonneg (mul_nonneg (mul_self_nonneg y1) (mul_self_nonneg y2)) (mul_self_nonneg y3)) hu
+  rw [hsqrt_of_nonneg h, Real.sq_sqrt h]
+
 theorem delta4_sq_identity (x1 x2 x3 x4 x5 x6 : ℝ) :
     FS.delta_x4 x1 x2 x3 x4 x5 x6 ^ 2 + 4 * x1 * FS.delta_x x1 x2 x3 x4 x5 x6 =
       FS.ups_x x1 x2 x6 * FS.ups_x x1 x3 x5 := by
