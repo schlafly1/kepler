@@ -339,6 +339,13 @@ theorem ELMS_OF_HYPERMAP_HYP (hfan : FAN x V E) :
   rw [dif_pos (by exact h)]
   exact ⟨rfl, rfl, rfl, rfl⟩
 
+/-- `PLAIN_HYPERMAP_OF_FAN` (`fan/hypermap_and_fan.hl` line 1360), for the hypermap `HYP`:
+the hypermap of a fan is plain. -/
+theorem PLAIN_HYPERMAP_OF_FAN (hfan : FAN x V E) : (hypermapOf (HYP x V E)).Plain := by
+  unfold Hypermap.Plain
+  rw [(ELMS_OF_HYPERMAP_HYP hfan).2.1]
+  exact funext ee_ee
+
 end
 
 end Kepler.Sample
