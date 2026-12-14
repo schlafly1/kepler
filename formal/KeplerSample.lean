@@ -10,3 +10,5 @@ import KeplerSample.Dih2k
 import KeplerSample.Azim
 import KeplerSample.LocalFan
 import KeplerSample.FanHypermap
+import KeplerSample.Conforming
+import KeplerSample.ConformingCount

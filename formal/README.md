@@ -268,8 +268,10 @@ default target). Nothing else depends on it.
 | `KeplerSample/Azim.lean` | HOL Light `Multivariate/flyspeck.ml` | the azimuth angle `azim` (`azim_def`), with proofs that it has its defining property (`AZIM_EXISTS`), that the angles add up modulo 2π, and what angle zero means |
 | `KeplerSample/LocalFan.lean` | `local/localization.hl` 20-135, `fan/fan_defs.hl`, `general/sphere.hl` | the 29 definitions leading to `convex_local_fan` (`FAN`, `azim_cycle`, the hypermap `HYP` of a fan, `dih2k`, `local_fan`, the wedges), and `PGSQVBL` (`local/local_lemmas.hl` 3815, 124 lines in Flyspeck), proved directly |
 | `KeplerSample/FanHypermap.lean` | `local/WRGCVDR.hl` 1966-1996, `local/LVDUCXU.hl` 175 | `HYP (x,V,E)` of a fan is a hypermap (`HYP_LEMMA`, `ELMS_OF_HYPERMAP_HYP`), with `BIJ_AZIM_CYCLE_EE`: `azim_cycle` permutes the edges at a node; proved directly from the fan axioms |
+| `KeplerSample/Conforming.lean` | `fan/fan_defs.hl`, `fan/Conforming.hl` 16921-17032 | towards `GGRLKHP` (a conforming fan has a planar hypermap): the 34 definitions that state it (`sigma_fan`, `hypermap_of_fan`, `dart_leads_into1`, `sol`, `conforming`, ...), `hypermap_of_fan` identified with the hypermap of `HYP`, and the edge count |
+| `KeplerSample/ConformingCount.lean` | `fan/Conforming.hl` 1470-1806 | the angles around a node add up to 2π, and the double count `2F + 2N = D + 4`; ends with `planar_of_conforming_of'`, which is `GGRLKHP` with two hypotheses not yet proved: the hypermap is connected (`WGVWSKE`) and the solid angles of the faces add up to 4π (`SUM_SOL_IN_FACE_SET_EQ_4PI`) |
 
-The files other than `Marchal1.lean`, `Dih2k.lean`, `LocalFan.lean` and `FanHypermap.lean` are independent and repeat the definitions they need.
+The files other than `Marchal1.lean`, `Dih2k.lean`, `LocalFan.lean`, `FanHypermap.lean`, `Conforming.lean` and `ConformingCount.lean` are independent and repeat the definitions they need.
 
 ## Files
 
