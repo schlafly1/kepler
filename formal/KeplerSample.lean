@@ -12,3 +12,4 @@ import KeplerSample.LocalFan
 import KeplerSample.FanHypermap
 import KeplerSample.Conforming
 import KeplerSample.ConformingCount
+import KeplerSample.SolidAngle
