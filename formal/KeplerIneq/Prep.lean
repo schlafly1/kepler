@@ -5646,3 +5646,19 @@ structure PreparedNonlinear : Prop where
   p_ZTGIJCF4_1_1_1_1_1821661595_split_9_32 : Prep.p_ZTGIJCF4_1_1_1_1_1821661595_split_9_32
 
 end Flyspeck
+
+namespace Flyspeck.Prep
+
+/-- Proved with realfp in `inequalities/constants/c_const1_le.lean`. -/
+def c_const1_le : Prop :=
+  const1 ≤ 175479657/1000000000
+
+end Flyspeck.Prep
+
+namespace Flyspeck
+
+/-- Enclosures of constants, proved with realfp (folder `inequalities/constants`). -/
+structure PreparedConstants : Prop where
+  c_const1_le : Prep.c_const1_le
+
+end Flyspeck

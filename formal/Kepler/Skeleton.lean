@@ -20,7 +20,7 @@ is not yet in Lean; nothing else in this project uses `sorry`.
 | `Tame.tameMaxGon` | proved (`KeplerTame.MaxGon`) |
 | `Tame.tameEnumComplete` | proved (`TameProofs.Completeness`) |
 | `NonlinearInequalities` | stated (`KeplerIneq`, generated from the HOL Light sources) |
-| `nonlinear_inequalities` | `sorry`: see below |
+| `nonlinear_inequalities` | `sorry`: derived from the 813 statements of the folder `inequalities` (`nonlinear_inequalities_of_prepared`); their proofs are not imported |
 | `kepler_of_tame_and_nonlinear` | `sorry`: the body of the Flyspeck proof |
 -/
 import Kepler.Statement
@@ -28,7 +28,7 @@ import KeplerTame.Computation
 import KeplerTame.MaxGon
 import TameProofs.Completeness
 import TameProofs.IsoEquiv
-import KeplerIneq.Records
+import KeplerIneq.Derive.All
 
 namespace Kepler
 
@@ -58,11 +58,22 @@ term by term from the HOL Light sources (`KeplerIneq/Basic.lean` states the conv
 
 The folder `inequalities` of this repository proves 812 Lean theorems, the records of Flyspeck's
 `prep.hl`, from which Flyspeck derives the 541 records.  They are stated with transcribed, partly
-simplified definitions, repeated in each file.  The derivation of the 541 records from them is not
-yet in Lean: that is the `sorry` below. -/
+simplified definitions, repeated in each file.  The derivation of the 541 records from them is in
+Lean (`KeplerIneq/Derive`):
+
+    Flyspeck.theNonlinearInequalities_of_prepared :
+      PreparedNonlinear → PreparedConstants → TheNonlinearInequalities
+
+where `PreparedNonlinear` is the conjunction of the 812 statements and `PreparedConstants` one more
+statement proved with realfp.  The `sorry` below stands for those 813 proofs, which are checked
+file by file in the folder `inequalities` and are not yet imported here. -/
 
 /-- Flyspeck's `the_nonlinear_inequalities`. -/
 def NonlinearInequalities : Prop := Flyspeck.TheNonlinearInequalities
+
+theorem nonlinear_inequalities_of_prepared (P : Flyspeck.PreparedNonlinear)
+    (C : Flyspeck.PreparedConstants) : NonlinearInequalities :=
+  Flyspeck.theNonlinearInequalities_of_prepared P C
 
 theorem nonlinear_inequalities : NonlinearInequalities := sorry
 

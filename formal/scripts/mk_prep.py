@@ -6,7 +6,8 @@ prep.hl, proved there with realfp) as Lean propositions, without their proofs.
 
 Writes OUTDIR/PrepDefs.lean (the definitions that those theorems are stated with: a copy of
 INEQUALITIES_DIR/translator/PrepPreamble.lean without the realfp import) and OUTDIR/Prep.lean (one
-proposition `Prep.p_<id>` for each theorem, and the structure `PreparedNonlinear`).
+proposition `Prep.p_<id>` for each theorem, and the structure `PreparedNonlinear`; and the statements
+of the theorems of INEQUALITIES_DIR/constants, with the structure `PreparedConstants`).
 
 The statement of each proposition is the text between `theorem p_<id> :` and `:= by` of the
 proved file, unchanged.
@@ -54,8 +55,25 @@ def main():
             f.write('/-- `%s`. -/\ndef %s : Prop :=\n  %s\n\n' % (idv, n, st))
         f.write('end Flyspeck.Prep\n\nnamespace Flyspeck\n\n/-- The 812 prepared inequalities. -/\nstructure PreparedNonlinear : Prop where\n')
         for n in names: f.write('  %s : Prep.%s\n' % (n, n))
+        # enclosures of constants, proved with realfp in INEQUALITIES_DIR/constants
+        cdir = os.path.join(src, 'constants')
+        consts = []
+        for fn in sorted(os.listdir(cdir)) if os.path.isdir(cdir) else []:
+            if not fn.endswith('.lean'): continue
+            name = fn[:-5]
+            t = open(os.path.join(cdir, fn), encoding='utf-8').read().replace('\r\n', '\n')
+            m = re.search(r'^theorem %s :(.*?):= by$' % re.escape(name), t, re.S | re.M)
+            assert m, fn
+            consts.append((name, m.group(1).strip()))
+        f.write('\nend Flyspeck\n\nnamespace Flyspeck.Prep\n\n')
+        for n, st in consts:
+            f.write('/-- Proved with realfp in `inequalities/constants/%s.lean`. -/\ndef %s : Prop :=\n  %s\n\n' % (n, n, st))
+        f.write('end Flyspeck.Prep\n\nnamespace Flyspeck\n\n'
+                '/-- Enclosures of constants, proved with realfp (folder `inequalities/constants`). -/\n'
+                'structure PreparedConstants : Prop where\n')
+        for n, st in consts: f.write('  %s : Prep.%s\n' % (n, n))
         f.write('\nend Flyspeck\n')
-    print(len(names), 'statements')
+    print(len(names), 'statements;', len(consts), 'constants')
 
 if __name__ == '__main__':
     main()

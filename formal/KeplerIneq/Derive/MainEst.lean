@@ -112,6 +112,31 @@ theorem flat0_ok {a b c : ℝ} (ha : 4 ≤ a ∧ a ≤ 3969/625) (hb : 4 ≤ b �
       · exact Real.sqrt_nonneg _
     · linarith [hc.1]
 
+/-- The same for `d = 20`, with the third edge at most `3.237`. -/
+theorem flat20_ok {a b c : ℝ} (ha : 4 ≤ a ∧ a ≤ 3969/625) (hb : 4 ≤ b ∧ b ≤ 3969/625)
+    (hc : 90601/10000 ≤ c ∧ c ≤ 10478169/1000000) :
+    0 ≤ FS.e2b 20 a b c 4 4 ^ 2 - 4 * FS.e2a 20 a b c 4 4 * FS.e2c 20 a b c 4 4 ∧
+      0 ≤ FS.edge2_flatD_x1 20 a b c 4 4 := by
+  have hups : 40 ≤ FS.ups_x a b c := by
+    unfold FS.ups_x
+    nlinarith [mul_nonneg (sub_nonneg.2 hc.1) (by linarith [ha.1, hb.1, hc.2] : (0:ℝ) ≤ 2 * a + 2 * b - c - 67/100),
+      mul_nonneg (by linarith [ha.1, ha.2, hb.1, hb.2] : (0:ℝ) ≤ 3969/625 - 4 - (a - b))
+        (by linarith [ha.1, ha.2, hb.1, hb.2] : (0:ℝ) ≤ 3969/625 - 4 + (a - b))]
+  have hups2 : 50 ≤ FS.ups_x c 4 4 := by
+    unfold FS.ups_x
+    nlinarith [mul_nonneg (sub_nonneg.2 hc.1) (sub_nonneg.2 hc.2)]
+  have hd : FS.e2b 20 a b c 4 4 ^ 2 - 4 * FS.e2a 20 a b c 4 4 * FS.e2c 20 a b c 4 4 =
+      FS.ups_x a b c * FS.ups_x c 4 4 - 4 * c * 20 := by
+    unfold FS.e2b FS.e2a FS.e2c FS.ups_x FS.delta_x; ring
+  constructor
+  · rw [hd]; nlinarith [mul_nonneg (sub_nonneg.2 hups) (sub_nonneg.2 hups2), hc.2]
+  · rw [FS.edge2_flatD_x1_eq]
+    apply div_nonneg
+    · apply add_nonneg
+      · nlinarith [mul_nonneg (by linarith [hc.1] : (0:ℝ) ≤ c) (by linarith [ha.1, hb.1, hc.2] : (0:ℝ) ≤ a + b - c + 4 + 4)]
+      · exact Real.sqrt_nonneg _
+    · linarith [hc.1]
+
 /-! ### `mud` -/
 
 theorem mud_126_eq {y3 y4 y5 x1 x2 x3 x4 x5 x6 : ℝ} (h1 : 0 ≤ x1) (h2 : 0 ≤ x2)

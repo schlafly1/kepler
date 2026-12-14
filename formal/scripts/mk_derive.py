@@ -254,7 +254,22 @@ def angle_proof(r, prep_src, rec_src=None):
         abc = {'234': (2, 3, 4), '126': (1, 2, 6), '135': (1, 3, 5)}
         X = ' '.join('(y%d * y%d)' % (i, i) for i in range(1, 7))
         for f in sorted(set(re.findall(r'mud_(\d+)_x_v1', body))):
-            if not re.search(r'\(mud_%s_x_v1 \(2 : ℝ\) \(2 : ℝ\) \(2 : ℝ\)\)' % f, body) or len(re.findall(r'mud_%s_x_v1' % f, body)) != 1: return None
+            if len(re.findall(r'mud_%s_x_v1' % f, body)) != 1: return None
+            if re.search(r'\(mud_%s_x_v1 \(\(2 : ℝ\) \* h0\) \(2 : ℝ\) \(2 : ℝ\)\)' % f, body):
+                # mud with the edge 2 h0: the record has the clause  delta (4 h0 h0) 4 4 < 20
+                if not re.search(r'\(delta_%s_x \(\(\(4 : ℝ\) \* h0\) \* h0\) \(4 : ℝ\) \(4 : ℝ\)\) y1 y2 y3 y4 y5 y6\) < \(20 : ℝ\)' % f, body): return None
+                L.append('  by_cases q20_%s : (20:ℝ) ≤ FS.delta_%s_x ((4 * (63/50)) * (63/50)) 4 4 %s' % (f, f, X))
+                L.append('  swap')
+                L.append('  · push_neg at q20_%s' % f)
+                L.append('    simp only [Flyspeck.y_of_x, delta_126_eq, delta_135_eq, delta_234_eq]')
+                L.append('    close_disj')
+                L.append('  have q_%s : 0 ≤ FS.delta_%s_x ((2 * (63/50)) * (2 * (63/50))) ((2:ℝ) * 2) (2 * 2) %s := by' % (f, f, X))
+                L.append('    rw [show ((2:ℝ) * (63/50)) * (2 * (63/50)) = (4 * (63/50)) * (63/50) by norm_num, show (2:ℝ) * 2 = 4 by norm_num]')
+                L.append('    linarith')
+                a, b, c = abc[f]
+                rw.append('mud_%s_eq (mul_self_nonneg y%d) (mul_self_nonneg y%d) q_%s' % (f, a, b, f))
+                continue
+            if not re.search(r'\(mud_%s_x_v1 \(2 : ℝ\) \(2 : ℝ\) \(2 : ℝ\)\)' % f, body): return None
             e2 = list(ends)
             for k in pos[f]: e2[k - 1] = (Fraction(4), Fraction(4))
             if min(delta(*v) for v in itertools.product(*e2)) < 0: return None
@@ -267,12 +282,14 @@ def angle_proof(r, prep_src, rec_src=None):
             a, b, c = abc[f]
             rw.append('mud_%s_eq (mul_self_nonneg y%d) (mul_self_nonneg y%d) q_%s' % (f, a, b, f))
         for f in sorted(set(re.findall(r'flat_term2_(\d+)_x', body))):
-            if not re.search(r'\(flat_term2_%s_x \(0 : ℝ\) \(4 : ℝ\) \(4 : ℝ\)\)' % f, body) or len(re.findall(r'flat_term2_%s_x' % f, body)) != 1: return None
+            mf = re.search(r'\(flat_term2_%s_x \((0|20) : ℝ\) \(4 : ℝ\) \(4 : ℝ\)\)' % f, body)
+            if not mf or len(re.findall(r'flat_term2_%s_x' % f, body)) != 1: return None
+            dd = mf.group(1)
             a, b, c = abc[f]
             lo4, hi4 = Fraction(4), Fraction(3969, 625)
             if not (lo4 <= ends[a-1][0] and ends[a-1][1] <= hi4 and lo4 <= ends[b-1][0] and ends[b-1][1] <= hi4
-                    and Fraction(90601, 10000) <= ends[c-1][0] and ends[c-1][1] <= Fraction(613089, 40000)): return None
-            L.append('  have F_%s := flat0_ok (a := y%d * y%d) (b := y%d * y%d) (c := y%d * y%d) (by bndh h_y%d) (by bndh h_y%d) (by bndh h_y%d)'
+                    and Fraction(90601, 10000) <= ends[c-1][0] and ends[c-1][1] <= (Fraction(613089, 40000) if dd == '0' else Fraction(10478169, 1000000))): return None
+            L.append(('  have F_%s := flat' + dd + '_ok (a := y%d * y%d) (b := y%d * y%d) (c := y%d * y%d) (by bndh h_y%d) (by bndh h_y%d) (by bndh h_y%d)')
                      % (f, a, a, b, b, c, c, a, b, c))
             rest = {'234': (1, 5, 6), '126': (3, 4, 5), '135': (2, 4, 6)}
             rw.append('flat_term2_%s_eq %s F_%s.1 F_%s.2' % (f, ' '.join('(y%d * y%d)' % (i, i) for i in rest[f]), f, f))
@@ -321,14 +338,16 @@ def gamma_proof(r, prep_src, rec_src=None):
     for p in r['prep']:
         pname = 'p_' + re.sub(r'[^A-Za-z0-9]+', '_', p.replace('prep-', '')).strip('_')
         binders, ndisj = prep_info(prep_src, pname)
-        if binders and binders[0] == 'hm': return None
+        hm = bool(binders) and binders[0] == 'hm'      # the prepared inequality has hminus as a variable
+        if hm and 'norm2hh' not in r['funs']: return None
         icc = prep_icc(prep_src, pname)
+        icc.pop('hm', None)
         if sorted(icc) != ['x%d' % i for i in range(1, 7)]: return None
         ends = [(Fraction(icc['x%d' % i][0]), Fraction(icc['x%d' % i][1])) for i in range(1, 7)]
         if min(delta(*v) for v in itertools.product(*ends)) <= Fraction(1, 1000): return None
         side = ['L' if hi <= c else 'H' if lo >= c else None for lo, hi in ends]
         if None in side and (haslm or len(r['prep']) == 1 and False): return None
-        preps.append((pname, icc, side, ndisj))
+        preps.append((pname, icc, side, ndisj, hm))
     split = [i for i in range(6) if len({p[2][i] for p in preps}) > 1]
     if any(p[2][i] is None for p in preps for i in split): return None
     table = {tuple(p[2][i] for i in split): p for p in preps}
@@ -337,7 +356,7 @@ def gamma_proof(r, prep_src, rec_src=None):
     L = start(r)
     for v in ys: L.append('  have hn_%s : 0 < %s := by linarith [h_%s.1, sqrt8_nonneg, sqrt8_gt, hminus_lo]' % (v, v, v))
     def leaf(pat, ind):
-        pname, icc, side, ndisj = table[pat]
+        pname, icc, side, ndisj, hm = table[pat]
         def bs(i):
             s = 's_%s, ' % ys[i] if i in split else ''
             return ('(by constructor <;> nlinarith [h_%s.1, h_%s.2, %ssqrt8_mul_self, sqrt8_nonneg, sqrt8_gt, sqrt8_lt, hminus_lo, hminus_hi])'
@@ -348,7 +367,7 @@ def gamma_proof(r, prep_src, rec_src=None):
         A.append('    (delta_box %s' % ' '.join('(a%d := %s) (b%d := %s)' % (i, icc['x%d' % i][0], i, icc['x%d' % i][1]) for i in range(1, 7)))
         A.append('      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)')
         A.append('      (by vertices) %s)' % ' '.join(bs(i) for i in range(6)))
-        A.append('have hp := P.%s %s' % (pname, ' '.join('(%s * %s) %s' % (ys[i], ys[i], bs(i)) for i in range(6))))
+        A.append('have hp := P.%s %s%s' % (pname, "hminus hminus_mem' " if hm else '', ' '.join('(%s * %s) %s' % (ys[i], ys[i], bs(i)) for i in range(6))))
         A.append('have D1 := dih_y_eq (y1 := y1) (y2 := y2) (y3 := y3) (y4 := y4) (y5 := y5) (y6 := y6) hn_y1 hd')
         eta = ''
         if rec_src is not None:
@@ -363,9 +382,9 @@ def gamma_proof(r, prep_src, rec_src=None):
             else:
                 A.append('have L%d : lmfun (%s / 2) = 0 := lmfun_high (by linarith [%sh_%s.1, hminus_lo, sqrt8_gt])' % (i + 1, v, s, v))
         A.append('try rw [gamma4fgcy_eq lmfun hn_y1 hn_y2 hn_y3 hn_y4 hn_y5 hn_y6 hd]')
-        A.append('try simp only [D1, ' + ('L1, L2, L3, L4, L5, L6, ' if haslm else '') + 'Flyspeck.beta_bump_force_y, Flyspeck.bump, Flyspeck.beta_bump_lb, '
+        A.append('try simp only [D1, ' + ('L1, L2, L3, L4, L5, L6, ' if haslm else '') + ('Flyspeck.norm2hh, ' if hm else '') + 'Flyspeck.beta_bump_force_y, Flyspeck.bump, Flyspeck.beta_bump_lb, '
                  'Flyspeck.a_spine5, Flyspeck.b_spine5, Flyspeck.y_of_x, rad2_x_eq, h0, hplus, div_pi%s]' % eta)
-        A.append('try simp only [%s, %s, mm1_shape, mm1_shape2, div_pi] at hp'
+        A.append('try simp only [' + ('FS.norm2hh_x, ' if hm else '') + '%s, %s, mm1_shape, mm1_shape2, div_pi] at hp'
                  % (', '.join('FS.' + f for f in GAMMA_FS), ', '.join('Real.sqrt_mul_self hn_%s.le' % v for v in ys)))
         if rec_src is not None and 'gamma3f' in r['funs']:
             # gamma3f y1 y2 y6 sqrt2 lmfun: its simplex is not degenerate unless the clause eta_y y1 y2 y6 ^ 2 > 1.34 ^ 2 holds
@@ -519,6 +538,7 @@ def main():
                'Gamma6': ('`gamma4fgcy` with `gamma3f`', []),
                'Main2': ('main estimate inequalities with `taud` and `tau_residual`', []),
                'Gamma7': ('the functions `gamma23_full8_x` and `gamma23_keep135_x`', []),
+               'Gamma8': ('`gamma4fgcy` with `norm2hh`', []),
                'Hex': ('the family `7550003505` of the main estimate', []),
                'Gamma4': ('the function `gamma4fgcy` on boxes where the simplex is not degenerate', [])}
     done, todo = [], []
@@ -534,6 +554,7 @@ def main():
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F): t, c = gamma_proof(r, prep_src), 'Gamma4'
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F) | {'eta_y'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma5'
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F) | {'eta_y', 'gamma3f', 'sqrt2'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma6'
+        elif 'norm2hh' in fs and fs <= set(GAMMA_F) | {'norm2hh'}: t, c = gamma_proof(r, prep_src), 'Gamma8'
         elif fs & {'gamma23_full8_x', 'gamma23_keep135_x'} and fs <= set(GAMMA_F) | {'eta_y', 'gamma23_full8_x', 'gamma23_keep135_x', 'h0cut'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma7'
         elif len(r['prep']) == 1:
             if not fs and len(r['box']) == 5: t, c = lin_proof(r, prep_src), 'Lin'

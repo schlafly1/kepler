@@ -196,16 +196,28 @@ To regenerate the two files:
 
     python3 scripts/mk_nonlinear.py FLYSPECK KeplerIneq
 
-### Derivation from the prepared inequalities (in progress)
+### Derivation from the prepared inequalities
 
 `KeplerIneq/Prep.lean` (written by `scripts/mk_prep.py ../inequalities KeplerIneq`) has the
 statements of the 812 theorems of the folder `inequalities`, copied without their proofs, and
 their conjunction `PreparedNonlinear`. `KeplerIneq/PrepDefs.lean` has the transcribed definitions
-with which they are stated.
+with which they are stated. `Prep.lean` also has `PreparedConstants`: the statements of the theorems
+of `inequalities/constants`, enclosures of constants proved with realfp. There is one, `const1 ≤
+0.175479657` (`const1 = sol0 / π`); three records have the bound `1 + sol0 / π` for a variable, which
+the prepared inequalities round up to `1.175479657`.
 
-`KeplerIneq/Derive` derives records from `PreparedNonlinear`: one theorem
+`KeplerIneq/Derive` derives all 541 records from these hypotheses: one theorem
 `d_<id> (P : PreparedNonlinear) : r_<id>` per record, written by `scripts/mk_derive.py KeplerIneq`
-and checked by Lean, with the three standard axioms only.
+(516) or by hand (25, in `Derive/Hand.lean`), and checked by Lean. `Derive/All.lean` (written by
+`scripts/mk_all.py .`) collects them:
+
+    theorem Flyspeck.theNonlinearInequalities_of_prepared
+        (P : PreparedNonlinear) (C : PreparedConstants) : TheNonlinearInequalities
+
+It depends on the three standard axioms only. What is still missing for `the_nonlinear_inequalities`
+without hypotheses is to import the 813 proofs of the folder `inequalities`: each of those files
+repeats the definitions and is checked on its own, so they have to be rebuilt as one library on top of
+`PrepDefs.lean` (about 76 CPU-hours).
 
 | File | Records | Content |
 |---|---|---|
@@ -219,7 +231,7 @@ and checked by Lean, with the three standard axioms only.
 | `Derive/Gamma4.lean` | 221 | `gamma4fgcy`: the other 184 rows of that table and 37 packing inequalities, with a case for each choice of `y ≤ 2 h0` or `y ≥ 2 h0` where Flyspeck splits a record |
 | `Derive/Hex.lean` | 35 | the family `7550003505` of the main estimate. Its boxes contain degenerate simplices; Flyspeck's record `7823243247` (`Δ > 0` or `eulerA_x < 0`) covers them |
 | `Derive/Escape.lean` | | escape clauses on boxes with degenerate simplices: `Δ₄² + 4 x₁ Δ = ups · ups`, and `ups > 0` on a box from its vertices |
-| `Derive/Main1.lean` | 15 | `mud`, `flat_term2`, `tame_table_d` on boxes without degenerate simplices; angles on boxes with degenerate simplices and an escape clause `4 x₁ Δ < K Δ₄²` or `Δ < c` |
+| `Derive/Main1.lean` | 19 | `mud`, `flat_term2` (with `d = 0` and `d = 20`), `tame_table_d` on boxes without degenerate simplices; angles on boxes with degenerate simplices and an escape clause `4 x₁ Δ < K Δ₄²` or `Δ < c` |
 | `Derive/Misc.lean` | 14 | `eulerA_x`, `rad2_x`, `lfun`, constants, the circumradius `eta_y` of a triangle |
 | `Derive/Gamma5.lean` | 6 | `gamma4fgcy` with `eta_y` |
 | `Derive/Gamma3.lean` | | `gamma3f y1 y2 y3 sqrt2 lmfun` in terms of the transcribed functions |
@@ -228,13 +240,12 @@ and checked by Lean, with the three standard axioms only.
 | `Derive/Main2.lean` | 7 | main estimate inequalities with those functions; where `Δ < 0` a clause `Δ < c` of the record holds |
 | `Derive/Gamma23.lean` | | `gamma3_x`, `gamma23_full8_x`, `gamma23_keep135_x`, and the factor `h0cut` |
 | `Derive/Gamma7.lean` | 4 | inequalities with `gamma23_full8_x` and `gamma23_keep135_x` |
-| `Derive/Hand.lean` | 5 | written by hand: `gamma2_x1_div_a_v2` (2) and the Cayley determinants (3) |
+| `Derive/Gamma8.lean` | 1 | `GLFVCVK4 2477216213` (`gamma4fgcy` with `norm2hh`, 64 cases; `hminus` is a variable of the prepared inequalities) |
+| `Derive/DivSqrt.lean` | | the functions divided by `√Δ` (`sol_euler_x_div_sqrtdelta`, `dih_x_div_sqrtdelta_posbranch`, `gamma3f_x_div_sqrtdelta`). They are defined with `matan` and make sense for `Δ ≤ 0`; Flyspeck's `matan` and realfp's agree for arguments `≥ -1`, which holds by the identities `Δ₄² + 4 x₁ Δ = ups · ups` and `Δ + 4 a² = ((y₁+y₂)² - x₆)((y₁+y₃)² - x₅)((y₂+y₃)² - x₄)` |
+| `Derive/Hand.lean` | 25 | written by hand: `gamma2_x1_div_a_v2` (2), Cayley determinants (3), `num1` (3, with `PreparedConstants`), `taum` with `taud_x` and `taum_x` (2), arc length and arcsine (5), `5429228381` and `3508342905` (the clause `Δ((2 h0)², x₂, x₃, x₄, 4, 4) < 98`: where it fails, `Δ ≥ 98` on the box, by concavity and a comparison at the vertices), `RQWUDDU`, `IXPOTPA`, `QZECFIC` (5), `TSKAJXY-GXSABWC DIV` |
+| `Derive/All.lean` | 541 | `nonlinear_of_prepared`, `theNonlinearInequalities_of_prepared` |
 
-So 516 of the 541 records are derived. Not yet derived (25): packing inequalities with
-`gamma3f_x_div_sqrtdelta` (5), `norm2hh` (1) and three others; main estimate inequalities with `num1`
-(3, bounds in `sol0/pi`), `flat_term2` with `d ≠ 0` (4), `taum_x` and one with `taud_x` and `taum`;
-the inequalities with arc length and arcsine (5); and two angle records whose escape clause is not
-handled. `Derive/status.json` lists them.
+`Derive/hand.txt` lists the records derived by hand; `Derive/status.json` lists all records as done.
 
 ## Files
 

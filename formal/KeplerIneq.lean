@@ -1,14 +1,3 @@
 import KeplerIneq.Records
 import KeplerIneq.Prep
-import KeplerIneq.Derive.Poly
-import KeplerIneq.Derive.Angle
-import KeplerIneq.Derive.Lin
-import KeplerIneq.Derive.Gamma4
-import KeplerIneq.Derive.Hex
-import KeplerIneq.Derive.Main1
-import KeplerIneq.Derive.Misc
-import KeplerIneq.Derive.Gamma5
-import KeplerIneq.Derive.Gamma6
-import KeplerIneq.Derive.Main2
-import KeplerIneq.Derive.Gamma7
-import KeplerIneq.Derive.Hand
+import KeplerIneq.Derive.All

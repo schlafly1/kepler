@@ -12,6 +12,7 @@ This folder proves all 812 in Lean 4, using the interval-arithmetic tactics of [
 | Folder | Content |
 |---|---|
 | `lean/` | The result: 812 Lean files, one theorem each. Every file is self-contained apart from its imports of realfp and Mathlib. |
+| `constants/` | Enclosures of constants that the derivation of Flyspeck's inequalities from the 812 needs (folder `formal`): one theorem, `c_const1_le : const1 ≤ 0.175479657`, proved with realfp in half a minute. The file is the preamble of `translator/` followed by the theorem; check it with `lake lean` like a file of `lean/`. |
 | `translator/` | Python translator from the HOL Light text of `prep.hl` to Lean, and the Lean preamble that defines the Flyspeck functions. |
 | `sharp/` | Generator and hand proofs for the five inequalities that are equalities at one point. |
 | `scripts/` | Scripts that run the translation, the proof passes and the statistics. |
