@@ -13,3 +13,6 @@ import KeplerSample.FanHypermap
 import KeplerSample.Conforming
 import KeplerSample.ConformingCount
 import KeplerSample.SolidAngle
+import KeplerSample.Triple
+import KeplerSample.Cones
+import KeplerSample.LeadsInto
