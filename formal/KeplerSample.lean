@@ -16,3 +16,4 @@ import KeplerSample.SolidAngle
 import KeplerSample.Triple
 import KeplerSample.Cones
 import KeplerSample.LeadsInto
+import KeplerSample.Connected
