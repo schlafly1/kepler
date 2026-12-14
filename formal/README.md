@@ -263,8 +263,10 @@ default target). Nothing else depends on it.
 | `KeplerSample/Local.lean` | `local/LFJCIXP.hl`, `leg/collect_geom.hl` | [LFJCIXP] of the local fan chapter, with `DELTA_POS_4POINTS` [LBEVAKV] |
 | `KeplerSample/Xnhpwab.lean` | `packing/Rogers.hl` 3141-7925 | [XNHPWAB1], [XNHPWAB4]: the points `omega_list_n` of a Rogers simplex are circumcenters, and the circumradius grows along the list. Not Flyspeck's proof: a direct one (462 lines for 158 KB of HOL Light); the other theorems of that part of `Rogers.hl` are not ported |
 | `KeplerSample/Marchal1.lean` | `packing/marchal1.hl` | the whole file (17 theorems) |
+| `KeplerSample/Intersection.lean` | `local/local_lemmas.hl` 2261-2530 | `INTERSECTION_LEMMA` (a case analysis on affine combinations; a proof of 270 lines in Flyspeck), with `affsign`, `aff_gt`, `aff_lt`, `conv0` |
+| `KeplerSample/Dih2k.lean` | `local/dih2k.hl` 852-1148 | `BALL_ANNULUS_3PONITS_NORM_MIN` (a proof of 297 lines in Flyspeck) |
 
-The files other than the last two are independent and repeat the definitions they need.
+The files other than `Marchal1.lean` and `Dih2k.lean` are independent and repeat the definitions they need.
 
 ## Files
 

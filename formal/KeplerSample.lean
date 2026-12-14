@@ -5,3 +5,5 @@ import KeplerSample.Rogers
 import KeplerSample.Local
 import KeplerSample.Xnhpwab
 import KeplerSample.Marchal1
+import KeplerSample.Intersection
+import KeplerSample.Dih2k
