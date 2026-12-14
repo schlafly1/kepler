@@ -9,3 +9,4 @@ import KeplerSample.Intersection
 import KeplerSample.Dih2k
 import KeplerSample.Azim
 import KeplerSample.LocalFan
+import KeplerSample.FanHypermap
