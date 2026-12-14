@@ -265,8 +265,10 @@ default target). Nothing else depends on it.
 | `KeplerSample/Marchal1.lean` | `packing/marchal1.hl` | the whole file (17 theorems) |
 | `KeplerSample/Intersection.lean` | `local/local_lemmas.hl` 2261-2530 | `INTERSECTION_LEMMA` (a case analysis on affine combinations; a proof of 270 lines in Flyspeck), with `affsign`, `aff_gt`, `aff_lt`, `conv0` |
 | `KeplerSample/Dih2k.lean` | `local/dih2k.hl` 852-1148 | `BALL_ANNULUS_3PONITS_NORM_MIN` (a proof of 297 lines in Flyspeck) |
+| `KeplerSample/Azim.lean` | HOL Light `Multivariate/flyspeck.ml` | the azimuth angle `azim` (`azim_def`), with proofs that it has its defining property (`AZIM_EXISTS`), that the angles add up modulo 2π, and what angle zero means |
+| `KeplerSample/LocalFan.lean` | `local/localization.hl` 20-135, `fan/fan_defs.hl`, `general/sphere.hl` | the 29 definitions leading to `convex_local_fan` (`FAN`, `azim_cycle`, the hypermap `HYP` of a fan, `dih2k`, `local_fan`, the wedges), and `PGSQVBL` (`local/local_lemmas.hl` 3815, 124 lines in Flyspeck), proved directly |
 
-The files other than `Marchal1.lean` and `Dih2k.lean` are independent and repeat the definitions they need.
+The files other than `Marchal1.lean`, `Dih2k.lean` and `LocalFan.lean` are independent and repeat the definitions they need.
 
 ## Files
 

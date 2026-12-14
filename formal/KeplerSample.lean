@@ -7,3 +7,5 @@ import KeplerSample.Xnhpwab
 import KeplerSample.Marchal1
 import KeplerSample.Intersection
 import KeplerSample.Dih2k
+import KeplerSample.Azim
+import KeplerSample.LocalFan
