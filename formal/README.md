@@ -247,6 +247,25 @@ repeats the definitions and is checked on its own, so they have to be rebuilt as
 
 `Derive/hand.txt` lists the records derived by hand; `Derive/status.json` lists all records as done.
 
+## Samples from the text formalization
+
+The implication `import_tame_classification /\ the_nonlinear_inequalities ==> the_kepler_conjecture`
+(about 19 MB of HOL Light in Flyspeck's `text_formalization`) is not in Lean. `KeplerSample` has
+sample ports of small parts of it, made to estimate the work (`lake build KeplerSample`; not a
+default target). Nothing else depends on it.
+
+| File | Flyspeck source | Content |
+|---|---|---|
+| `KeplerSample/Packing.lean` | `packing/pack1.hl` 32-319 | Lemma 5.1 [KIUMVTC], Lemma 5.2 [DRUQUFE]: a packing has finitely many points in a ball; the open Voronoi cell is convex, bounded, open, measurable |
+| `KeplerSample/Hypermap.lean` | `hypermap/hypermap.hl` 29-330 | definitions of hypermaps, orbits, components, planarity; the first lemmas on powers of maps and orbits |
+| `KeplerSample/Trig.lean` | `trigonometry/trig2.hl` 80-492 | [RLXWSTK], the spherical law of cosines |
+| `KeplerSample/Rogers.lean` | `packing/Rogers.hl` 30-170 | [KHEJKCI]: the Voronoi cell of a list is a face of the Voronoi cell of its first point |
+| `KeplerSample/Local.lean` | `local/LFJCIXP.hl`, `leg/collect_geom.hl` | [LFJCIXP] of the local fan chapter, with `DELTA_POS_4POINTS` [LBEVAKV] |
+| `KeplerSample/Xnhpwab.lean` | `packing/Rogers.hl` 3141-7925 | [XNHPWAB1], [XNHPWAB4]: the points `omega_list_n` of a Rogers simplex are circumcenters, and the circumradius grows along the list. Not Flyspeck's proof: a direct one (462 lines for 158 KB of HOL Light); the other theorems of that part of `Rogers.hl` are not ported |
+| `KeplerSample/Marchal1.lean` | `packing/marchal1.hl` | the whole file (17 theorems) |
+
+The files other than the last two are independent and repeat the definitions they need.
+
 ## Files
 
 | File | Content | Isabelle theory |

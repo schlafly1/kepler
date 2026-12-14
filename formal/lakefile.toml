@@ -28,3 +28,7 @@ root = "TameStats"
 
 [[lean_lib]]
 name = "KeplerIneq"
+
+# Sample ports of parts of the Flyspeck text formalization (to estimate the work).
+[[lean_lib]]
+name = "KeplerSample"
