@@ -18,3 +18,8 @@ import KeplerSample.Cones
 import KeplerSample.LeadsInto
 import KeplerSample.Connected
 import KeplerSample.StandardFan
+import KeplerSample.Triangle
+import KeplerSample.FaceTri
+import KeplerSample.FaceConvex
+import KeplerSample.Girard
+import KeplerSample.FaceSolid

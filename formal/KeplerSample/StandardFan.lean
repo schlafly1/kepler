@@ -12,7 +12,8 @@ sides at most `2.52` is at distance at least `√1.88` from every point of the t
 segment of length at most `2.52` between two such points does not meet the triangle.
 
 The last step of `contravening V ⟹ conforming (V, ESTD V)` is Flyspeck's `PIIJBJK` (a fully
-surrounded fan is conforming), which is not ported: see `contravening_conforming_of`.
+surrounded fan is conforming).  It is proved in `FaceSolid.lean`, which has the theorems
+`contravening_conforming` and `contravening_planar` without hypothesis.
 -/
 import KeplerSample.Connected
 import KeplerSample.Packing
