@@ -10,7 +10,8 @@ cut along a diagonal (`formal_lp/hypermap/ineqs/lp_ineqs_proofs.vhl`: `dart4_tau
   two triangles at `v0`;
 * `quad_dart_tauq`: for a dart of a face with four darts of a contravening packing, the angle is
   `dih_y` and `tauVEF` of the face is `tauq` of nine lengths, both are sums for the other
-  diagonal, with the bounds of the lengths.
+  diagonal, with the bounds of the lengths;
+* `delta_y_nonneg4`: `delta_y` of four points is not negative.
 -/
 import KeplerSample.PIneq
 import KeplerSample.FaceSolid
@@ -46,6 +47,16 @@ theorem delta_y_pos {a b c : Space} (hT : triple a b c ≠ 0) :
   unfold Flyspeck.delta_y
   rw [Flyspeck.Derive.delta_x_eq, hd]
   linarith [mul_self_pos.2 hT]
+
+/-- `delta_y` of four points is not negative (`DELTA_POS_4POINTS`). -/
+theorem delta_y_nonneg4 (x0 x1 x2 x3 : Space) :
+    0 ≤ Flyspeck.delta_y (dist x1 x0) (dist x2 x0) (dist x3 x0) (dist x2 x3) (dist x1 x3)
+      (dist x1 x2) := by
+  have hd := delta_x_triple (x1 - x0) (x2 - x0) (x3 - x0)
+  simp only [pow_two, dist_sub_right, ← dist_eq_norm] at hd
+  unfold Flyspeck.delta_y
+  rw [Flyspeck.Derive.delta_x_eq, hd]
+  nlinarith [mul_self_nonneg (triple (x1 - x0) (x2 - x0) (x3 - x0))]
 
 /-- `tauVEF` of a face with four darts, for the two diagonals. -/
 theorem tauVEF_quad (hfan : FAN 0 V E) (hfs : fullySurrounded V E) {d0 : Space × Space}
@@ -194,7 +205,8 @@ theorem quad_dart_tauq (h : contravening V) {y : Space × Space}
         (2 ≤ y9 ∧ y9 ≤ 63 / 25)) ∧
       (63 / 25 < y4 ∧ y4 ≤ y2 + y3 ∧ 63 / 25 < c ∧ c ≤ y1 + y7) ∧
       0 < Flyspeck.delta_y y1 y2 y3 y4 y5 y6 ∧ 0 < Flyspeck.delta_y y7 y2 y3 y4 y8 y9 ∧
-      0 < Flyspeck.delta_y y1 y3 y7 y8 c y5 ∧ 0 < Flyspeck.delta_y y1 y2 y7 y9 c y6 := by
+      0 < Flyspeck.delta_y y1 y3 y7 y8 c y5 ∧ 0 < Flyspeck.delta_y y1 y2 y7 y9 c y6 ∧
+      0 ≤ Flyspeck.delta_y y4 y9 y6 c y5 y8 := by
   have hfan := CONTRAVENING_FAN h
   have hfs := CONTRAVENING_IMP_FULLY_SURROUNDED h
   obtain ⟨hd, -, -, hf⟩ := fan_elms hfan
@@ -277,10 +289,12 @@ theorem quad_dart_tauq (h : contravening V) {y : Space × Space}
   have D4 := delta_y_pos t012
   rw [dist_comm v3 v2] at D3
   rw [dist_comm v1 v2] at D4
+  have D5 := delta_y_nonneg4 v1 v3 v2 v0
+  rw [dist_comm v3 v1, dist_comm v2 v0, dist_comm v3 v0, dist_comm v3 v2] at D5
   refine ⟨‖v0‖, ‖v1‖, ‖v3‖, dist v1 v3, dist v0 v3, dist v0 v1, ‖v2‖, dist v2 v3, dist v2 v1,
     dist v0 v2, ea.trans (dihV_eq_dih_y t013), e1.trans E1, ?_, ?_,
     ⟨⟨A0, B0⟩, ⟨A1, B1⟩, ⟨A3, B3⟩, ⟨A2, B2⟩⟩, ⟨⟨?_, ?_⟩, ⟨p01, q01⟩, ⟨p23, q23⟩, ⟨?_, ?_⟩⟩,
-    ⟨g13, ?_, g02, ?_⟩, delta_y_pos t013, D2, D3, D4⟩
+    ⟨g13, ?_, g02, ?_⟩, delta_y_pos t013, D2, D3, D4, D5⟩
   · rw [← E1, ← e1, e2, E2]
   · rw [← dihV_eq_dih_y t013, eA, dihV_eq_dih_y t032, dihV_eq_dih_y t012, dist_comm v3 v2,
       dist_comm v1 v2]
