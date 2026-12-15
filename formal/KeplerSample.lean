@@ -58,3 +58,5 @@ import KeplerSample.GoodArchive
 import KeplerSample.Oxaxucs
 import KeplerSample.ListTame
 import KeplerSample.Wmlnymd
+import KeplerSample.Scs
+import KeplerSample.Jejtvgb
