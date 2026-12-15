@@ -44,5 +44,6 @@ import KeplerSample.Case50
 import KeplerSample.QuadTau
 import KeplerSample.QIneq
 import KeplerSample.QuadA
+import KeplerSample.QuadRev
 import KeplerSample.Kcblrqc
 import KeplerSample.Bdjyffb

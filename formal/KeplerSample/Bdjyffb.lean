@@ -10,9 +10,7 @@ Sample port: Flyspeck's `BDJYFFB1` and `BDJYFFB2` (`tame/ssreflect/KCBLRQC-compi
   least `0.63`;
 * `MQMSMAB`: the hypermap of a contravening packing is a tame planar hypermap.
 
-The hypotheses are `lpMainEstimate`, the nonlinear inequalities `kcblrqc_ineq_def`, and for
-`MQMSMAB` also `quad_3862621143_revised_concl`, the conclusion of a lemma of
-`local/lp_details.hl` that is not proved (see `QIneq.lean`).
+The hypotheses are `lpMainEstimate` and the nonlinear inequalities `kcblrqc_ineq_def`.
 -/
 import KeplerSample.Kcblrqc
 
@@ -122,10 +120,8 @@ theorem BDJYFFB2 (h : contravening V) (ineqs : Flyspeck.P_kcblrqc_ineq_def) :
   linarith [pi_lt_d6]
 
 /-- `MQMSMAB`: the hypermap of a contravening packing is a tame planar hypermap.  The statement
-`MQMSMAB_concl` has the hypotheses `kcblrqc_ineq_def` and `lp_main_estimate`; the conclusion of
-`quad_3862621143_revised` of `local/lp_details.hl` is a hypothesis that is not proved. -/
-theorem MQMSMAB (hq4 : quad_3862621143_revised_concl) :
-    MQMSMAB_concl := fun ineqs hmain _ h =>
-  tame_of_gaps6 h hmain ineqs hq4 (BDJYFFB1 h hmain ineqs) (BDJYFFB2 h ineqs)
+`MQMSMAB_concl` has the hypotheses `kcblrqc_ineq_def` and `lp_main_estimate`. -/
+theorem MQMSMAB : MQMSMAB_concl := fun ineqs hmain _ h =>
+  tame_of_gaps6 h hmain ineqs (BDJYFFB1 h hmain ineqs) (BDJYFFB2 h ineqs)
 
 end Kepler.Sample

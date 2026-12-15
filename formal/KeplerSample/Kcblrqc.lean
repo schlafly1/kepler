@@ -9,11 +9,11 @@ packing, `tauVEF` satisfies `adm_2`.
 * `adm2`: `adm_2`;
 * `tame_of_gaps6`: `MQMSMAB` from what is not yet proved, `tame_12o` and `adm_3`.
 
-The hypotheses are `lpMainEstimate`, the nonlinear inequalities `kcblrqc_ineq_def`, and
-`quad_3862621143_revised_concl`, the conclusion of a lemma of `local/lp_details.hl` that is not
-proved (see `QIneq.lean`); the other one is `quad_4240815464_a` of `QuadA.lean`.
+The hypotheses are `lpMainEstimate` and the nonlinear inequalities `kcblrqc_ineq_def`.  The two
+lemmas of `local/lp_details.hl` are `quad_4240815464_a` of `QuadA.lean` and
+`quad_3862621143_revised` of `QuadRev.lean`.
 -/
-import KeplerSample.QuadA
+import KeplerSample.QuadRev
 import KeplerSample.Case50
 import KeplerSample.TauSum
 
@@ -59,7 +59,7 @@ theorem kcblrqc_arith {p q : ℕ} {a3 a4 t3 t4 S : ℝ}
 
 /-- `KCBLRQC`. -/
 theorem KCBLRQC (h : contravening V) (hmain : lpMainEstimate)
-    (ineqs : Flyspeck.P_kcblrqc_ineq_def) (hq4 : quad_3862621143_revised_concl) {d : Space × Space}
+    (ineqs : Flyspeck.P_kcblrqc_ineq_def) {d : Space × Space}
     (hd : d ∈ (hypermapOfFan V (ESTD V)).dart) :
     ((hypermapOfFan V (ESTD V)).setOfExceptionalMeetingNode d).ncard > 0 ∨
       ∑ᶠ f ∈ (hypermapOfFan V (ESTD V)).setOfFaceMeetingNode d, tauVEF V (ESTD V) f ≥
@@ -81,7 +81,7 @@ theorem KCBLRQC (h : contravening V) (hmain : lpMainEstimate)
     (fun hp => azimp_lo h ineqs.i5735387903 hd hp)
     (azimp_hi h ineqs.i5490182221 hd) (taup_lo h hmain hd)
     (fun hq => q3_ineq h hmain ineqs.i3287695934 (quad_4240815464_a ineqs) hd hq)
-    (fun hq => q4_ineq h hmain ineqs.i3862621143_side hq4 hd hq)
+    (fun hq => q4_ineq h hmain ineqs.i3862621143_side (quad_3862621143_revised ineqs) hd hq)
     (fun hq => azimq_lo h ineqs.i2570626711 hd hq) (azimq_hi h hd)
     (fun hq => tauq_lo h hmain hd hq)
     (fun hp hq => case50_ineq h hmain ineqs.i4652969746_1 ineqs.i4652969746_2 hd (by
@@ -90,20 +90,20 @@ theorem KCBLRQC (h : contravening V) (hmain : lpMainEstimate)
 
 /-- `adm_2` for `tauVEF`. -/
 theorem adm2 (h : contravening V) (hmain : lpMainEstimate)
-    (ineqs : Flyspeck.P_kcblrqc_ineq_def) (hq4 : quad_3862621143_revised_concl) :
+    (ineqs : Flyspeck.P_kcblrqc_ineq_def) :
     (hypermapOfFan V (ESTD V)).Adm2 (tauVEF V (ESTD V)) := by
   rintro x ⟨hx, hr⟩
-  rcases KCBLRQC h hmain ineqs hq4 hx with h' | h'
+  rcases KCBLRQC h hmain ineqs hx with h' | h'
   · omega
   · exact h'
 
 /-- `MQMSMAB`, from what is not yet proved: `tame_12o`, and that `tauVEF` satisfies `adm_3`. -/
 theorem tame_of_gaps6 (h : contravening V) (hmain : lpMainEstimate)
-    (ineqs : Flyspeck.P_kcblrqc_ineq_def) (hq4 : quad_3862621143_revised_concl)
+    (ineqs : Flyspeck.P_kcblrqc_ineq_def)
     (h12 : (hypermapOfFan V (ESTD V)).Tame12o)
     (hadm3 : (hypermapOfFan V (ESTD V)).Adm3 (tauVEF V (ESTD V))) :
     (hypermapOfFan V (ESTD V)).TamePlanarHypermap :=
   tame_of_gaps5 h hmain ineqs.i5735387903 ineqs.i5490182221 ineqs.i2570626711 h12
-    (adm2 h hmain ineqs hq4) hadm3
+    (adm2 h hmain ineqs) hadm3
 
 end Kepler.Sample
