@@ -7,7 +7,8 @@ Sample port: `adm_1` for triangles, a part of Flyspeck's `MQMSMAB`
 * `azim_eq_dihV`: an azimuth angle that is at most `π` is the dihedral angle `dihV`
   (Flyspeck's `AZIM_DIHV_SAME`, at the origin);
 * `rho_lmfun`: `rho` is the weight of `tauVEF`;
-* `tauVEF_tri`: `tauVEF` of a face with three darts is `tau3` of its nodes;
+* `tauVEF_tri`: `tauVEF` of a face with three darts is `tau3` of its nodes, with the angle of
+  its first dart;
 * `adm1_tri`.
 -/
 import KeplerIneq.Derive.Taud
@@ -96,7 +97,8 @@ theorem tauVEF_tri (hfan : FAN 0 V E) (hfs : fullySurrounded V E) {d0 : Space ×
     (h3 : (orbitMap (ffOfHyp 0 V E) d0).ncard = 3) :
     ∃ v0 v1 v2 : Space, (v0, v1) ∈ dartsOfHyp E V ∧ (v1, v2) ∈ dartsOfHyp E V ∧
       (v2, v0) ∈ dartsOfHyp E V ∧
-      tauVEF V E (orbitMap (ffOfHyp 0 V E) d0) = tau3 v0 v1 v2 := by
+      tauVEF V E (orbitMap (ffOfHyp 0 V E) d0) = tau3 v0 v1 v2 ∧ d0 = (v0, v1) ∧
+      azimDart V E (v0, v1) = dihV 0 v0 v1 v2 ∧ 0 < triple v0 v1 v2 := by
   obtain ⟨v, K, hC, hpair, hper, hinj⟩ := exists_chain hfan hfs hd0
   have hne : ∀ i i', i ≤ K → i' ≤ K → (v i, v (i + 1)) = (v i', v (i' + 1)) → i = i' :=
     fun i i' hi hi' h => hinj i i' hi hi' (by rw [hpair i, hpair i']; exact h)
@@ -139,8 +141,14 @@ theorem tauVEF_tri (hfan : FAN 0 V E) (hfs : fullySurrounded V E) {d0 : Space ×
     fun j => by
       rw [rho_lmfun (hV _ (dart_edge hfan hfs (hdartD j)).2.1)]
       rfl
-  refine ⟨v 0, v 1, v 2, hdartD 0, hdartD 1, ?_, ?_⟩
+  refine ⟨v 0, v 1, v 2, hdartD 0, hdartD 1, ?_, ?_, hpair 0, ?_, ?_⟩
   · have := hdartD 2; rwa [hv3] at this
+  rotate_left
+  · have e0 := hdart 2
+    rw [hv3, hv4] at e0
+    exact e0
+  · have hc : 0 < triple (v 3) (v 4) (v 2) := hC.conv 2
+    rwa [hv3, hv4] at hc
   unfold tauVEF
   rw [h3, himg, finsum_mem_image hinjOn, finsum_mem_coe_finset, Finset.sum_range_succ,
     Finset.sum_range_succ, Finset.sum_range_one, hw, hw, hw]
@@ -182,7 +190,7 @@ theorem adm1_tri (h : contravening V) (hmain : lpMainEstimate) {x : Space × Spa
   unfold Hypermap.face at h3 ⊢
   rw [hd] at hx
   rw [hf] at h3 ⊢
-  obtain ⟨v0, v1, v2, d01, d12, d20, e⟩ := tauVEF_tri hfan hfs hx
+  obtain ⟨v0, v1, v2, d01, d12, d20, e, -⟩ := tauVEF_tri hfan hfs hx
     (fun v hv => (annulus_norm (h.2.1 hv)).2) h3
   rw [h3, e]
   unfold dTame
