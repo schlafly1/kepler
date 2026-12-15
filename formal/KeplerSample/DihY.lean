@@ -7,6 +7,8 @@ dart as the function `dih_y` of six lengths, and a first use of a nonlinear ineq
   not coplanar;
 * `azimDart_dih_y`: the angle of a dart of a face of a fully surrounded fan is `dih_y` of the
   lengths of the dart and of the node before it in the face (`azim_fan_eq_dih_y`);
+* `tri_dart_std`: the angle of a dart of a face with three darts is `dih_y` of six lengths
+  between `2` and `2.52`;
 * `tri_dart_bound`: the angle of a dart of a face with three darts is more than `0.852`, from
   the nonlinear inequality `5735387903` (a hypothesis);
 * `azimp_lo`: at a node with a triangle, the average angle of the triangles is at least `0.852`.
@@ -151,11 +153,14 @@ theorem azimDart_dih_y (hfan : FAN 0 V E) (hfs : fullySurrounded V E) {r p : Spa
 
 /-! ### Triangles -/
 
-/-- The angle of a dart of a face with three darts, from the inequality `5735387903`. -/
-theorem tri_dart_bound (h : contravening V) (hineq : Flyspeck.r_5735387903) {y : Space × Space}
+/-- The angle of a dart of a face with three darts is `dih_y` of six lengths between `2` and
+`2.52`. -/
+theorem tri_dart_std (h : contravening V) {y : Space × Space}
     (hy : y ∈ (hypermapOfFan V (ESTD V)).dart)
     (h3 : ((hypermapOfFan V (ESTD V)).face y).ncard = 3) :
-    213 / 250 < azimDart V (ESTD V) y := by
+    ∃ y1 y2 y3 y4 y5 y6 : ℝ, azimDart V (ESTD V) y = Flyspeck.dih_y y1 y2 y3 y4 y5 y6 ∧
+      (2 ≤ y1 ∧ y1 ≤ 63 / 25) ∧ (2 ≤ y2 ∧ y2 ≤ 63 / 25) ∧ (2 ≤ y3 ∧ y3 ≤ 63 / 25) ∧
+      (2 ≤ y4 ∧ y4 ≤ 63 / 25) ∧ (2 ≤ y5 ∧ y5 ≤ 63 / 25) ∧ (2 ≤ y6 ∧ y6 ≤ 63 / 25) := by
   have hfan := CONTRAVENING_FAN h
   have hfs := CONTRAVENING_IMP_FULLY_SURROUNDED h
   obtain ⟨hd, -, -, hf⟩ := fan_elms hfan
@@ -176,7 +181,6 @@ theorem tri_dart_bound (h : contravening V) (hineq : Flyspeck.r_5735387903) {y :
   have e1 : (ffOfHyp 0 V (ESTD V) y).1 = y.2 := ff_fst hy
   have e2 : (ffOfHyp 0 V (ESTD V) y).2 = r.1 := by rw [hr]; exact (ff_fst h1D).symm
   have e3 : r.2 = y.1 := by rw [← hrp]; exact (ff_fst h2D).symm
-  rw [azimDart_dih_y hfan hfs h2D hrp]
   obtain ⟨-, m0, m1, -⟩ := dart_edge hfan hfs (v := y.1) (u := y.2) hy
   obtain ⟨-, m2, -⟩ := dart_edge hfan hfs (v := r.1) (u := r.2) h2D
   obtain ⟨a0, b0⟩ := annulus_norm (h.2.1 m0)
@@ -190,10 +194,19 @@ theorem tri_dart_bound (h : contravening V) (hineq : Flyspeck.r_5735387903) {y :
   rw [e1, e2] at p4 q4
   rw [e3, dist_comm] at p5 q5
   rw [hh] at q4 q5 q6
-  have key := hineq ‖y.1‖ ‖y.2‖ ‖r.1‖ (dist y.2 r.1) (dist y.1 r.1) (dist y.1 y.2)
+  exact ⟨_, _, _, _, _, _, azimDart_dih_y hfan hfs h2D hrp, ⟨a0, by linarith⟩, ⟨a1, by linarith⟩,
+    ⟨a2, by linarith⟩, ⟨p4, by linarith⟩, ⟨p5, by linarith⟩, ⟨p6, by linarith⟩⟩
+
+/-- The angle of a dart of a face with three darts, from the inequality `5735387903`. -/
+theorem tri_dart_bound (h : contravening V) (hineq : Flyspeck.r_5735387903) {y : Space × Space}
+    (hy : y ∈ (hypermapOfFan V (ESTD V)).dart)
+    (h3 : ((hypermapOfFan V (ESTD V)).face y).ncard = 3) :
+    213 / 250 < azimDart V (ESTD V) y := by
+  obtain ⟨y1, y2, y3, y4, y5, y6, e, b1, b2, b3, b4, b5, b6⟩ := tri_dart_std h hy h3
+  have key := hineq y1 y2 y3 y4 y5 y6
   simp only [Flyspeck.dart_std3, Flyspeck.ineq] at key
-  exact key ⟨a0, by linarith⟩ ⟨a1, by linarith⟩ ⟨a2, by linarith⟩ ⟨p4, by linarith⟩
-    ⟨p5, by linarith⟩ ⟨p6, by linarith⟩
+  rw [e]
+  exact key b1 b2 b3 b4 b5 b6
 
 /-- `azimp_lo`: at a node with a triangle, the average angle of the triangles. -/
 theorem azimp_lo (h : contravening V) (hineq : Flyspeck.r_5735387903) {d : Space × Space}
