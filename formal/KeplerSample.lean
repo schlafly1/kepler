@@ -41,3 +41,4 @@ import KeplerSample.Cdtetat
 import KeplerSample.PIneq
 import KeplerSample.TauSum
 import KeplerSample.Case50
+import KeplerSample.QuadTau
