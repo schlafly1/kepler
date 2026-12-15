@@ -54,3 +54,4 @@ import KeplerSample.ListGood
 import KeplerSample.Elllnyz
 import KeplerSample.Asfutbf
 import KeplerSample.Chain
+import KeplerSample.GoodArchive

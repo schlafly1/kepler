@@ -10,6 +10,7 @@ import KeplerTame.Computation.Tri
 import KeplerTame.Computation.Quad
 import KeplerTame.Computation.Pent
 import KeplerTame.Computation.Hex
+import KeplerTame.Computation.GoodList
 
 namespace Tame
 
