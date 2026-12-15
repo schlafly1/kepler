@@ -39,3 +39,4 @@ import KeplerSample.AzimBounds
 import KeplerSample.TauBounds
 import KeplerSample.Cdtetat
 import KeplerSample.PIneq
+import KeplerSample.TauSum
