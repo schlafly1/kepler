@@ -23,3 +23,4 @@ import KeplerSample.FaceTri
 import KeplerSample.FaceConvex
 import KeplerSample.Girard
 import KeplerSample.FaceSolid
+import KeplerSample.TameComb
