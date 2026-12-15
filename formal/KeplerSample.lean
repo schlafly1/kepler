@@ -60,3 +60,5 @@ import KeplerSample.ListTame
 import KeplerSample.Wmlnymd
 import KeplerSample.Scs
 import KeplerSample.Jejtvgb
+import KeplerSample.LocalEnum
+import KeplerSample.Zithlqn
