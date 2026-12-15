@@ -10,8 +10,9 @@ Sample port: Flyspeck's `BDJYFFB1` and `BDJYFFB2` (`tame/ssreflect/KCBLRQC-compi
   least `0.63`;
 * `MQMSMAB`: the hypermap of a contravening packing is a tame planar hypermap.
 
-The hypotheses are `lpMainEstimate`, the nonlinear inequalities `kcblrqc_ineq_def`, and the
-conclusions of the two lemmas of `local/lp_details.hl` that are not proved (see `QIneq.lean`).
+The hypotheses are `lpMainEstimate`, the nonlinear inequalities `kcblrqc_ineq_def`, and for
+`MQMSMAB` also `quad_3862621143_revised_concl`, the conclusion of a lemma of
+`local/lp_details.hl` that is not proved (see `QIneq.lean`).
 -/
 import KeplerSample.Kcblrqc
 
@@ -57,7 +58,7 @@ theorem bdj_arith {p q r : ℕ} {a3 a4 a5 t3 t4 t5 : ℝ}
 
 /-- `BDJYFFB1`: `tame_12o`. -/
 theorem BDJYFFB1 (h : contravening V) (hmain : lpMainEstimate)
-    (ineqs : Flyspeck.P_kcblrqc_ineq_def) (hq3 : quad_4240815464_a_concl) :
+    (ineqs : Flyspeck.P_kcblrqc_ineq_def) :
     (hypermapOfFan V (ESTD V)).Tame12o := by
   intro x
   have key : (hypermapOfFan V (ESTD V)).exceptionalFace x →
@@ -85,7 +86,7 @@ theorem BDJYFFB1 (h : contravening V) (hmain : lpMainEstimate)
       ((tausum_eq h hx).le.trans (tausum_upper_bound h hmain hx)) (anglesum h hx)
       (fun hp => p1_ineq h ineqs.i3296257235 hx hp)
       (fun hp => azimp_lo h ineqs.i5735387903 hx hp)
-      (fun hq => q3_ineq h hmain ineqs.i3287695934 hq3 hx hq)
+      (fun hq => q3_ineq h hmain ineqs.i3287695934 (quad_4240815464_a ineqs) hx hq)
       (fun hq => tauq_lo h hmain hx hq) (azimq_hi h hx)
       (azimr_lo h ineqs.i2570626711 hx hr0) (taur_lo h hmain hx hr0)
     rw [hc]
@@ -121,10 +122,10 @@ theorem BDJYFFB2 (h : contravening V) (ineqs : Flyspeck.P_kcblrqc_ineq_def) :
   linarith [pi_lt_d6]
 
 /-- `MQMSMAB`: the hypermap of a contravening packing is a tame planar hypermap.  The statement
-`MQMSMAB_concl` has the hypotheses `kcblrqc_ineq_def` and `lp_main_estimate`; the conclusions of
-the two lemmas of `local/lp_details.hl` are hypotheses that are not proved. -/
-theorem MQMSMAB (hq3 : quad_4240815464_a_concl) (hq4 : quad_3862621143_revised_concl) :
+`MQMSMAB_concl` has the hypotheses `kcblrqc_ineq_def` and `lp_main_estimate`; the conclusion of
+`quad_3862621143_revised` of `local/lp_details.hl` is a hypothesis that is not proved. -/
+theorem MQMSMAB (hq4 : quad_3862621143_revised_concl) :
     MQMSMAB_concl := fun ineqs hmain _ h =>
-  tame_of_gaps6 h hmain ineqs hq3 hq4 (BDJYFFB1 h hmain ineqs hq3) (BDJYFFB2 h ineqs)
+  tame_of_gaps6 h hmain ineqs hq4 (BDJYFFB1 h hmain ineqs) (BDJYFFB2 h ineqs)
 
 end Kepler.Sample

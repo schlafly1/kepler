@@ -5,7 +5,7 @@ Sample port: `q3_ineq` and `q4_ineq` of Flyspeck's `KCBLRQC`
 
 * `quad_4240815464_a_concl`, `quad_3862621143_revised_concl`: the conclusions of the two lemmas
   of `local/lp_details.hl` (there they follow from `quad_nonlinear_v10`); they are hypotheses
-  here and are not proved;
+  here. The first is proved in `QuadA.lean`, the second is not proved;
 * `quad_diag_hi`: a diagonal of a face with four darts is at most `4.37` (`dart4_y4'_hi`);
 * `q3_ineq`: at a node with a quadrilateral, `1.433 ≤ t4 + 0.7573 a4`;
 * `q4_ineq`: at a node with a quadrilateral, `-0.777 ≤ t4 - 0.453 a4`.
