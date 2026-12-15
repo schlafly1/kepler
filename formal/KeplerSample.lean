@@ -28,3 +28,4 @@ import KeplerSample.TameCount
 import KeplerSample.Hrxefdm
 import KeplerSample.Mqmsmab
 import KeplerSample.Crttxat
+import KeplerSample.Adm1Tri
