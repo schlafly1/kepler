@@ -34,3 +34,4 @@ import KeplerSample.LocalFace
 import KeplerSample.LocalDih
 import KeplerSample.Adm1
 import KeplerSample.NodeSums
+import KeplerSample.DihY
