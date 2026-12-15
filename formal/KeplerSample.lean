@@ -56,3 +56,5 @@ import KeplerSample.Asfutbf
 import KeplerSample.Chain
 import KeplerSample.GoodArchive
 import KeplerSample.Oxaxucs
+import KeplerSample.ListTame
+import KeplerSample.Wmlnymd
