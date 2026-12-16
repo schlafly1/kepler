@@ -80,3 +80,4 @@ import KeplerSample.QuadTerminal3
 import KeplerSample.CayleyFive
 import KeplerSample.Owzlkvy
 import KeplerSample.QuadTerminal4
+import KeplerSample.TaudMin
