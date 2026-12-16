@@ -87,3 +87,4 @@ import KeplerSample.PentTaum2
 import KeplerSample.PentTerminal
 import KeplerSample.HexEar
 import KeplerSample.HexTaum
+import KeplerSample.HexTerminal
