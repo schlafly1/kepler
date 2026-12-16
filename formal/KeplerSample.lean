@@ -74,3 +74,4 @@ import KeplerSample.PolyConvex
 import KeplerSample.Lflacku
 import KeplerSample.TriTerminal
 import KeplerSample.QuadTerminal
+import KeplerSample.QuadSplit
