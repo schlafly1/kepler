@@ -84,3 +84,4 @@ import KeplerSample.TaudMin
 import KeplerSample.PentEar
 import KeplerSample.PentTaum
 import KeplerSample.PentTaum2
+import KeplerSample.PentTerminal
