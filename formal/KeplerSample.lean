@@ -81,3 +81,6 @@ import KeplerSample.CayleyFive
 import KeplerSample.Owzlkvy
 import KeplerSample.QuadTerminal4
 import KeplerSample.TaudMin
+import KeplerSample.PentEar
+import KeplerSample.PentTaum
+import KeplerSample.PentTaum2
