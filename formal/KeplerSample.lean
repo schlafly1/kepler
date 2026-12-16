@@ -72,3 +72,4 @@ import KeplerSample.PolyFan
 import KeplerSample.PolyLocal
 import KeplerSample.PolyConvex
 import KeplerSample.Lflacku
+import KeplerSample.TriTerminal
