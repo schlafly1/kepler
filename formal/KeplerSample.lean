@@ -67,3 +67,4 @@ import KeplerSample.Xwitccn3
 import KeplerSample.XwitccnRed
 import KeplerSample.XwitccnCont
 import KeplerSample.FourPoint
+import KeplerSample.PolyCond
