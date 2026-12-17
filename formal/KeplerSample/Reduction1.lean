@@ -7,37 +7,27 @@ Sample port, stage 1 of `restricted_hypermaps_are_planegraphs_v4`: the last step
 
 `Reduction1Lemmas` holds the statements of the lemmas that Flyspeck's proof of
 `restricted_hypermaps_are_planegraphs_reduction1` cites and that are not proved yet in Lean:
-from `tame/reduction1.hl` (`max_finals_g_exists`),
+from `tame/AUQTZYZ_list.hl` (`AUQTZYZ_list`, which `max_finals_g_exists` rests on),
 `tame/OBDATYB.hl` (`OBDATYB`, which `iso_list_newvertex_lemma` rests on) and
 `tame/KBWPBHQ.hl` (`final_list_transform_count`).
 They are hypotheses of `reduction1`.  The other cited lemmas are proved in `IsoListLemmas.lean`,
 `ListUniq.lean`, `GenPolyMono.lean`, `Parts.lean`, `PartsNodes.lean`, `MatchFinal.lean`,
-`IsoMarked.lean`, `LoopChoice.lean`, `NewVertex.lean` and `MakeFinal.lean`.
+`IsoMarked.lean`, `LoopChoice.lean`, `NewVertex.lean`, `MakeFinal.lean` and `SeedCand.lean`.
 
 Proved here: `iso_list_refl`, `iso_list_trans` for empty families, `iso_list_size`,
 `iso_list_cons` (the two consequences that are used), `planegraphP_trans`, `AQIUNPP3`, and the
 proof of `restricted_hypermaps_are_planegraphs_reduction1` from the statements above.
 -/
-import KeplerSample.MakeFinal
+import KeplerSample.SeedCand
 import KeplerSample.GenPolyMono
 
 namespace Kepler.Sample
 open Set Function
 
-/-- The conditions on `g'`, `L'`, `N'` in `max_finals_g_exists`. -/
-def MaxCand (L : List (List ℕ)) (p : ℕ) (g : Tame.Graph) (L' : List (List ℕ))
-    (N' : List (List (ℕ × ℕ))) : Prop :=
-  MatchQuotientList g L' N' ∧ NormalList L' N' ∧ SimpleList (quotientList L' N') ∧ N' ≠ [] ∧
-    IsoList L [] L' [] ∧ PlanegraphP p g ∧
-    {v | v ∈ g.vertices} = elementsOfList (Tame.fgraph g) ∧ goodFaces g ∧ FlagList L' N'
-
 /-- The lemmas cited in the proof of `restricted_hypermaps_are_planegraphs_reduction1` that are
 not proved yet. -/
 structure Reduction1Lemmas : Prop where
-  max_finals_g_exists : ∀ (L : List (List ℕ)) (p : ℕ), GoodList L → GoodListNodes L →
-    (L.map List.length).foldr max 0 - 3 = p → (hypermapOfList L).IsRestricted →
-    ∃ g' L' N', MaxCand L p g' L' N' ∧
-      ∀ g'' L'' N'', MaxCand L p g'' L'' N'' → g''.finals.length ≤ g'.finals.length
+  AUQTZYZ_list : AuqtzyzList
   OBDATYB : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))) (r : List (ℕ × ℕ)) (x : ℕ × ℕ)
     (d : ℕ × ℕ), TransformAssumption L → GoodList L → GoodListNodes L → MarkedList L N r x →
     d ∈ findFace L x → d ∈ N.flatten → d ∈ r
@@ -115,7 +105,7 @@ theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
     RestrictedHypermapsArePlanegraphs := by
   rintro L0 ⟨hg0, hn0, hr0⟩
   obtain ⟨g, L, N, ⟨hmatch, hnorm, hsimp, hNne, hiso, hP, hvert, hfaces, hflag⟩, hmax⟩ :=
-    lem.max_finals_g_exists L0 _ hg0 hn0 rfl hr0
+    max_finals_g_exists lem.AUQTZYZ_list hg0 hn0 rfl hr0
   set p := (L0.map List.length).foldr max 0 - 3 with hp
   have hfg : Tame.fgraph g = quotientList L N := hmatch.2
   have hg : GoodList L := isoList_goodList hiso hg0
