@@ -154,4 +154,5 @@ import KeplerSample.QuotStep
 import KeplerSample.Compress
 import KeplerSample.SplitStep
 import KeplerSample.FaceOrder
+import KeplerSample.FaceSeg
 import KeplerSample.K10Easy

@@ -6,12 +6,12 @@ marked lists of the steps of the transformation.
 * `two_mem_length`;
 * `prev_z_fst`: the dart of the loop before `l'z` is at the node of `l'z`;
 * `not_next_zero`: the cut of the loop is not empty;
-* `AssumptionSetK10Hard`: the 11 conclusions that are left.  Not proved here;
+* `AssumptionSetK10Hard`: the 6 conclusions that are left.  Not proved here;
 * `k10_of_hard`: `AssumptionSetK10` from `AssumptionSetK10Hard` and `TransformAssumption` for
   good lists;
 * `reduction_U`.
 -/
-import KeplerSample.FaceOrder
+import KeplerSample.FaceSeg
 
 namespace Kepler.Sample
 open Set Function
@@ -116,22 +116,9 @@ def AssumptionSetK10Hard : Prop :=
       coreTriple L N r x = uvns ∧ destTripleFull (core L r) v uvns = vs ∧
       vs.filterMap id = vs' ∧ transformCount L N r x = k ∧ findFace L x = fx ∧
       (prevEl (core L r) v, v) = x →
-    ((ztrans L N r x (k - 1)).1 ≠ x.1 →
-        Tame.between (core L (rtrans L N r x k)) (ztrans L N r x (k - 1)).1 x.1 =
-          Tame.between (core L r) (ztrans L N r x (k - 1)).1 x.1) ∧
-      (∀ i < k, List.range' ((ntrans L N r x i).flatten.map Prod.fst).dedup.length
+    (∀ i < k, List.range' ((ntrans L N r x i).flatten.map Prod.fst).dedup.length
           (Tame.between fx (ytrans L N r x i) (ztrans L N r x i)).length =
         (Tame.between fx (ytrans L N r x i) (ztrans L N r x i)).map Prod.fst) ∧
-      (∀ i < k, (prevEl (core L (rtrans L N r x i)) v, v) = x) ∧
-      (∀ i, 0 < i ∧ i < transformCount L N r x →
-        ((ztrans L N r x (i - 1)).1 ≠ (ytrans L N r x i).1 →
-          Tame.between (core L r) (ztrans L N r x (i - 1)).1 (ytrans L N r x i).1 =
-            Tame.between (core L (rtrans L N r x i)) (ztrans L N r x (i - 1)).1
-              (ytrans L N r x i).1) ∧
-        (nextEl (core L (rtrans L N r x i)) (ztrans L N r x (i - 1)).1 = (ytrans L N r x i).1 ↔
-          nextEl (core L r) (ztrans L N r x (i - 1)).1 = (ytrans L N r x i).1) ∧
-        (∀ i' < transformCount L N r x, (ytrans L N r x i').1 ∈ core L (rtrans L N r x i)) ∧
-        (∀ i' < transformCount L N r x, (ztrans L N r x i').1 ∈ core L (rtrans L N r x i))) ∧
       {i | i ∈ (ntrans L N r x 1).flatten.map Prod.fst} \ {i | i ∈ N.flatten.map Prod.fst} =
         {i | i ∈ (Tame.between fx (ytrans L N r x 0) (ztrans L N r x 0)).map Prod.fst} ∧
       (∀ i ∈ N.flatten.map Prod.fst,
@@ -140,12 +127,6 @@ def AssumptionSetK10Hard : Prop :=
           quotientList L N ∧
         core L (splitNormalList L r fx (ytrans L N r x 0) (prevEl r (ztrans L N r x 0))).2 ∉
           quotientList L N) ∧
-      indexf v (ytrans L N r x 0).1 (core L r) = indexf (nextEl fx x) (ytrans L N r x 0) fx ∧
-      indexf (ztrans L N r x (k - 1)).1 x.1 (core L r) =
-        indexf (ztrans L N r x (k - 1)) x fx ∧
-      (∀ i, i + 1 < k →
-        indexf (ztrans L N r x i).1 (ytrans L N r x (i + 1)).1 (core L r) =
-          indexf (ztrans L N r x i) (ytrans L N r x (i + 1)) fx) ∧
       (∀ (j : ℕ) (h : j + 1 < vs'.length),
         indexf v vs'[j] (core L r) < indexf v vs'[j + 1] (core L r)) ∧
       ∀ (j a b : ℕ), vs[j]? = some (some a) → vs[j + 1]? = some (some b) →
@@ -156,7 +137,7 @@ theorem k10_of_hard
     (ta : ∀ L : List (List ℕ), GoodList L → GoodListNodes L → TransformAssumption L)
     (hard : AssumptionSetK10Hard) : AssumptionSetK10 := by
   rintro L N r x k uvns vs vs' fx v ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
-  obtain ⟨b1, b2, b3, b5, b7, b8, b9, b14, b15, b16, b17, b18⟩ :=
+  obtain ⟨b2, b7, b8, b9, b17, b18⟩ :=
     hard L N r x k uvns vs vs' fx v
       ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
   subst hk hfx
@@ -207,9 +188,36 @@ theorem k10_of_hard
       ¬ (nextEl (core L (rtrans L N r x i)) (ytrans L N r x i).1 = (ztrans L N r x i).1 ∧
         (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).length = 0) :=
     fun i hi => not_next_zero hg hend (hM i) (hNF i hi) (marked_step hT hg hn hmark i).1
+  have hv : v = x.2 := congrArg Prod.snd hxv
+  have b1 := k_last_between hT hg hn hend hmark htc
+  have b3 : ∀ i < transformCount L N r x, (prevEl (core L (rtrans L N r x i)) v, v) = x := by
+    intro i _
+    rw [hv]
+    exact core_prev hg hend (hM i)
+  have b5 : ∀ i, 0 < i ∧ i < transformCount L N r x →
+      ((ztrans L N r x (i - 1)).1 ≠ (ytrans L N r x i).1 →
+        Tame.between (core L r) (ztrans L N r x (i - 1)).1 (ytrans L N r x i).1 =
+          Tame.between (core L (rtrans L N r x i)) (ztrans L N r x (i - 1)).1
+            (ytrans L N r x i).1) ∧
+      (nextEl (core L (rtrans L N r x i)) (ztrans L N r x (i - 1)).1 = (ytrans L N r x i).1 ↔
+        nextEl (core L r) (ztrans L N r x (i - 1)).1 = (ytrans L N r x i).1) := by
+    intro i hi
+    have h := k_mid hT hg hn hend hmark (i := i - 1) (by omega)
+    rw [Nat.sub_add_cancel hi.1] at h
+    exact h
+  have b14 : indexf v (ytrans L N r x 0).1 (core L r) =
+      indexf (nextEl (findFace L x) x) (ytrans L N r x 0) (findFace L x) := by
+    rw [hv]
+    exact k_idx_first hT hg hn hend hmark htc
+  have b15 := k_idx_last hT hg hn hend hmark htc
+  have b16 : ∀ i, i + 1 < transformCount L N r x →
+      indexf (ztrans L N r x i).1 (ytrans L N r x (i + 1)).1 (core L r) =
+        indexf (ztrans L N r x i) (ytrans L N r x (i + 1)) (findFace L x) :=
+    fun i hi => k_idx_mid hT hg hn hend hmark hi
   refine ⟨hcoreN _, hmemc _ x (hM _).2.2.2.1, k3, b1, b2, b3, hcoreN 0, k8 0 htc, k9, k10,
-    fun i hi => ⟨hcoreN i, k8 i hi.2, (b5 i hi).1, (b5 i hi).2.1, k9, k10,
-      (b5 i hi).2.2.1, (b5 i hi).2.2.2⟩,
+    fun i hi => ⟨hcoreN i, k8 i hi.2, (b5 i hi).1, (b5 i hi).2, k9, k10,
+      fun i' hi' => ((core_len hT hg hn hmark hi.2).2.2 i' hi').1,
+      fun i' hi' => ((core_len hT hg hn hmark hi.2).2.2 i' hi').2⟩,
     prev_z_fst hg (hM 0) (hNF 0 htc) (marked_step hT hg hn hmark 0).1, b7, b8, hne 0 htc, b9, by omega, htc, (congrArg Prod.fst hxv).symm, hxF, hFn,
     List.length_pos_of_mem hxF, two_mem_length (k9 0 htc) (k10 0 htc) (hne 0 htc),
     fo.1, fo.2.1, fo.2.2.1, fo.2.2.2, ?_, fun i hi e => hne i hi (congrArg Prod.fst e), hzr, hyr,
