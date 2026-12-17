@@ -130,4 +130,6 @@ import KeplerSample.LoopChoice
 import KeplerSample.NewVertex
 import KeplerSample.MakeFinal
 import KeplerSample.SeedCand
+import KeplerSample.OrbitList
+import KeplerSample.OuterLoop
 import KeplerSample.Reduction1
