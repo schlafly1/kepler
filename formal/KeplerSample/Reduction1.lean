@@ -8,16 +8,16 @@ Sample port, stage 1 of `restricted_hypermaps_are_planegraphs_v4`: the last step
 `Reduction1Lemmas` holds the statements of the lemmas that Flyspeck's proof of
 `restricted_hypermaps_are_planegraphs_reduction1` cites and that are not proved yet in Lean:
 from `tame/reduction1.hl` (`max_finals_g_exists`, `mem_makeFaceFinal_planeGraphP_etc`,
-`iso_list_newvertex_lemma`, `HKBGWJI`, `iso_list_loop_choice`), `tame/MEEIXJO.hl` (`MEEIXJO`)
-and `tame/KBWPBHQ.hl` (`final_list_transform_count`).  They are hypotheses of `reduction1`.
-The other cited lemmas are proved in `IsoListLemmas.lean`, `ListUniq.lean`, `GenPolyMono.lean`,
-`Parts.lean`, `PartsNodes.lean` and `MatchFinal.lean`.
+`iso_list_newvertex_lemma`) and `tame/KBWPBHQ.hl` (`final_list_transform_count`).
+They are hypotheses of `reduction1`.  The other cited lemmas are proved in `IsoListLemmas.lean`,
+`ListUniq.lean`, `GenPolyMono.lean`, `Parts.lean`, `PartsNodes.lean`, `MatchFinal.lean`,
+`IsoMarked.lean` and `LoopChoice.lean`.
 
 Proved here: `iso_list_refl`, `iso_list_trans` for empty families, `iso_list_size`,
 `iso_list_cons` (the two consequences that are used), `planegraphP_trans`, `AQIUNPP3`, and the
 proof of `restricted_hypermaps_are_planegraphs_reduction1` from the statements above.
 -/
-import KeplerSample.MatchFinal
+import KeplerSample.LoopChoice
 import KeplerSample.GenPolyMono
 
 namespace Kepler.Sample
@@ -55,22 +55,6 @@ structure Reduction1Lemmas : Prop where
     ∃ (L' : List (List ℕ)) (N' : List (List (ℕ × ℕ))) (r' : List (ℕ × ℕ)) (x' : ℕ × ℕ),
       IsoList L ([x] :: r :: N) L' ([x'] :: r' :: N') ∧ MatchQuotientList g L' N' ∧
       NewvertexPrepped L' N' r' x'
-  HKBGWJI : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))) (r : List (ℕ × ℕ)) (x : ℕ × ℕ)
-    (g : Tame.Graph), GoodList L → GoodListNodes L → (hypermapOfList L).IsRestricted →
-    NormalList L N → g.final ≠ true → ¬ FinalList L r → SimpleList (quotientList L N) →
-    FlagList L N → MatchQuotientList g L N → (r, x) = loopChoice2 g L N → MarkedList L N r x
-  iso_list_loop_choice : ∀ (g : Tame.Graph) (L : List (List ℕ)) (N : List (List (ℕ × ℕ)))
-    (r : List (ℕ × ℕ)) (x : ℕ × ℕ) (L' : List (List ℕ)) (N' : List (List (ℕ × ℕ)))
-    (r' : List (ℕ × ℕ)) (x' : ℕ × ℕ), GoodList L → GoodListNodes L →
-    (hypermapOfList L).IsRestricted → NormalList L N → g.final ≠ true →
-    MatchQuotientList g L N → MatchQuotientList g L' N' → (∀ l ∈ quotientList L N, l.Nodup) →
-    GoodList (quotientList L N) → MarkedList L N r x → MarkedList L' N' r' x' →
-    IsoList L ([x] :: r :: N) L' ([x'] :: r' :: N') → (r, x) = loopChoice2 g L N →
-    x = x' ∧ loopChoice2 g L' N' = (r', x')
-  MEEIXJO : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))) (L' : List (List ℕ))
-    (N' : List (List (ℕ × ℕ))) (r r' : List (ℕ × ℕ)) (x x' : ℕ × ℕ), GoodList L →
-    GoodListNodes L → IsoList L ([x] :: r :: N) L' ([x'] :: r' :: N') → MarkedList L N r x →
-    MarkedList L' N' r' x'
   final_list_transform_count : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ)))
     (r : List (ℕ × ℕ)) (x : ℕ × ℕ), TransformAssumption L → GoodList L → GoodListNodes L →
     MarkedList L N r x → FinalList L (rtrans L N r x (transformCount L N r x))
@@ -170,7 +154,7 @@ theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
       have := hmax g' L N ⟨h1, hnorm, hsimp, hNne, hiso, h2, h3, h4, hflag⟩
       omega
     · have hmark : MarkedList L N r x :=
-        lem.HKBGWJI L N r x g hg hn hr hnorm hnf hfl hsimp hflag hmatch hrx
+        HKBGWJI hg hr hnorm hnf hfl hsimp hflag hmatch hrx
       obtain ⟨L', N', r', x', hiso', hmatch', hprep⟩ :=
         lem.iso_list_newvertex_lemma L N r x g hg hend hu hn (ta L hg hn) hmark hmatch hvert
       have hisoLL' : IsoList L [] L' [] := isoList_nil hiso'
@@ -179,13 +163,12 @@ theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
       have hn' : GoodListNodes L' := isoList_goodListNodes hisoLL' hg hn
       have hr' : (hypermapOfList L').IsRestricted := (facts L' hiso0' hg').1
       have hpL' : (L'.map List.length).foldr max 0 - 3 = p := (facts L' hiso0' hg').2
-      have hmark' : MarkedList L' N' r' x' := lem.MEEIXJO L N L' N' r r' x x' hg hn hiso' hmark
+      have hmark' : MarkedList L' N' r' x' := MEEIXJO hg hiso' hmark
       have hfl' : ¬ FinalList L' r' := by
         rw [isoList_finalList_eq (isoList_tail hiso') hmark.2.2.1 hg hnorm]
         exact hfl
-      obtain ⟨hxx, hlc⟩ := lem.iso_list_loop_choice g L N r x L' N' r' x' hg hn hr hnorm hnf
-        hmatch hmatch' hsimp.1 (good_list_quotient hnorm hend hg) hmark hmark' hiso'
-        hrx
+      obtain ⟨hxx, hlc⟩ := iso_list_loop_choice hg hnorm hend hnf hmatch hmatch' hsimp.1
+        hmark' hiso' hrx
       subst hxx
       obtain ⟨g'', i, k1, k2, k3, k4, k5, k6⟩ := gp L' N' _ g p _ _ _ _ r' x
         ⟨hg', hn', hr', hprep, hmark', hfl', hmatch', hnf, hP, hfaces, hvert, hpL'.symm, rfl,
