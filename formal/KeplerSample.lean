@@ -120,4 +120,9 @@ import KeplerSample.Oehdben
 import KeplerSample.ScsArrowsAll
 import KeplerSample.PlaneDefs
 import KeplerSample.IsoListLemmas
+import KeplerSample.ListUniq
+import KeplerSample.GenPolyMono
+import KeplerSample.Parts
+import KeplerSample.PartsNodes
+import KeplerSample.MatchFinal
 import KeplerSample.Reduction1

@@ -7,17 +7,18 @@ Sample port, stage 1 of `restricted_hypermaps_are_planegraphs_v4`: the last step
 
 `Reduction1Lemmas` holds the statements of the lemmas that Flyspeck's proof of
 `restricted_hypermaps_are_planegraphs_reduction1` cites and that are not proved yet in Lean:
-from `tame/reduction1.hl` (`max_finals_g_exists`, `restricted_match_finalGraph`,
-`mem_makeFaceFinal_planeGraphP_etc`, `iso_list_newvertex_lemma`, `HKBGWJI`,
-`iso_list_loop_choice`, `generatePolygon_mono`), `tame/tame_list.hl` (`simple_hypermap_uniq`,
-`good_list_quotient`, `good_list_nodes_quotient`, `iso_list_final_list_eq`), `tame/MEEIXJO.hl`
-(`MEEIXJO`) and `tame/KBWPBHQ.hl` (`final_list_transform_count`).  They are hypotheses of `reduction1`.
+from `tame/reduction1.hl` (`max_finals_g_exists`, `mem_makeFaceFinal_planeGraphP_etc`,
+`iso_list_newvertex_lemma`, `HKBGWJI`, `iso_list_loop_choice`), `tame/MEEIXJO.hl` (`MEEIXJO`)
+and `tame/KBWPBHQ.hl` (`final_list_transform_count`).  They are hypotheses of `reduction1`.
+The other cited lemmas are proved in `IsoListLemmas.lean`, `ListUniq.lean`, `GenPolyMono.lean`,
+`Parts.lean`, `PartsNodes.lean` and `MatchFinal.lean`.
 
 Proved here: `iso_list_refl`, `iso_list_trans` for empty families, `iso_list_size`,
 `iso_list_cons` (the two consequences that are used), `planegraphP_trans`, `AQIUNPP3`, and the
 proof of `restricted_hypermaps_are_planegraphs_reduction1` from the statements above.
 -/
-import KeplerSample.IsoListLemmas
+import KeplerSample.MatchFinal
+import KeplerSample.GenPolyMono
 
 namespace Kepler.Sample
 open Set Function
@@ -36,10 +37,6 @@ structure Reduction1Lemmas : Prop where
     (L.map List.length).foldr max 0 - 3 = p → (hypermapOfList L).IsRestricted →
     ∃ g' L' N', MaxCand L p g' L' N' ∧
       ∀ g'' L'' N'', MaxCand L p g'' L'' N'' → g''.finals.length ≤ g'.finals.length
-  restricted_match_finalGraph : ∀ (g : Tame.Graph) (L : List (List ℕ))
-    (N : List (List (ℕ × ℕ))), GoodList L → GoodListNodes L → NormalList L N →
-    (hypermapOfList L).IsRestricted → MatchQuotientList g L N → g.final = true → N ≠ [] →
-    hypermapOfList (Tame.fgraph g) = hypermapOfList L
   mem_makeFaceFinal_planeGraphP_etc : ∀ (g : Tame.Graph) (L : List (List ℕ))
     (N : List (List (ℕ × ℕ))) (p : ℕ), g.final ≠ true → (∀ l ∈ Tame.fgraph g, l.Nodup) →
     GoodList L → NormalList L N → N ≠ [] → PlanegraphP p g →
@@ -70,21 +67,6 @@ structure Reduction1Lemmas : Prop where
     GoodList (quotientList L N) → MarkedList L N r x → MarkedList L' N' r' x' →
     IsoList L ([x] :: r :: N) L' ([x'] :: r' :: N') → (r, x) = loopChoice2 g L N →
     x = x' ∧ loopChoice2 g L' N' = (r', x')
-  generatePolygon_mono : ∀ (i v : ℕ) (g : Tame.Graph) (f : Tame.Face) (fs : List Tame.Face)
-    (g' : Tame.Graph), (∃ p, PlanegraphP p g) → g.final ≠ true → g.nonFinals = fs →
-    Tame.minimalFace fs = f → g' ∈ Tame.generatePolygon i v f g →
-    g.finals.length < g'.finals.length
-  simple_hypermap_uniq : ∀ L : List (List ℕ), GoodList L → GoodListNodes L →
-    ((hypermapOfList L).Simple ↔ ∀ l ∈ L, l.Nodup)
-  good_list_quotient : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))), NormalList L N →
-    (hypermapOfList L).IsEdgeNondegenerate → GoodList L → (∀ l ∈ L, l.Nodup) →
-    GoodList (quotientList L N)
-  good_list_nodes_quotient : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))), GoodList L →
-    GoodListNodes L → NormalList L N → (hypermapOfList L).IsEdgeNondegenerate →
-    (∀ l ∈ L, l.Nodup) → GoodListNodes (quotientList L N)
-  iso_list_final_list_eq : ∀ (L L' : List (List ℕ)) (N N' : List (List (ℕ × ℕ)))
-    (r r' : List (ℕ × ℕ)), IsoList L (r :: N) L' (r' :: N') → r ∈ N → GoodList L →
-    NormalList L N → (FinalList L' r' ↔ FinalList L r)
   MEEIXJO : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))) (L' : List (List ℕ))
     (N' : List (List (ℕ × ℕ))) (r r' : List (ℕ × ℕ)) (x x' : ℕ × ℕ), GoodList L →
     GoodListNodes L → IsoList L ([x] :: r :: N) L' ([x'] :: r' :: N') → MarkedList L N r x →
@@ -176,7 +158,7 @@ theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
   have hr : (hypermapOfList L).IsRestricted := (facts L hiso hg).1
   have hpL : (L.map List.length).foldr max 0 - 3 = p := (facts L hiso hg).2
   have hend : (hypermapOfList L).IsEdgeNondegenerate := hr.2.2.2.2.2.2.1
-  have hu : ∀ l ∈ L, l.Nodup := (lem.simple_hypermap_uniq L hg hn).1 hr.2.2.2.2.1
+  have hu : ∀ l ∈ L, l.Nodup := (simple_hypermap_uniq hg hn).1 hr.2.2.2.2.1
   -- the graph is final
   have hfinal : g.final = true := by
     by_contra hnf
@@ -199,16 +181,17 @@ theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
       have hpL' : (L'.map List.length).foldr max 0 - 3 = p := (facts L' hiso0' hg').2
       have hmark' : MarkedList L' N' r' x' := lem.MEEIXJO L N L' N' r r' x x' hg hn hiso' hmark
       have hfl' : ¬ FinalList L' r' := by
-        rw [lem.iso_list_final_list_eq L L' N N' r r' (isoList_tail hiso') hmark.2.2.1 hg hnorm]
+        rw [isoList_finalList_eq (isoList_tail hiso') hmark.2.2.1 hg hnorm]
         exact hfl
       obtain ⟨hxx, hlc⟩ := lem.iso_list_loop_choice g L N r x L' N' r' x' hg hn hr hnorm hnf
-        hmatch hmatch' hsimp.1 (lem.good_list_quotient L N hnorm hend hg hu) hmark hmark' hiso'
+        hmatch hmatch' hsimp.1 (good_list_quotient hnorm hend hg) hmark hmark' hiso'
         hrx
       subst hxx
       obtain ⟨g'', i, k1, k2, k3, k4, k5, k6⟩ := gp L' N' _ g p _ _ _ _ r' x
         ⟨hg', hn', hr', hprep, hmark', hfl', hmatch', hnf, hP, hfaces, hvert, hpL'.symm, rfl,
           rfl, rfl, hlc.symm, rfl, rfl⟩
-      have hlt := lem.generatePolygon_mono i _ g _ _ g'' ⟨p, hP⟩ hnf rfl rfl k6
+      have hlt := Tame.generatePolygon_mono
+        (by intro h; apply hnf; simp [Tame.Graph.final, h]) k6
       have hP'' : PlanegraphP p g'' := by
         refine planegraphP_trans hP ?_
         have hne : g.nonFinals.isEmpty = false := by
@@ -225,12 +208,12 @@ theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
       omega
   refine ⟨g, ⟨⟨p, hP, hfinal⟩, ?_, ?_, hfinal, ?_, hfaces, hvert⟩, ?_⟩
   · rw [hfg]
-    exact lem.good_list_quotient L N hnorm hend hg hu
+    exact good_list_quotient hnorm hend hg
   · rw [hfg]
-    exact lem.good_list_nodes_quotient L N hg hn hnorm hend hu
+    exact good_list_nodes_quotient hg hn hnorm hend
   · rw [hfg]
     exact hsimp.1
-  · rw [lem.restricted_match_finalGraph g L N hg hn hnorm hr hmatch hfinal hNne]
+  · rw [restricted_match_finalGraph hg hnorm hr hmatch hfinal hNne]
     exact isoList_iso hg0 hiso
 
 end Kepler.Sample
