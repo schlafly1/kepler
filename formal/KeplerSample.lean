@@ -136,3 +136,5 @@ import KeplerSample.TransChain
 import KeplerSample.TransStep
 import KeplerSample.Reduction1
 import KeplerSample.GenPolyExplicit
+import KeplerSample.GenPolyCriteria
+import KeplerSample.SubdivReduction
