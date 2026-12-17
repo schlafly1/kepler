@@ -3,35 +3,18 @@ Sample port, stage 21 of `restricted_hypermaps_are_planegraphs_v4`: the conclusi
 `assumption_setK10` (`tame/reduction4.hl`, `tame/reduction5.hl`) that follow at once from the
 marked lists of the steps of the transformation.
 
-* `marked_step`: the marked list after one more step;
 * `two_mem_length`;
 * `prev_z_fst`: the dart of the loop before `l'z` is at the node of `l'z`;
 * `not_next_zero`: the cut of the loop is not empty;
-* `AssumptionSetK10Hard`: the 15 conclusions that are left.  Not proved here;
+* `AssumptionSetK10Hard`: the 11 conclusions that are left.  Not proved here;
 * `k10_of_hard`: `AssumptionSetK10` from `AssumptionSetK10Hard` and `TransformAssumption` for
   good lists;
 * `reduction_U`.
 -/
-import KeplerSample.SplitStep
+import KeplerSample.FaceOrder
 
 namespace Kepler.Sample
 open Set Function
-
-theorem marked_step {L : List (List ℕ)} (ta : TransformAssumption L) (hg : GoodList L)
-    (hn : GoodListNodes L) {N : List (List (ℕ × ℕ))} {r : List (ℕ × ℕ)} {x : ℕ × ℕ}
-    (hm : MarkedList L N r x) (i : ℕ) :
-    MarkedList L (transformList L x (ntrans L N r x i, rtrans L N r x i)).1
-        (transformList L x (ntrans L N r x i, rtrans L N r x i)).2 x ∧
-      rtrans L N r x (i + 1) = (transformList L x (ntrans L N r x i, rtrans L N r x i)).2 := by
-  have hmi' := AQIUNPP3 ta hg hn hm (i + 1)
-  have e1 : ntrans L N r x (i + 1) =
-      (transformList L x (ntrans L N r x i, rtrans L N r x i)).1 := by
-    simp only [ntrans, rtrans, iterate_succ_apply', Prod.mk.eta]
-  have e2 : rtrans L N r x (i + 1) =
-      (transformList L x (ntrans L N r x i, rtrans L N r x i)).2 := by
-    simp only [ntrans, rtrans, iterate_succ_apply', Prod.mk.eta]
-  rw [e1, e2] at hmi'
-  exact ⟨hmi', e2⟩
 
 theorem two_mem_length {l : List ℕ} {a b : ℕ} (ha : a ∈ l) (hb : b ∈ l) (hne : a ≠ b) :
     1 < l.length := by
@@ -157,13 +140,6 @@ def AssumptionSetK10Hard : Prop :=
           quotientList L N ∧
         core L (splitNormalList L r fx (ytrans L N r x 0) (prevEl r (ztrans L N r x 0))).2 ∉
           quotientList L N) ∧
-      (∀ i, i + 1 < k → indexf (ytrans L N r x 0) (ztrans L N r x i) fx ≤
-        indexf (ytrans L N r x 0) (ytrans L N r x (i + 1)) fx) ∧
-      (∀ i, i + 1 < k → indexf (ytrans L N r x 0) (ytrans L N r x (i + 1)) fx ≤
-        indexf (ytrans L N r x 0) (ztrans L N r x (i + 1)) fx) ∧
-      indexf (nextEl fx x) (ztrans L N r x (k - 1)) fx ≤ indexf (nextEl fx x) x fx ∧
-      indexf (nextEl fx x) (ytrans L N r x 0) fx ≤
-        indexf (nextEl fx x) (ztrans L N r x (k - 1)) fx ∧
       indexf v (ytrans L N r x 0).1 (core L r) = indexf (nextEl fx x) (ytrans L N r x 0) fx ∧
       indexf (ztrans L N r x (k - 1)).1 x.1 (core L r) =
         indexf (ztrans L N r x (k - 1)) x fx ∧
@@ -180,7 +156,7 @@ theorem k10_of_hard
     (ta : ∀ L : List (List ℕ), GoodList L → GoodListNodes L → TransformAssumption L)
     (hard : AssumptionSetK10Hard) : AssumptionSetK10 := by
   rintro L N r x k uvns vs vs' fx v ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
-  obtain ⟨b1, b2, b3, b5, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18⟩ :=
+  obtain ⟨b1, b2, b3, b5, b7, b8, b9, b14, b15, b16, b17, b18⟩ :=
     hard L N r x k uvns vs vs' fx v
       ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
   subst hk hfx
@@ -226,6 +202,7 @@ theorem k10_of_hard
     have := hstep (transformCount L N r x - 1) (by omega)
     rw [Nat.sub_add_cancel htc] at this
     exact hmemc _ _ this
+  have fo := face_order hT hg hn hmark hnf
   have k8 : ∀ i < transformCount L N r x,
       ¬ (nextEl (core L (rtrans L N r x i)) (ytrans L N r x i).1 = (ztrans L N r x i).1 ∧
         (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).length = 0) :=
@@ -235,7 +212,7 @@ theorem k10_of_hard
       (b5 i hi).2.2.1, (b5 i hi).2.2.2⟩,
     prev_z_fst hg (hM 0) (hNF 0 htc) (marked_step hT hg hn hmark 0).1, b7, b8, hne 0 htc, b9, by omega, htc, (congrArg Prod.fst hxv).symm, hxF, hFn,
     List.length_pos_of_mem hxF, two_mem_length (k9 0 htc) (k10 0 htc) (hne 0 htc),
-    b10, b11, b12, b13, ?_, fun i hi e => hne i hi (congrArg Prod.fst e), hzr, hyr,
+    fo.1, fo.2.1, fo.2.2.1, fo.2.2.2, ?_, fun i hi e => hne i hi (congrArg Prod.fst e), hzr, hyr,
     nextEl_mem hFn hxF, fun i _ => (hit _).2, fun i _ => ?_, hcoreN 0,
     (fList_fst hg hxd).trans (congrArg Prod.snd hxv).symm, hmemc 0, b14, b15, b16, b17, b18⟩
   · show fList L x ∈ r

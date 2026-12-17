@@ -91,6 +91,8 @@ theorem trans_chain2 (hg : GoodList L) {N : List (List (ℕ × ℕ))} {r : List 
       (∀ k, 1 ≤ k → k ≤ lM L r x + 1 → (fList L)^[k] x ≠ lZ L N r x) ∧
       ∃ q, (∀ k ≤ lM L r x + 2 + q,
           (nextEl (transformList L x (N, r)).2)^[k] x = (fList L)^[k] x) ∧
+        lZ L N r x = (fList L)^[lM L r x + 2 + q] x ∧
+        (∀ k < q, (fList L)^[lM L r x + 2 + k] x ∉ N.flatten) ∧
         ∀ d ∈ (transformList L x (N, r)).2,
           d ∈ r ∨ ∃ k ≤ lM L r x + 1 + q, d = (fList L)^[k] x := by
   obtain ⟨A, B, l, s1, hT, hrotR, hGR, hrn', hxzA, hl, hlk, hlz⟩ := trans_form hg hm hnf hm'
@@ -147,7 +149,7 @@ theorem trans_chain2 (hg : GoodList L) {N : List (List (ℕ × ℕ))} {r : List 
     · obtain ⟨t, rfl⟩ : ∃ t, k = t + (lM L r x + 1) := ⟨k - (lM L r x + 1), by omega⟩
       rw [iterate_add_apply, cut _ (Nat.le_refl _), hy, hY t (by omega), iterate_add_apply,
         ← hy0]
-  refine ⟨hzr, fun k h1 h2 e => ?_, l.length, ?_, ?_⟩
+  refine ⟨hzr, fun k h1 h2 e => ?_, l.length, ?_, ?_, ?_, ?_⟩
   · have h3 : (nextEl r)^[k + i] (lZ L N r x) = (nextEl r)^[0] (lZ L N r x) := by
       rw [iterate_add_apply, e1, hch k h2, e]
       rfl
@@ -155,6 +157,14 @@ theorem trans_chain2 (hg : GoodList L) {N : List (List (ℕ × ℕ))} {r : List 
     omega
   · rw [hT]
     exact key
+  · rw [show lM L r x + 2 + l.length = l.length + 1 + (lM L r x + 1) by omega,
+      iterate_add_apply, ← hy0]
+    exact hlz.symm
+  · intro k hk
+    have h2 := (List.getElem?_eq_getElem hk).symm.trans (hlk k hk)
+    rw [show lM L r x + 2 + k = k + 1 + (lM L r x + 1) by omega, iterate_add_apply, ← hy0,
+      ← Option.some.inj h2]
+    exact hl _ (List.getElem_mem _)
   · rw [hT]
     intro d hd
     have hd' : d ∈ [lZ L N r x] ++ (A ++ [lY L r x]) ++ l := hd
@@ -195,7 +205,7 @@ theorem trans_inv (ta : TransformAssumption L) (hg : GoodList L) (hn : GoodListN
     have hrn' := (List.nodup_flatten.1 hnorm'.1).1 _ hrN'
     obtain ⟨-, hbrk, -⟩ := lM_facts hrn' hxr' hnext' hnf
     rw [e1, e2] at h'
-    obtain ⟨-, -, q, c1, c2⟩ := trans_chain2 hg (AQIUNPP3 ta hg hn hm i) hfi h'
+    obtain ⟨-, -, q, c1, -, -, c2⟩ := trans_chain2 hg (AQIUNPP3 ta hg hn hm i) hfi h'
     rw [e2] at hbrk hd ⊢
     have hmm : lM L (rtrans L N r x i) x + 1 + q ≤
         lM L (transformList L x (ntrans L N r x i, rtrans L N r x i)).2 x := by
