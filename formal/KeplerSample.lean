@@ -132,4 +132,6 @@ import KeplerSample.MakeFinal
 import KeplerSample.SeedCand
 import KeplerSample.OrbitList
 import KeplerSample.OuterLoop
+import KeplerSample.TransChain
+import KeplerSample.TransStep
 import KeplerSample.Reduction1

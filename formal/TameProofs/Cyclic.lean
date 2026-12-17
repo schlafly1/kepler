@@ -176,7 +176,8 @@ theorem splitAt_of_mem {α : Type} [DecidableEq α] {c : α} {p : List α} (q : 
   rw [splitAtRec_of_mem c p [] q h]
   simp
 
-theorem between_of_rot {xs : List Nat} {a b : Nat} {l m : List Nat} (hn : xs.Nodup)
+theorem between_of_rot {α : Type} [DecidableEq α] {xs : List α} {a b : α} {l m : List α}
+    (hn : xs.Nodup)
     (h : Rot xs (a :: l ++ b :: m)) : between xs a b = l := by
   have hn' : ((a :: l) ++ b :: m).Nodup := by simpa using h.nodup hn
   have hbl : b ∉ l := fun e => not_mem_left_of_nodup hn' (List.mem_cons_of_mem _ e)

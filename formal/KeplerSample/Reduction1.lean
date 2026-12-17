@@ -2,37 +2,24 @@
 Sample port, stage 1 of `restricted_hypermaps_are_planegraphs_v4`: the last step of
 `tame/reduction1.hl`, `restricted_hypermaps_are_planegraphs_reduction1`.
 
-`reduction1`: `RestrictedHypermapsArePlanegraphs` follows from `GeneratePolygonReduction`,
-`TransformAssumption` for good lists, and the lemmas of `Reduction1Lemmas`.
+`reduction1`: `RestrictedHypermapsArePlanegraphs` follows from `GeneratePolygonReduction` and
+`TransformAssumption` for good lists, the two assumptions of Flyspeck's theorem.  Neither is
+proved yet in Lean.
 
-`Reduction1Lemmas` holds the statements of the lemmas that Flyspeck's proof of
-`restricted_hypermaps_are_planegraphs_reduction1` cites and that are not proved yet in Lean:
-from `tame/OBDATYB.hl` (`OBDATYB`, which `iso_list_newvertex_lemma` rests on) and
-`tame/KBWPBHQ.hl` (`final_list_transform_count`).
-They are hypotheses of `reduction1`.  The other cited lemmas are proved in `IsoListLemmas.lean`,
-`ListUniq.lean`, `GenPolyMono.lean`, `Parts.lean`, `PartsNodes.lean`, `MatchFinal.lean`,
-`IsoMarked.lean`, `LoopChoice.lean`, `NewVertex.lean`, `MakeFinal.lean`, `SeedCand.lean` and
-`OuterLoop.lean`.
+The lemmas that Flyspeck's proof cites are proved in `IsoListLemmas.lean`, `ListUniq.lean`,
+`GenPolyMono.lean`, `Parts.lean`, `PartsNodes.lean`, `MatchFinal.lean`, `IsoMarked.lean`,
+`LoopChoice.lean`, `NewVertex.lean`, `MakeFinal.lean`, `SeedCand.lean`, `OuterLoop.lean` and
+`TransStep.lean`.
 
 Proved here: `iso_list_refl`, `iso_list_trans` for empty families, `iso_list_size`,
-`iso_list_cons` (the two consequences that are used), `planegraphP_trans`, `AQIUNPP3`, and the
+`iso_list_cons` (the two consequences that are used), `planegraphP_trans`, and the
 proof of `restricted_hypermaps_are_planegraphs_reduction1` from the statements above.
 -/
-import KeplerSample.OuterLoop
+import KeplerSample.TransStep
 import KeplerSample.GenPolyMono
 
 namespace Kepler.Sample
 open Set Function
-
-/-- The lemmas cited in the proof of `restricted_hypermaps_are_planegraphs_reduction1` that are
-not proved yet. -/
-structure Reduction1Lemmas : Prop where
-  OBDATYB : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))) (r : List (ℕ × ℕ)) (x : ℕ × ℕ)
-    (d : ℕ × ℕ), TransformAssumption L → GoodList L → GoodListNodes L → MarkedList L N r x →
-    d ∈ findFace L x → d ∈ N.flatten → d ∈ r
-  final_list_transform_count : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ)))
-    (r : List (ℕ × ℕ)) (x : ℕ × ℕ), TransformAssumption L → GoodList L → GoodListNodes L →
-    MarkedList L N r x → FinalList L (rtrans L N r x (transformCount L N r x))
 
 /-! ### The small lemmas -/
 
@@ -83,23 +70,10 @@ theorem planegraphP_trans {g g' : Tame.Graph} {p : ℕ} (h : PlanegraphP p g)
     (h' : g' ∈ Tame.nextPlane p g) : PlanegraphP p g' :=
   RTranCl_snoc h h'
 
-/-- `AQIUNPP3`. -/
-theorem AQIUNPP3 {L : List (List ℕ)} (ta : TransformAssumption L) (hg : GoodList L)
-    (hn : GoodListNodes L) {N : List (List (ℕ × ℕ))} {r : List (ℕ × ℕ)} {x : ℕ × ℕ}
-    (hm : MarkedList L N r x) (i : ℕ) :
-    MarkedList L (ntrans L N r x i) (rtrans L N r x i) x := by
-  induction i with
-  | zero => exact hm
-  | succ i ih =>
-    have := ta _ _ _ ⟨hg, hn, ih⟩
-    simpa only [ntrans, rtrans, Function.iterate_succ_apply', Function.iterate_zero, id_eq,
-      Prod.mk.eta] using this
-
 /-! ### The reduction -/
 
-/-- `restricted_hypermaps_are_planegraphs_reduction1`, with the lemmas that are not proved yet
-as the hypothesis `lem`. -/
-theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
+/-- `restricted_hypermaps_are_planegraphs_reduction1`. -/
+theorem reduction1 (gp : GeneratePolygonReduction)
     (ta : ∀ L : List (List ℕ), GoodList L → GoodListNodes L → TransformAssumption L) :
     RestrictedHypermapsArePlanegraphs := by
   rintro L0 ⟨hg0, hn0, hr0⟩
@@ -132,7 +106,7 @@ theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
         HKBGWJI hg hr hnorm hnf hfl hsimp hflag hmatch hrx
       obtain ⟨L', N', r', x', hiso', hmatch', hprep⟩ :=
         iso_list_newvertex hg hn hu hmark hmatch hvert
-          fun d hd hdN => lem.OBDATYB L N r x d (ta L hg hn) hg hn hmark hd hdN
+          fun d hd hdN => OBDATYB (ta L hg hn) hg hn hmark hd hdN
       have hisoLL' : IsoList L [] L' [] := isoList_nil hiso'
       have hiso0' : IsoList L0 [] L' [] := isoList_trans_nil hiso hisoLL'
       have hg' : GoodList L' := isoList_goodList hisoLL' hg
@@ -161,7 +135,7 @@ theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
         unfold Tame.maxGon at k3 ⊢
         omega
       have hmk := AQIUNPP3 (ta L' hg' hn') hg' hn' hmark' (transformCount L' N' r' x)
-      have hfin := lem.final_list_transform_count L' N' r' x (ta L' hg' hn') hg' hn' hmark'
+      have hfin := final_list_transform_count (ta L' hg' hn') hg' hn' hmark'
       have := hmax g'' L' _ ⟨k1, hmk.2.1, hmk.2.2.2.2.1, List.ne_nil_of_mem hmk.2.2.1, hiso0',
         hP'', k5, k4, hmk.2.2.2.2.2.2.2.1 hfin⟩
       omega
