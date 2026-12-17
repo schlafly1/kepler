@@ -144,3 +144,4 @@ import KeplerSample.SizeVs
 import KeplerSample.ReductionA
 import KeplerSample.ReductionBC
 import KeplerSample.ReductionD
+import KeplerSample.ReductionE
