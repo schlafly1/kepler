@@ -117,3 +117,4 @@ import KeplerSample.HexBase
 import KeplerSample.HexMove
 import KeplerSample.HexStraight
 import KeplerSample.Oehdben
+import KeplerSample.ScsArrowsAll
