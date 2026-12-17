@@ -108,3 +108,8 @@ import KeplerSample.DeformAngle
 import KeplerSample.Yobimpp
 import KeplerSample.DeformDih
 import KeplerSample.Miqmcsn
+import KeplerSample.PentBase
+import KeplerSample.PentMove
+import KeplerSample.PentStraight
+import KeplerSample.PentTwo
+import KeplerSample.Hijqaha
