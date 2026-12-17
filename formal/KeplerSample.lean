@@ -140,3 +140,5 @@ import KeplerSample.GenPolyCriteria
 import KeplerSample.SubdivReduction
 import KeplerSample.TransOrder
 import KeplerSample.SubdivReduction2
+import KeplerSample.SizeVs
+import KeplerSample.ReductionA
