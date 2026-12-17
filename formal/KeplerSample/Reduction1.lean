@@ -7,17 +7,18 @@ Sample port, stage 1 of `restricted_hypermaps_are_planegraphs_v4`: the last step
 
 `Reduction1Lemmas` holds the statements of the lemmas that Flyspeck's proof of
 `restricted_hypermaps_are_planegraphs_reduction1` cites and that are not proved yet in Lean:
-from `tame/reduction1.hl` (`max_finals_g_exists`, `mem_makeFaceFinal_planeGraphP_etc`,
-`iso_list_newvertex_lemma`) and `tame/KBWPBHQ.hl` (`final_list_transform_count`).
+from `tame/reduction1.hl` (`max_finals_g_exists`, `mem_makeFaceFinal_planeGraphP_etc`),
+`tame/OBDATYB.hl` (`OBDATYB`, which `iso_list_newvertex_lemma` rests on) and
+`tame/KBWPBHQ.hl` (`final_list_transform_count`).
 They are hypotheses of `reduction1`.  The other cited lemmas are proved in `IsoListLemmas.lean`,
 `ListUniq.lean`, `GenPolyMono.lean`, `Parts.lean`, `PartsNodes.lean`, `MatchFinal.lean`,
-`IsoMarked.lean` and `LoopChoice.lean`.
+`IsoMarked.lean`, `LoopChoice.lean` and `NewVertex.lean`.
 
 Proved here: `iso_list_refl`, `iso_list_trans` for empty families, `iso_list_size`,
 `iso_list_cons` (the two consequences that are used), `planegraphP_trans`, `AQIUNPP3`, and the
 proof of `restricted_hypermaps_are_planegraphs_reduction1` from the statements above.
 -/
-import KeplerSample.LoopChoice
+import KeplerSample.NewVertex
 import KeplerSample.GenPolyMono
 
 namespace Kepler.Sample
@@ -47,14 +48,9 @@ structure Reduction1Lemmas : Prop where
     ∃ g', MatchQuotientList g' L N ∧ PlanegraphP p g' ∧
       {v | v ∈ g'.vertices} = elementsOfList (Tame.fgraph g') ∧ goodFaces g' ∧
       g.finals.length < g'.finals.length
-  iso_list_newvertex_lemma : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ)))
-    (r : List (ℕ × ℕ)) (x : ℕ × ℕ) (g : Tame.Graph), GoodList L →
-    (hypermapOfList L).IsEdgeNondegenerate → (∀ l ∈ L, l.Nodup) → GoodListNodes L →
-    TransformAssumption L → MarkedList L N r x → MatchQuotientList g L N →
-    {v | v ∈ g.vertices} = elementsOfList (Tame.fgraph g) →
-    ∃ (L' : List (List ℕ)) (N' : List (List (ℕ × ℕ))) (r' : List (ℕ × ℕ)) (x' : ℕ × ℕ),
-      IsoList L ([x] :: r :: N) L' ([x'] :: r' :: N') ∧ MatchQuotientList g L' N' ∧
-      NewvertexPrepped L' N' r' x'
+  OBDATYB : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))) (r : List (ℕ × ℕ)) (x : ℕ × ℕ)
+    (d : ℕ × ℕ), TransformAssumption L → GoodList L → GoodListNodes L → MarkedList L N r x →
+    d ∈ findFace L x → d ∈ N.flatten → d ∈ r
   final_list_transform_count : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ)))
     (r : List (ℕ × ℕ)) (x : ℕ × ℕ), TransformAssumption L → GoodList L → GoodListNodes L →
     MarkedList L N r x → FinalList L (rtrans L N r x (transformCount L N r x))
@@ -156,7 +152,8 @@ theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
     · have hmark : MarkedList L N r x :=
         HKBGWJI hg hr hnorm hnf hfl hsimp hflag hmatch hrx
       obtain ⟨L', N', r', x', hiso', hmatch', hprep⟩ :=
-        lem.iso_list_newvertex_lemma L N r x g hg hend hu hn (ta L hg hn) hmark hmatch hvert
+        iso_list_newvertex hg hn hu hmark hmatch hvert
+          fun d hd hdN => lem.OBDATYB L N r x d (ta L hg hn) hg hn hmark hd hdN
       have hisoLL' : IsoList L [] L' [] := isoList_nil hiso'
       have hiso0' : IsoList L0 [] L' [] := isoList_trans_nil hiso hisoLL'
       have hg' : GoodList L' := isoList_goodList hisoLL' hg
