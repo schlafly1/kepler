@@ -88,3 +88,10 @@ import KeplerSample.PentTerminal
 import KeplerSample.HexEar
 import KeplerSample.HexTaum
 import KeplerSample.HexTerminal
+import KeplerSample.ArrowBase
+import KeplerSample.ArrowSys
+import KeplerSample.ArrowPoly
+import KeplerSample.ArrowScs
+import KeplerSample.ArrowPent
+import KeplerSample.ArrowSlice
+import KeplerSample.ArrowCut
