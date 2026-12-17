@@ -4,14 +4,13 @@ Sample port, stage 21 of `restricted_hypermaps_are_planegraphs_v4`: the conclusi
 marked lists of the steps of the transformation.
 
 * `two_mem_length`;
-* `prev_z_fst`: the dart of the loop before `l'z` is at the node of `l'z`;
 * `not_next_zero`: the cut of the loop is not empty;
-* `AssumptionSetK10Hard`: the 6 conclusions that are left.  Not proved here;
+* `AssumptionSetK10Hard`: the 3 conclusions that are left.  Not proved here;
 * `k10_of_hard`: `AssumptionSetK10` from `AssumptionSetK10Hard` and `TransformAssumption` for
   good lists;
 * `reduction_U`.
 -/
-import KeplerSample.FaceSeg
+import KeplerSample.NewLoops
 
 namespace Kepler.Sample
 open Set Function
@@ -25,54 +24,6 @@ theorem two_mem_length {l : List ℕ} {a b : ℕ} (ha : a ∈ l) (hb : b ∈ l) 
 
 section
 variable {L : List (List ℕ)} {N : List (List (ℕ × ℕ))} {r : List (ℕ × ℕ)} {x : ℕ × ℕ}
-
-/-- The dart of the loop before `l'z` is at the node of `l'z`. -/
-theorem prev_z_fst (hg : GoodList L) (hm : MarkedList L N r x) (hnf : ¬ FinalList L r)
-    (hm' : MarkedList L (transformList L x (N, r)).1 (transformList L x (N, r)).2 x) :
-    (prevEl r (lZ L N r x)).1 = (lZ L N r x).1 := by
-  obtain ⟨A, B, l, s1, hT, hrot, -, -, -, hlN, hlk, hlz, -⟩ := trans_form_full hg hm hnf hm'
-  obtain ⟨-, hnorm, hrN, hxr, -, hnext, -⟩ := id hm
-  have hrn : r.Nodup := (List.nodup_flatten.1 hnorm.1).1 r hrN
-  obtain ⟨hch, hdep, -⟩ := lM_facts hrn hxr hnext hnf
-  have hyx : (nextEl r)^[lM L r x + 1] x = lY L r x := hch _ (Nat.le_refl _)
-  have hyn : nextEl r (lY L r x) ≠ fList L (lY L r x) := by
-    have e : (nextEl r)^[lM L r x + 2] x = nextEl r ((nextEl r)^[lM L r x + 1] x) :=
-      iterate_succ_apply' _ _ _
-    rw [e, hyx] at hdep
-    exact hdep
-  have hzr : lZ L N r x ∈ r := hrot.mem_iff.2 (by simp)
-  have hz1 : nextEl r (prevEl r (lZ L N r x)) = lZ L N r x :=
-    nextEl_prevEl' hrn (List.ne_nil_of_mem hxr) _
-  have hb1r : prevEl r (lZ L N r x) ∈ r := prevEl_mem hrn hzr
-  have hd := hnorm.2.2.2.1 r hrN _ hb1r
-  rcases hd.2 with e | e
-  · exfalso
-    rw [hT] at hm'
-    have hnorm' : NormalList L
-        (Tame.replace r [[lZ L N r x] ++ (A ++ [lY L r x]) ++ l] N ++ [s1]) := hm'.2.1
-    have hRN' : [lZ L N r x] ++ (A ++ [lY L r x]) ++ l ∈
-        Tame.replace r [[lZ L N r x] ++ (A ++ [lY L r x]) ++ l] N ++ [s1] :=
-      List.mem_append_left _ (mem_replace_new (by simp) N hrN)
-    have hfc : fList L ((fList L)^[l.length] (lY L r x)) = lZ L N r x :=
-      (iterate_succ_apply' _ _ _).symm.trans hlz
-    rcases Nat.eq_zero_or_pos l.length with h0 | hpos
-    · rw [h0] at hfc
-      have hyd := (loop_facts hnorm' hRN').1 (lY L r x) (by simp)
-      have := fList_inj hg hd.1 hyd (e.symm.trans (hz1.trans hfc.symm))
-      rw [this] at e
-      exact hyn e
-    · have hc := hlk (l.length - 1) (by omega)
-      rw [Nat.sub_add_cancel hpos] at hc
-      have hcl := List.mem_of_getElem? hc
-      have hcd := (loop_facts hnorm' hRN').1 _ (List.mem_append_right _ hcl)
-      have := fList_inj hg hd.1 hcd (e.symm.trans (hz1.trans hfc.symm))
-      rw [← this] at hcl
-      exact hlN _ hcl (List.mem_flatten.2 ⟨r, hrN, hb1r⟩)
-  · have : (nextEl r (prevEl r (lZ L N r x))).1 = (prevEl r (lZ L N r x)).1 := by
-      rw [e, fList_fst hg (eList_mem hg hd.1)]
-      rfl
-    rw [hz1] at this
-    exact this.symm
 
 /-- The cut of the loop is not empty: either the core of the loop has a vertex between the two
 ends, or there is a new dart. -/
@@ -119,14 +70,6 @@ def AssumptionSetK10Hard : Prop :=
     (∀ i < k, List.range' ((ntrans L N r x i).flatten.map Prod.fst).dedup.length
           (Tame.between fx (ytrans L N r x i) (ztrans L N r x i)).length =
         (Tame.between fx (ytrans L N r x i) (ztrans L N r x i)).map Prod.fst) ∧
-      {i | i ∈ (ntrans L N r x 1).flatten.map Prod.fst} \ {i | i ∈ N.flatten.map Prod.fst} =
-        {i | i ∈ (Tame.between fx (ytrans L N r x 0) (ztrans L N r x 0)).map Prod.fst} ∧
-      (∀ i ∈ N.flatten.map Prod.fst,
-        i ∉ (Tame.between fx (ytrans L N r x 0) (ztrans L N r x 0)).map Prod.fst) ∧
-      (core L (splitNormalList L r fx (ytrans L N r x 0) (prevEl r (ztrans L N r x 0))).1 ∉
-          quotientList L N ∧
-        core L (splitNormalList L r fx (ytrans L N r x 0) (prevEl r (ztrans L N r x 0))).2 ∉
-          quotientList L N) ∧
       (∀ (j : ℕ) (h : j + 1 < vs'.length),
         indexf v vs'[j] (core L r) < indexf v vs'[j + 1] (core L r)) ∧
       ∀ (j a b : ℕ), vs[j]? = some (some a) → vs[j + 1]? = some (some b) →
@@ -137,7 +80,7 @@ theorem k10_of_hard
     (ta : ∀ L : List (List ℕ), GoodList L → GoodListNodes L → TransformAssumption L)
     (hard : AssumptionSetK10Hard) : AssumptionSetK10 := by
   rintro L N r x k uvns vs vs' fx v ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
-  obtain ⟨b2, b7, b8, b9, b17, b18⟩ :=
+  obtain ⟨b2, b17, b18⟩ :=
     hard L N r x k uvns vs vs' fx v
       ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
   subst hk hfx
@@ -189,6 +132,20 @@ theorem k10_of_hard
         (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).length = 0) :=
     fun i hi => not_next_zero hg hend (hM i) (hNF i hi) (marked_step hT hg hn hmark i).1
   have hv : v = x.2 := congrArg Prod.snd hxv
+  have hm1 : MarkedList L (transformList L x (N, r)).1 (transformList L x (N, r)).2 x :=
+    (marked_step hT hg hn hmark 0).1
+  have b7 : {i | i ∈ (ntrans L N r x 1).flatten.map Prod.fst} \
+      {i | i ∈ N.flatten.map Prod.fst} =
+      {i | i ∈ (Tame.between (findFace L x) (ytrans L N r x 0)
+        (ztrans L N r x 0)).map Prod.fst} := new_fst_set hg hn hmark hnf hm1
+  have b8 : ∀ i ∈ N.flatten.map Prod.fst,
+      i ∉ (Tame.between (findFace L x) (ytrans L N r x 0) (ztrans L N r x 0)).map Prod.fst :=
+    new_fst_not_old hg hn hmark hnf hm1
+  have b9 : core L (splitNormalList L r (findFace L x) (ytrans L N r x 0)
+        (prevEl r (ztrans L N r x 0))).1 ∉ quotientList L N ∧
+      core L (splitNormalList L r (findFace L x) (ytrans L N r x 0)
+        (prevEl r (ztrans L N r x 0))).2 ∉ quotientList L N :=
+    new_cores hg hend hmark hnf hm1
   have b1 := k_last_between hT hg hn hend hmark htc
   have b3 : ∀ i < transformCount L N r x, (prevEl (core L (rtrans L N r x i)) v, v) = x := by
     intro i _
