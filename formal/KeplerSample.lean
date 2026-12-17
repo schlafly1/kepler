@@ -104,3 +104,5 @@ import KeplerSample.DeformRot
 import KeplerSample.DeformStraight
 import KeplerSample.DeformGen
 import KeplerSample.Nwdgkxh
+import KeplerSample.DeformAngle
+import KeplerSample.Yobimpp

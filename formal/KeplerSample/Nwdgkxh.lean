@@ -95,7 +95,6 @@ theorem mem_4M6 (h : Q6 a b c d) : quad4 a b c d ∈ scs_4M6.BBs := by
     simp [funlist, psort, assocD, quad4, c1, c2, c3, c4, c5, c6] <;>
     first
     | done
-    | linarith
     | (constructor <;> linarith)
 
 theorem mem_4T5 (h : Q6 a b c d) (e : dist b d = 301 / 100) : quad4 a b c d ∈ scs_4T5.BBs := by
@@ -121,7 +120,6 @@ theorem mem_4T5 (h : Q6 a b c d) (e : dist b d = 301 / 100) : quad4 a b c d ∈ 
     simp [funlist, psort, assocD, quad4, c1, c2, c3, c4, c5, c6] <;>
     first
     | done
-    | linarith
     | (constructor <;> linarith)
 
 theorem mem_4T3 (h : Q6 a b c d) (e1 : dist a b = 301 / 100) (e2 : dist b c = 2)
@@ -148,7 +146,6 @@ theorem mem_4T3 (h : Q6 a b c d) (e1 : dist a b = 301 / 100) (e2 : dist b c = 2)
     simp [funlist, psort, assocD, quad4, c1, c2, c3, c4, c5, c6] <;>
     first
     | done
-    | linarith
     | (constructor <;> linarith)
 
 theorem taustar_4M6 (hP : PolyCond 4 (quad4 a b c d)) :
