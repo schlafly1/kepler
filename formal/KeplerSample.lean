@@ -156,4 +156,5 @@ import KeplerSample.SplitStep
 import KeplerSample.FaceOrder
 import KeplerSample.FaceSeg
 import KeplerSample.NewLoops
+import KeplerSample.NewCount
 import KeplerSample.K10Easy

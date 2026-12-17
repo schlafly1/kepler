@@ -5,12 +5,12 @@ marked lists of the steps of the transformation.
 
 * `two_mem_length`;
 * `not_next_zero`: the cut of the loop is not empty;
-* `AssumptionSetK10Hard`: the 3 conclusions that are left.  Not proved here;
+* `AssumptionSetK10Hard`: the 2 conclusions that are left.  Not proved here;
 * `k10_of_hard`: `AssumptionSetK10` from `AssumptionSetK10Hard` and `TransformAssumption` for
   good lists;
 * `reduction_U`.
 -/
-import KeplerSample.NewLoops
+import KeplerSample.NewCount
 
 namespace Kepler.Sample
 open Set Function
@@ -67,10 +67,7 @@ def AssumptionSetK10Hard : Prop :=
       coreTriple L N r x = uvns ∧ destTripleFull (core L r) v uvns = vs ∧
       vs.filterMap id = vs' ∧ transformCount L N r x = k ∧ findFace L x = fx ∧
       (prevEl (core L r) v, v) = x →
-    (∀ i < k, List.range' ((ntrans L N r x i).flatten.map Prod.fst).dedup.length
-          (Tame.between fx (ytrans L N r x i) (ztrans L N r x i)).length =
-        (Tame.between fx (ytrans L N r x i) (ztrans L N r x i)).map Prod.fst) ∧
-      (∀ (j : ℕ) (h : j + 1 < vs'.length),
+    (∀ (j : ℕ) (h : j + 1 < vs'.length),
         indexf v vs'[j] (core L r) < indexf v vs'[j + 1] (core L r)) ∧
       ∀ (j a b : ℕ), vs[j]? = some (some a) → vs[j + 1]? = some (some b) →
         (a, b) ∈ listOfDarts (quotientList L N) → (a, b) ∈ listPairs (core L r)
@@ -80,7 +77,7 @@ theorem k10_of_hard
     (ta : ∀ L : List (List ℕ), GoodList L → GoodListNodes L → TransformAssumption L)
     (hard : AssumptionSetK10Hard) : AssumptionSetK10 := by
   rintro L N r x k uvns vs vs' fx v ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
-  obtain ⟨b2, b17, b18⟩ :=
+  obtain ⟨b17, b18⟩ :=
     hard L N r x k uvns vs vs' fx v
       ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
   subst hk hfx
@@ -132,6 +129,7 @@ theorem k10_of_hard
         (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).length = 0) :=
     fun i hi => not_next_zero hg hend (hM i) (hNF i hi) (marked_step hT hg hn hmark i).1
   have hv : v = x.2 := congrArg Prod.snd hxv
+  have b2 := new_numbering hT hg hn hmark hnf hprep
   have hm1 : MarkedList L (transformList L x (N, r)).1 (transformList L x (N, r)).2 x :=
     (marked_step hT hg hn hmark 0).1
   have b7 : {i | i ∈ (ntrans L N r x 1).flatten.map Prod.fst} \
