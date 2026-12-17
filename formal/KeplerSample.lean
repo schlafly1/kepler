@@ -95,3 +95,12 @@ import KeplerSample.ArrowScs
 import KeplerSample.ArrowPent
 import KeplerSample.ArrowSlice
 import KeplerSample.ArrowCut
+import KeplerSample.DeformTaum
+import KeplerSample.DeformMove
+import KeplerSample.DeformStrict
+import KeplerSample.DeformQuad
+import KeplerSample.DeformSecond
+import KeplerSample.DeformRot
+import KeplerSample.DeformStraight
+import KeplerSample.DeformGen
+import KeplerSample.Nwdgkxh
