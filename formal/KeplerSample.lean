@@ -113,3 +113,7 @@ import KeplerSample.PentMove
 import KeplerSample.PentStraight
 import KeplerSample.PentTwo
 import KeplerSample.Hijqaha
+import KeplerSample.HexBase
+import KeplerSample.HexMove
+import KeplerSample.HexStraight
+import KeplerSample.Oehdben
