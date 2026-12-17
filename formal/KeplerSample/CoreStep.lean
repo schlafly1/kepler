@@ -13,6 +13,7 @@ is `z :: A ++ y :: l`, with `l` the darts of the face between `y` and `z`.
 * `core_old`: the core of `r` is a rotation of `y.1 :: l' ++ z.1 :: m'`, with `z.1 :: m'` the
   part of the core in `z :: A`;
 * `core_new`: the core of the new loop is that part, then `y.1`, then the first entries of `l`;
+* `flatten_fst_lt`, `between_fst`: the first entries of the new darts are the new vertices;
 * `core_step`: the core of the loop after one more step;
 * `MainStepQ`: the conclusion of the induction step that is left: the faces of the graph are
   the quotient list.  Not proved here;
@@ -91,7 +92,8 @@ theorem core_old (hg : GoodList L) (hend : (hypermapOfList L).IsEdgeNondegenerat
     {x : ℕ × ℕ} (hx : x ∈ z :: A) (hnext : nextEl r x = fList L x) :
     ∃ m' l' : List ℕ,
       ((z :: A).filter fun d => decide (nextEl r d = fList L d)).map Prod.fst = z.1 :: m' ∧
-      Tame.Rot (core L r) (y.1 :: l' ++ z.1 :: m') := by
+      Tame.Rot (core L r) (y.1 :: l' ++ z.1 :: m') ∧
+      ((y :: B).filter fun d => decide (nextEl r d = fList L d)).map Prod.fst = y.1 :: l' := by
   have hcf := core_filter hg hend hnorm hr
   obtain ⟨P, hP⟩ : ∃ P : ℕ × ℕ → Bool, P = fun d => decide (nextEl r d = fList L d) := ⟨_, rfl⟩
   rw [← hP] at hcf ⊢
@@ -138,7 +140,8 @@ theorem core_old (hg : GoodList L) (hend : (hypermapOfList L).IsEdgeNondegenerat
     | cons c' cs' =>
       rw [hfb] at hsplit
       have hc' : c'.1 = y.1 := h2.2 c' (cs' ++ [z].filter P) hsplit
-      refine ⟨cs.map Prod.fst, cs'.map Prod.fst, by rw [List.map_cons, hc], ?_⟩
+      refine ⟨cs.map Prod.fst, cs'.map Prod.fst, by rw [List.map_cons, hc], ?_,
+        by rw [List.map_cons, hc']⟩
       obtain ⟨p, q, hpq, hS⟩ := hrot
       have e1 : core L r = (p.filter P).map Prod.fst ++ (q.filter P).map Prod.fst := by
         rw [hcf, hpq, List.filter_append, List.map_append]
@@ -237,7 +240,53 @@ theorem core_new (hg : GoodList L) (hend : (hypermapOfList L).IsEdgeNondegenerat
   rw [e1, e2, e3, List.map_append]
   rfl
 
+/-- The first entries of the darts of the loops are the vertices of the graph. -/
+theorem flatten_fst_lt (hg : GoodList L) (hend : (hypermapOfList L).IsEdgeNondegenerate)
+    (hnorm : NormalList L N) {g : Tame.Graph} (c1 : Tame.fgraph g = quotientList L N)
+    (c3 : {v | v ∈ g.vertices} = elementsOfList (Tame.fgraph g)) (w : ℕ) :
+    w ∈ N.flatten.map Prod.fst ↔ w < g.countVertices := by
+  have hw : w < g.countVertices ↔ w ∈ elementsOfList (quotientList L N) := by
+    rw [← c1, ← c3]
+    exact List.mem_range.symm
+  rw [hw, mem_elements]
+  constructor
+  · intro hm
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hm
+    obtain ⟨s, hs, hds⟩ := List.mem_flatten.1 hd
+    exact ⟨core L s, List.mem_map_of_mem hs, fst_mem_core hg hnorm hs hds⟩
+  · rintro ⟨l0, hl0, hwl⟩
+    have hl0' : l0 ∈ N.map (core L) := hl0
+    obtain ⟨s, hs, rfl⟩ := List.mem_map.1 hl0'
+    rw [core_filter hg hend hnorm hs] at hwl
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hwl
+    exact List.mem_map_of_mem (List.mem_flatten.2 ⟨s, hs, (List.mem_filter.1 hd).1⟩)
+
 end
+
+/-- The first entries of the new darts are the new vertices. -/
+theorem between_fst (k10 : AssumptionSetK10)
+    (ta : ∀ L : List (List ℕ), GoodList L → GoodListNodes L → TransformAssumption L)
+    {i : ℕ} {L : List (List ℕ)} {N : List (List (ℕ × ℕ))} {g : Tame.Graph} {p : ℕ}
+    {fs : List Tame.Face} {f : Tame.Face} {v : ℕ} {r : List (ℕ × ℕ)} {x : ℕ × ℕ}
+    (h : MainHyp L N g p fs f v r x) (hle : i + 1 ≤ transformCount L N r x)
+    (hi : MainConcl L N g f r x i (nfgtrans g f g.countVertices L N r x i).1
+      (nfgtrans g f g.countVertices L N r x i).2) :
+    (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).map Prod.fst =
+      Tame.upt (nfgtrans g f g.countVertices L N r x i).2.countVertices
+        ((nfgtrans g f g.countVertices L N r x i).2.countVertices +
+          (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).length) := by
+  obtain ⟨-, hxv, hE⟩ := mainHyp_facts h
+  obtain ⟨hg, hn, hr, hprep, hmark, hnf, -⟩ := id h
+  obtain ⟨-, -, -, -, k5, -⟩ :=
+    k10 L N r x (transformCount L N r x) (coreTriple L N r x)
+      (destTripleFull (core L r) v (coreTriple L N r x))
+      ((destTripleFull (core L r) v (coreTriple L N r x)).filterMap id) (findFace L x) v
+      ⟨hg, hn, hr, hE, hprep, hmark, hnf, rfl, rfl, rfl, rfl, rfl, hxv⟩
+  have hend : (hypermapOfList L).IsEdgeNondegenerate := hr.2.2.2.2.2.2.1
+  have hnormi := (AQIUNPP3 (ta L hg hn) hg hn hmark i).2.1
+  have hD := dedup_length_of_mem_iff (flatten_fst_lt hg hend hnormi hi.1 hi.2.2.1)
+  rw [Tame.upt_eq, ← hD]
+  exact (k5 i (by omega)).symm
 
 /-- `core_rtrans`: the core of the loop after one more step is the list of the vertices of the
 new face. -/
@@ -253,13 +302,7 @@ theorem core_step (k10 : AssumptionSetK10)
       (nfgtrans g f g.countVertices L N r x i).2.faces) :
     core L (rtrans L N r x (i + 1)) =
       (nfgtrans g f g.countVertices L N r x (i + 1)).1.vertices := by
-  obtain ⟨-, hxv, hE⟩ := mainHyp_facts h
-  obtain ⟨hg, hn, hr, hprep, hmark, hnf, -⟩ := id h
-  obtain ⟨-, -, -, -, k5, -⟩ :=
-    k10 L N r x (transformCount L N r x) (coreTriple L N r x)
-      (destTripleFull (core L r) v (coreTriple L N r x))
-      ((destTripleFull (core L r) v (coreTriple L N r x)).filterMap id) (findFace L x) v
-      ⟨hg, hn, hr, hE, hprep, hmark, hnf, rfl, rfl, rfl, rfl, rfl, hxv⟩
+  obtain ⟨hg, hn, hr, -, hmark, -⟩ := id h
   have hend : (hypermapOfList L).IsEdgeNondegenerate := hr.2.2.2.2.2.2.1
   have hmi := AQIUNPP3 (ta L hg hn) hg hn hmark i
   have hmi' := AQIUNPP3 (ta L hg hn) hg hn hmark (i + 1)
@@ -286,11 +329,9 @@ theorem core_step (k10 : AssumptionSetK10)
   rw [hT2] at hrN'
   obtain ⟨-, hnormi, hrNi, -, -, hnexti, -⟩ := hmi
   have hrn := (List.nodup_flatten.1 hnormi.1).1 _ hrNi
-  have c1 := hi.1
-  have c3 := hi.2.2.1
   have c6 := hi.2.2.2.2.2
   have hcn := core_new hg hend hnorm' hrN' hrn hrotR hlk hlz
-  obtain ⟨m', l', hfilt, hro⟩ := core_old hg hend hnormi hrNi hrotR hne hxzA hnexti
+  obtain ⟨m', l', hfilt, hro, -⟩ := core_old hg hend hnormi hrNi hrotR hne hxzA hnexti
   have hrot : Tame.Rot (nfgtrans g f g.countVertices L N r x i).1.vertices
       ((ytrans L N r x i).1 :: l' ++ (ztrans L N r x i).1 :: m') := by
     rw [← c6]
@@ -299,36 +340,12 @@ theorem core_step (k10 : AssumptionSetK10)
     (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).length
   have hnf' : nfgtrans g f g.countVertices L N r x (i + 1) = (f₂, g') := by
     rw [nfgtrans_succ g f (by omega), hsp]
-  have hD : ((ntrans L N r x i).flatten.map Prod.fst).dedup.length =
-      (nfgtrans g f g.countVertices L N r x i).2.countVertices := by
-    refine dedup_length_of_mem_iff fun w => ?_
-    have hw : w < (nfgtrans g f g.countVertices L N r x i).2.countVertices ↔
-        w ∈ elementsOfList (quotientList L (ntrans L N r x i)) := by
-      rw [← c1, ← c3]
-      exact List.mem_range.symm
-    rw [hw, mem_elements]
-    constructor
-    · intro hm
-      obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hm
-      obtain ⟨s, hs, hds⟩ := List.mem_flatten.1 hd
-      exact ⟨core L s, List.mem_map_of_mem hs, fst_mem_core hg hnormi hs hds⟩
-    · rintro ⟨l0, hl0, hwl⟩
-      have hl0' : l0 ∈ (ntrans L N r x i).map (core L) := hl0
-      obtain ⟨s, hs, rfl⟩ := List.mem_map.1 hl0'
-      rw [core_filter hg hend hnormi hs] at hwl
-      obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hwl
-      exact List.mem_map_of_mem (List.mem_flatten.2 ⟨s, hs, (List.mem_filter.1 hd).1⟩)
-  have k5i : List.range' (nfgtrans g f g.countVertices L N r x i).2.countVertices
-        (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).length =
-      (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).map Prod.fst := by
-    rw [← hD]
-    exact k5 i (by omega)
   have hl : l.map Prod.fst =
       Tame.upt (nfgtrans g f g.countVertices L N r x i).2.countVertices
         ((nfgtrans g f g.countVertices L N r x i).2.countVertices +
           (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).length) := by
-    rw [Tame.upt_eq, k5i]
-    exact congrArg (List.map Prod.fst) hbet.symm
+    rw [← hbet]
+    exact between_fst k10 ta h hle hi
   rw [hnf', e2, hT2, hv2, ← hl]
   exact hcn.trans (congrArg (· ++ (ytrans L N r x i).1 :: l.map Prod.fst) hfilt)
 

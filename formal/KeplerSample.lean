@@ -151,3 +151,5 @@ import KeplerSample.SplitWeak
 import KeplerSample.MainStepGV
 import KeplerSample.CoreStep
 import KeplerSample.QuotStep
+import KeplerSample.Compress
+import KeplerSample.SplitStep
