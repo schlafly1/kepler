@@ -7,18 +7,18 @@ Sample port, stage 1 of `restricted_hypermaps_are_planegraphs_v4`: the last step
 
 `Reduction1Lemmas` holds the statements of the lemmas that Flyspeck's proof of
 `restricted_hypermaps_are_planegraphs_reduction1` cites and that are not proved yet in Lean:
-from `tame/reduction1.hl` (`max_finals_g_exists`, `mem_makeFaceFinal_planeGraphP_etc`),
+from `tame/reduction1.hl` (`max_finals_g_exists`),
 `tame/OBDATYB.hl` (`OBDATYB`, which `iso_list_newvertex_lemma` rests on) and
 `tame/KBWPBHQ.hl` (`final_list_transform_count`).
 They are hypotheses of `reduction1`.  The other cited lemmas are proved in `IsoListLemmas.lean`,
 `ListUniq.lean`, `GenPolyMono.lean`, `Parts.lean`, `PartsNodes.lean`, `MatchFinal.lean`,
-`IsoMarked.lean`, `LoopChoice.lean` and `NewVertex.lean`.
+`IsoMarked.lean`, `LoopChoice.lean`, `NewVertex.lean` and `MakeFinal.lean`.
 
 Proved here: `iso_list_refl`, `iso_list_trans` for empty families, `iso_list_size`,
 `iso_list_cons` (the two consequences that are used), `planegraphP_trans`, `AQIUNPP3`, and the
 proof of `restricted_hypermaps_are_planegraphs_reduction1` from the statements above.
 -/
-import KeplerSample.NewVertex
+import KeplerSample.MakeFinal
 import KeplerSample.GenPolyMono
 
 namespace Kepler.Sample
@@ -38,16 +38,6 @@ structure Reduction1Lemmas : Prop where
     (L.map List.length).foldr max 0 - 3 = p → (hypermapOfList L).IsRestricted →
     ∃ g' L' N', MaxCand L p g' L' N' ∧
       ∀ g'' L'' N'', MaxCand L p g'' L'' N'' → g''.finals.length ≤ g'.finals.length
-  mem_makeFaceFinal_planeGraphP_etc : ∀ (g : Tame.Graph) (L : List (List ℕ))
-    (N : List (List (ℕ × ℕ))) (p : ℕ), g.final ≠ true → (∀ l ∈ Tame.fgraph g, l.Nodup) →
-    GoodList L → NormalList L N → N ≠ [] → PlanegraphP p g →
-    (L.map List.length).foldr max 0 - 3 = p → MatchQuotientList g L N →
-    (hypermapOfList L).IsRestricted → (∀ l ∈ quotientList L N, l.Nodup) →
-    FinalList L (loopChoice2 g L N).1 → GoodListNodes L →
-    {v | v ∈ g.vertices} = elementsOfList (Tame.fgraph g) → goodFaces g →
-    ∃ g', MatchQuotientList g' L N ∧ PlanegraphP p g' ∧
-      {v | v ∈ g'.vertices} = elementsOfList (Tame.fgraph g') ∧ goodFaces g' ∧
-      g.finals.length < g'.finals.length
   OBDATYB : ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))) (r : List (ℕ × ℕ)) (x : ℕ × ℕ)
     (d : ℕ × ℕ), TransformAssumption L → GoodList L → GoodListNodes L → MarkedList L N r x →
     d ∈ findFace L x → d ∈ N.flatten → d ∈ r
@@ -144,10 +134,10 @@ theorem reduction1 (lem : Reduction1Lemmas) (gp : GeneratePolygonReduction)
     by_contra hnf
     obtain ⟨r, x, hrx⟩ : ∃ r x, (r, x) = loopChoice2 g L N := ⟨_, _, rfl⟩
     by_cases hfl : FinalList L r
-    · obtain ⟨g', h1, h2, h3, h4, h5⟩ := lem.mem_makeFaceFinal_planeGraphP_etc g L N p hnf
-        (by rw [hfg]; exact hsimp.1) hg hnorm hNne hP hpL hmatch hr hsimp.1
-        (by rw [← hrx]; exact hfl) hn hvert hfaces
-      have := hmax g' L N ⟨h1, hnorm, hsimp, hNne, hiso, h2, h3, h4, hflag⟩
+    · obtain ⟨g', h1, h2, h3, h4, h5⟩ := mem_makeFaceFinal hnf hg hnorm hpL hmatch hr hsimp.1
+        (by rw [← hrx]; exact hfl) hvert hfaces
+      have := hmax g' L N
+        ⟨h1, hnorm, hsimp, hNne, hiso, planegraphP_trans hP h2, h3, h4, hflag⟩
       omega
     · have hmark : MarkedList L N r x :=
         HKBGWJI hg hr hnorm hnf hfl hsimp hflag hmatch hrx
