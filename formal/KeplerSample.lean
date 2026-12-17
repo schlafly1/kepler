@@ -147,3 +147,6 @@ import KeplerSample.ReductionD
 import KeplerSample.ReductionE
 import KeplerSample.BatchStep
 import KeplerSample.MainStep
+import KeplerSample.SplitWeak
+import KeplerSample.MainStepGV
+import KeplerSample.CoreStep

@@ -6,7 +6,8 @@ step of `main_induction` (`tame/reduction3.hl`) that is about `b_nfgtrans0`.
 * `MainStepParts`: the other four conclusions of the induction step: the faces of the graph are
   the quotient list, the faces are good, the vertices, and the core of the loop.  Not proved
   here;
-* `mainStep_of_parts`: the induction step from `MainStepParts` and `AssumptionSetK10`;
+* `mainStep_core`, `mainStep_of_parts`: the induction step from `MainStepParts` and
+  `AssumptionSetK10`;
 * `reduction_parts`.
 -/
 import KeplerSample.BatchStep
@@ -49,11 +50,24 @@ def MainStepParts : Prop :=
         elementsOfList (Tame.fgraph (nfgtrans g f g.countVertices L N r x (i + 1)).2) ∧
       core L (rtrans L N r x (i + 1)) = (nfgtrans g f g.countVertices L N r x (i + 1)).1.vertices
 
-/-- The induction step of `main_induction`, from `MainStepParts` and `AssumptionSetK10`. -/
-theorem mainStep_of_parts (k10 : AssumptionSetK10) (parts : MainStepParts) :
-    MainInductionStep := by
-  intro i L N g p fs f v r x h hle hi
-  obtain ⟨p1, p2, p3, p4⟩ := parts i L N g p fs f v r x h hle hi
+/-- The induction step of `main_induction` for one `i`, from the four conclusions that are not
+about `b_nfgtrans0`. -/
+theorem mainStep_core (k10 : AssumptionSetK10) {i : ℕ} {L : List (List ℕ)}
+    {N : List (List (ℕ × ℕ))} {g : Tame.Graph} {p : ℕ} {fs : List Tame.Face} {f : Tame.Face}
+    {v : ℕ} {r : List (ℕ × ℕ)} {x : ℕ × ℕ} (h : MainHyp L N g p fs f v r x)
+    (hle : i + 1 ≤ transformCount L N r x)
+    (hi : MainConcl L N g f r x i (nfgtrans g f g.countVertices L N r x i).1
+      (nfgtrans g f g.countVertices L N r x i).2)
+    (hp : Tame.fgraph (nfgtrans g f g.countVertices L N r x (i + 1)).2 =
+        quotientList L (ntrans L N r x (i + 1)) ∧
+      goodFaces (nfgtrans g f g.countVertices L N r x (i + 1)).2 ∧
+      {v | v ∈ (nfgtrans g f g.countVertices L N r x (i + 1)).2.vertices} =
+        elementsOfList (Tame.fgraph (nfgtrans g f g.countVertices L N r x (i + 1)).2) ∧
+      core L (rtrans L N r x (i + 1)) =
+        (nfgtrans g f g.countVertices L N r x (i + 1)).1.vertices) :
+    MainConcl L N g f r x (i + 1) (nfgtrans g f g.countVertices L N r x (i + 1)).1
+      (nfgtrans g f g.countVertices L N r x (i + 1)).2 := by
+  obtain ⟨p1, p2, p3, p4⟩ := hp
   obtain ⟨hcore, hxv, hE⟩ := mainHyp_facts h
   obtain ⟨hg, hn, hr, hprep, hmark, hnf, -⟩ := h
   obtain ⟨-, -, -, -, -, -, k7, k8, k9, -, k11, -⟩ :=
@@ -78,6 +92,11 @@ theorem mainStep_of_parts (k10 : AssumptionSetK10) (parts : MainStepParts) :
   refine ⟨p1, p2, p3, fun _ => ?_, ?_, p4⟩
   · rw [hB, Nat.add_sub_cancel]
   · rw [hB]
+
+/-- The induction step of `main_induction`, from `MainStepParts` and `AssumptionSetK10`. -/
+theorem mainStep_of_parts (k10 : AssumptionSetK10) (parts : MainStepParts) :
+    MainInductionStep := fun i L N g p fs f v r x h hle hi =>
+  mainStep_core k10 h hle hi (parts i L N g p fs f v r x h hle hi)
 
 /-- `restricted_hypermaps_are_planegraphs_v4` from `AssumptionSetK10`, `MainStepParts` and
 `TransformAssumption` for good lists. -/

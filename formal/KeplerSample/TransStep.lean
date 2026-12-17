@@ -220,8 +220,8 @@ theorem transformList_eq {N : List (List (ℕ × ℕ))} {r : List (ℕ × ℕ)} 
 /-- The form of one step of the transformation of a marked list whose loop is not final: the
 loop `r` is cut at `z = l'z` and `y = l'y`, and the part from `y` to `z` is replaced by the
 darts `l` of the face between them. -/
-theorem trans_form (hg : GoodList L) {N : List (List (ℕ × ℕ))} {r : List (ℕ × ℕ)} {x : ℕ × ℕ}
-    (hm : MarkedList L N r x) (hnf : ¬ FinalList L r)
+theorem trans_form_full (hg : GoodList L) {N : List (List (ℕ × ℕ))} {r : List (ℕ × ℕ)}
+    {x : ℕ × ℕ} (hm : MarkedList L N r x) (hnf : ¬ FinalList L r)
     (hm' : MarkedList L (transformList L x (N, r)).1 (transformList L x (N, r)).2 x) :
     ∃ A B l s1 : List (ℕ × ℕ),
       transformList L x (N, r) =
@@ -233,7 +233,8 @@ theorem trans_form (hg : GoodList L) {N : List (List (ℕ × ℕ))} {r : List (�
       ([lZ L N r x] ++ (A ++ [lY L r x]) ++ l).Nodup ∧ x ∈ lZ L N r x :: A ∧
       (∀ d ∈ l, d ∉ N.flatten) ∧
       (∀ k < l.length, l[k]? = some ((fList L)^[k + 1] (lY L r x))) ∧
-      (fList L)^[l.length + 1] (lY L r x) = lZ L N r x := by
+      (fList L)^[l.length + 1] (lY L r x) = lZ L N r x ∧
+      Tame.between (findFace L x) (lY L r x) (lZ L N r x) = l := by
   obtain ⟨-, hnorm, hrN, hxr, -, hnext, -, -, -⟩ := hm
   have hrn : r.Nodup := (List.nodup_flatten.1 hnorm.1).1 r hrN
   have hrne : r ≠ [] := List.ne_nil_of_mem hxr
@@ -257,6 +258,9 @@ theorem trans_form (hg : GoodList L) {N : List (List (ℕ × ℕ))} {r : List (�
   obtain ⟨hzN, hzy, l, mm, hrotF, hl, -, hlk, hlz⟩ :=
     z_facts (z := lZ L N r x) hg hyd hxFy hxN hxy rfl
   obtain ⟨s1, hT⟩ := transformList_eq (N := N) (x := x) hnf (nextEl_prevEl' hrn hrne _)
+  have hbet : Tame.between (findFace L x) (lY L r x) (lZ L N r x) = l := by
+    rw [← hFy]
+    exact Tame.between_of_rot hFyn hrotF
   rw [Tame.between_of_rot hFyn hrotF] at hT
   rw [hT] at hm'
   obtain ⟨-, hnorm', hrN', hxr', -, -, -, -, -⟩ := hm'
@@ -278,7 +282,25 @@ theorem trans_form (hg : GoodList L) {N : List (List (ℕ × ℕ))} {r : List (�
     · exact List.mem_cons_of_mem _ h
     · exact absurd h hxy
     · exact absurd hxN (hl x h)
-  exact ⟨A, B, l, s1, hT, hrotR, hGR, hrn', hxzA, hl, hlk, hlz⟩
+  exact ⟨A, B, l, s1, hT, hrotR, hGR, hrn', hxzA, hl, hlk, hlz, hbet⟩
+
+/-- `trans_form_full` without the last conclusion. -/
+theorem trans_form (hg : GoodList L) {N : List (List (ℕ × ℕ))} {r : List (ℕ × ℕ)} {x : ℕ × ℕ}
+    (hm : MarkedList L N r x) (hnf : ¬ FinalList L r)
+    (hm' : MarkedList L (transformList L x (N, r)).1 (transformList L x (N, r)).2 x) :
+    ∃ A B l s1 : List (ℕ × ℕ),
+      transformList L x (N, r) =
+        (Tame.replace r [[lZ L N r x] ++ (A ++ [lY L r x]) ++ l] N ++ [s1],
+          [lZ L N r x] ++ (A ++ [lY L r x]) ++ l) ∧
+      Tame.Rot r (lZ L N r x :: (A ++ lY L r x :: B)) ∧
+      (∀ k < r.length, (lZ L N r x :: (A ++ lY L r x :: B))[k]? =
+        some ((nextEl r)^[k] (lZ L N r x))) ∧
+      ([lZ L N r x] ++ (A ++ [lY L r x]) ++ l).Nodup ∧ x ∈ lZ L N r x :: A ∧
+      (∀ d ∈ l, d ∉ N.flatten) ∧
+      (∀ k < l.length, l[k]? = some ((fList L)^[k + 1] (lY L r x))) ∧
+      (fList L)^[l.length + 1] (lY L r x) = lZ L N r x := by
+  obtain ⟨A, B, l, s1, h1, h2, h3, h4, h5, h6, h7, h8, -⟩ := trans_form_full hg hm hnf hm'
+  exact ⟨A, B, l, s1, h1, h2, h3, h4, h5, h6, h7, h8⟩
 
 /-- One step of the transformation of a marked list whose loop is not final. -/
 theorem trans_step (hg : GoodList L) {N : List (List (ℕ × ℕ))} {r : List (ℕ × ℕ)} {x : ℕ × ℕ}
