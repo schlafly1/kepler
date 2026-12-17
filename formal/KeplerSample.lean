@@ -118,3 +118,6 @@ import KeplerSample.HexMove
 import KeplerSample.HexStraight
 import KeplerSample.Oehdben
 import KeplerSample.ScsArrowsAll
+import KeplerSample.PlaneDefs
+import KeplerSample.IsoListLemmas
+import KeplerSample.Reduction1
