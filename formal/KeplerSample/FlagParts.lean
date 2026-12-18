@@ -61,7 +61,7 @@ theorem flag_parts (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ
           y ∉ sList L (transformList L x (N, r)).2 x →
           eList y ∈ sList L (transformList L x (N, r)).2 x ++
             finalDartList L (transformList L x (N, r)).1) := by
-  obtain ⟨l, hxR, hch, hpe⟩ := flag_ends hg hn hm hnf hzr hz2
+  obtain ⟨l, hxR, hch, hpe, -⟩ := flag_ends hg hn hm hnf hzr hz2
   have hnorm' := normal_new hg hn hm hnf hzr hz2
   obtain ⟨-, hkeep, hRN, -, -⟩ := fam_cases hg hm hnf hzr hz2
   have hRn : (transformList L x (N, r)).2.Nodup := (loop_facts hnorm' hRN).2.1
@@ -72,7 +72,7 @@ theorem flag_parts (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ
   constructor
   · intro hfin r' p d hl hp hr' hnf'
     obtain ⟨hd, hnx⟩ := part_last hnorm' hr' hp hl
-    rcases hpe r' hr' hnf' d hd hnx with ⟨i, -, hi, rfl⟩ | ⟨i, -, hi, e⟩ | h
+    rcases hpe r' hr' (Or.inl hnf') d hd hnx with ⟨i, -, hi, rfl⟩ | ⟨i, -, hi, e⟩ | h
     · exfalso
       apply hnf'
       rw [loop_unique hnorm'.1 hr' hRN hd (hTR i hi)]
@@ -87,7 +87,7 @@ theorem flag_parts (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ
       unfold sList
       exact List.mem_map.2 ⟨i, List.mem_range'_1.2 ⟨h1, by omega⟩, rfl⟩
     obtain ⟨hd, hnx⟩ := part_last hnorm' hr' hp hl
-    rcases hpe r' hr' hnf' d hd hnx with ⟨i, h1, h2, rfl⟩ | ⟨i, h1, h2, e⟩ | h
+    rcases hpe r' hr' (Or.inl hnf') d hd hnx with ⟨i, h1, h2, rfl⟩ | ⟨i, h1, h2, e⟩ | h
     · exact absurd (hin i h1 h2) hdS
     · exact List.mem_append_left _ (by rw [e]; exact hin i h1 h2)
     · exact List.mem_append_right _ (fin_mono hkeep hnf h)

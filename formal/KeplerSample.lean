@@ -173,3 +173,4 @@ import KeplerSample.CoreNodup
 import KeplerSample.CoreCount
 import KeplerSample.FlagEnds
 import KeplerSample.FlagParts
+import KeplerSample.FinalConn

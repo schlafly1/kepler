@@ -11,7 +11,7 @@ image by the face map.  For such a dart `d` of a loop of the new family that is 
 * `iter_dart`, `q_split`, `l_get`, `yl_iff`;
 * `q_ends`: the darts at the nodes of the new darts;
 * `cut_next`: the loop `rtrans L N r x 1` follows the face from `l'y` to `l'z`;
-* `flag_ends`.
+* `flag_ends`: also for the new loop when it is final.
 -/
 import KeplerSample.CoreCount
 
@@ -215,11 +215,12 @@ theorem flag_ends (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ 
       x ∈ (transformList L x (N, r)).2 ∧
       (∀ k ≤ lM L r x + 2 + l.length,
         (nextEl (transformList L x (N, r)).2)^[k] x = (fList L)^[k] x) ∧
-      ∀ s ∈ (transformList L x (N, r)).1, ¬ FinalList L s → ∀ d ∈ s,
+      (∀ s ∈ (transformList L x (N, r)).1, ¬ FinalList L s ∨ s = newLoop L N r x → ∀ d ∈ s,
         nextEl s d = fList L d →
         (∃ i, 1 ≤ i ∧ i ≤ lM L r x + 1 + l.length ∧ d = (fList L)^[i] x) ∨
         (∃ i, 1 ≤ i ∧ i ≤ lM L r x + 1 + l.length ∧ eList d = (fList L)^[i] x) ∨
-        eList d ∈ finalDartList L N := by
+        eList d ∈ finalDartList L N) ∧
+      ∀ d ∈ (transformList L x (N, r)).2, d ∉ newLoop L N r x := by
   have hnorm' := normal_new hg hn hm hnf hzr hz2
   obtain ⟨A, M, l, s1, hT, hrot, hrn', hxzA, -, hlk, hlz, hs1, -, hpz, -, -⟩ :=
     new_loop_form hg hn hm hnf hzr hz2
@@ -267,7 +268,11 @@ theorem flag_ends (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ 
       (lZ L N r x :: A) ++ (lY L r x :: l) := by simp
   have hs1q : s1 = QL L l ++ (nextEl r (lY L r x) :: (M ++ [prevEl r (lZ L N r x)])) := hs1
   have key := cut_next hrn' hlk hlz
-  refine ⟨l, ?_, ?_, ?_⟩
+  have hnew : newLoop L N r x = s1 := by
+    unfold newLoop
+    rw [hT]
+    exact List.getLastD_concat
+  refine ⟨l, ?_, ?_, ?_, ?_⟩
   · rw [hT]
     show x ∈ [lZ L N r x] ++ (A ++ [lY L r x]) ++ l
     rw [eR]
@@ -305,24 +310,15 @@ theorem flag_ends (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ 
       have e := (iterate_add_apply (fList L) (k - (lM L r x + 1)) (lM L r x + 1) x).symm
       rw [show k - (lM L r x + 1) + (lM L r x + 1) = k by omega] at e
       exact h.trans e
-  · intro s hs hnfs d hd hnx
+  · intro s hs hcond d hd hnx
     have hsn : s.Nodup := (loop_facts hnorm' hs).2.1
-    rw [hT] at hs
-    rcases List.mem_append.1 hs with h | h
-    · rcases mem_of_replace N h with h | h
-      · have es : s = (lZ L N r x :: A) ++ (lY L r x :: l) := (List.mem_singleton.1 h).trans eR
-        rw [es] at hd hnx hsn
-        rcases List.mem_append.1 hd with h1 | h1
-        · have e1 := next_common (P1 := []) (P2 := []) (S1 := l)
-            (S2 := nextEl r (lY L r x) :: (M ++ [prevEl r (lZ L N r x)])) h1 hsn (hrot.nodup hrn)
-          have hdr : d ∈ r := hrot.mem_iff.2 (List.mem_append_left _ h1)
-          exact fromOld r hrN hnf d hdr
-            (((nextEl_rot hrn hrot hdr).symm.trans e1.symm).trans hnx)
-        · obtain ⟨j, hj, rfl⟩ := (hyl d).1 h1
-          exact Or.inl (hYL j hj)
-      · exact fromOld s h hnfs d hd hnx
-    · have es : s = QL L l ++ (nextEl r (lY L r x) :: (M ++ [prevEl r (lZ L N r x)])) :=
-        (List.mem_singleton.1 h).trans hs1q
+    have brS1 : s = s1 →
+        ((∃ i, 1 ≤ i ∧ i ≤ lM L r x + 1 + l.length ∧ d = (fList L)^[i] x) ∨
+        (∃ i, 1 ≤ i ∧ i ≤ lM L r x + 1 + l.length ∧ eList d = (fList L)^[i] x) ∨
+        eList d ∈ finalDartList L N) := by
+      intro h
+      have es : s = QL L l ++ (nextEl r (lY L r x) :: (M ++ [prevEl r (lZ L N r x)])) :=
+        h.trans hs1q
       rw [es] at hd hnx hsn
       rcases List.mem_append.1 hd with h1 | h1
       · obtain ⟨j, hj, e⟩ := q_ends hg hend hyd hlk hsn h1 hnx
@@ -353,6 +349,36 @@ theorem flag_ends (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ 
           have e4 := fList_inj hg (eList_mem hg hzd) (iter_dart hg hyd _) e3
           obtain ⟨i, hi1, hi2, e5⟩ := hYL l.length (Nat.le_refl _)
           exact Or.inr (Or.inl ⟨i, hi1, hi2, by rw [hdz]; exact e4.trans e5⟩)
+    rcases hcond with hnfs | hnl
+    · rw [hT] at hs
+      rcases List.mem_append.1 hs with h | h
+      · rcases mem_of_replace N h with h | h
+        · have es : s = (lZ L N r x :: A) ++ (lY L r x :: l) := (List.mem_singleton.1 h).trans eR
+          rw [es] at hd hnx hsn
+          rcases List.mem_append.1 hd with h1 | h1
+          · have e1 := next_common (P1 := []) (P2 := []) (S1 := l)
+              (S2 := nextEl r (lY L r x) :: (M ++ [prevEl r (lZ L N r x)])) h1 hsn (hrot.nodup hrn)
+            have hdr : d ∈ r := hrot.mem_iff.2 (List.mem_append_left _ h1)
+            exact fromOld r hrN hnf d hdr
+              (((nextEl_rot hrn hrot hdr).symm.trans e1.symm).trans hnx)
+          · obtain ⟨j, hj, rfl⟩ := (hyl d).1 h1
+            exact Or.inl (hYL j hj)
+        · exact fromOld s h hnfs d hd hnx
+      · exact brS1 (List.mem_singleton.1 h)
+    · exact brS1 (hnl.trans hnew)
+  · intro d hd hds
+    rw [hnew] at hds
+    have hfn : (Tame.replace r [[lZ L N r x] ++ (A ++ [lY L r x]) ++ l] N ++
+        [s1]).flatten.Nodup := by
+      have h := hnorm'.1
+      rw [hT] at h
+      exact h
+    have hd' : d ∈ [lZ L N r x] ++ (A ++ [lY L r x]) ++ l := by
+      rw [hT] at hd
+      exact hd
+    rw [List.flatten_append, List.nodup_append] at hfn
+    exact hfn.2.2 d (List.mem_flatten.2 ⟨_, mem_replace_new (by simp) N hrN, hd'⟩) d
+      (by simpa using hds) rfl
 
 end
 
