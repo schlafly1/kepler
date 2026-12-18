@@ -164,3 +164,4 @@ import KeplerSample.K10Easy
 import KeplerSample.TransAQ
 import KeplerSample.LoopStep
 import KeplerSample.NewLoopForm
+import KeplerSample.NodePeriod
