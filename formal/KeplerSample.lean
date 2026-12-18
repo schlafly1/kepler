@@ -165,3 +165,5 @@ import KeplerSample.TransAQ
 import KeplerSample.LoopStep
 import KeplerSample.NewLoopForm
 import KeplerSample.NodePeriod
+import KeplerSample.NodeBlocks
+import KeplerSample.NewLoopLoop
