@@ -163,3 +163,4 @@ import KeplerSample.DestAdj
 import KeplerSample.K10Easy
 import KeplerSample.TransAQ
 import KeplerSample.LoopStep
+import KeplerSample.NewLoopForm
