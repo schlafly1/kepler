@@ -13,7 +13,8 @@ proof of `kepler_conjecture_with_assumptions` (`general/the_main_statement.hl`).
 * `GoodLinearProgrammingResults Tame.Archive` (`good_linear_programming_results`: the graphs of
   the archive are good lists, and the linear programs exclude each of them).
 
-The last three are stated here and not proved.  The steps: `MQMSMAB`,
+The last three are stated here and not proved here; the first of them is proved in
+`PlaneGraphsProof.lean` (`restricted_hypermaps_are_planegraphs`).  The steps: `MQMSMAB`,
 `tame_planar_hypermap_restricted`, `JCAJYDU`, the classification, `ELLLNYZ`, and, when the
 isomorphism reverses the orientation, `iso_opposite`, `hypermap_of_fan_neg` and
 `contravening_neg`.
@@ -44,7 +45,8 @@ def goodGraph (g : Tame.Graph) : Prop :=
     (∀ l ∈ Tame.fgraph g, l.Nodup) ∧ goodFaces g ∧
     {v | v ∈ g.vertices} = elementsOfList (Tame.fgraph g)
 
-/-- `restricted_hypermaps_are_planegraphs_v4`.  Not proved here. -/
+/-- `restricted_hypermaps_are_planegraphs_v4`.  Proved in `PlaneGraphsProof.lean`
+(`restricted_hypermaps_are_planegraphs`). -/
 def RestrictedHypermapsArePlanegraphs : Prop :=
   ∀ Ln : List (List ℕ), GoodList Ln ∧ GoodListNodes Ln ∧ (hypermapOfList Ln).IsRestricted →
     ∃ g, (Tame.PlaneGraphs g ∧ goodGraph g) ∧
