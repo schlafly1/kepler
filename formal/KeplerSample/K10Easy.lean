@@ -1,16 +1,14 @@
 /-
-Sample port, stage 21 of `restricted_hypermaps_are_planegraphs_v4`: the conclusions of
-`assumption_setK10` (`tame/reduction4.hl`, `tame/reduction5.hl`) that follow at once from the
-marked lists of the steps of the transformation.
+Sample port, stage 21 of `restricted_hypermaps_are_planegraphs_v4`: `assumption_setK10`
+(`tame/reduction4.hl`, `tame/reduction5.hl`), from the marked lists of the steps of the
+transformation.
 
 * `two_mem_length`;
 * `not_next_zero`: the cut of the loop is not empty;
-* `AssumptionSetK10Hard`: the conclusion that is left.  Not proved here;
-* `k10_of_hard`: `AssumptionSetK10` from `AssumptionSetK10Hard` and `TransformAssumption` for
-  good lists;
+* `k10_of_transform`: `AssumptionSetK10` from `TransformAssumption` for good lists;
 * `reduction_U`.
 -/
-import KeplerSample.VsOrder
+import KeplerSample.DestAdj
 
 namespace Kepler.Sample
 open Set Function
@@ -57,27 +55,11 @@ theorem not_next_zero (hg : GoodList L) (hend : (hypermapOfList L).IsEdgeNondege
 
 end
 
-/-- The conclusion of `assumption_setK10` that is left.  Not proved here. -/
-def AssumptionSetK10Hard : Prop :=
-  ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))) (r : List (ℕ × ℕ)) (x : ℕ × ℕ) (k : ℕ)
-    (uvns : List (ℕ × ℕ × ℕ)) (vs : List (Option ℕ)) (vs' : List ℕ) (fx : List (ℕ × ℕ))
-    (v : ℕ),
-    GoodList L ∧ GoodListNodes L ∧ (hypermapOfList L).IsRestricted ∧ ElementPre L N ∧
-      NewvertexPrepped L N r x ∧ MarkedList L N r x ∧ ¬ FinalList L r ∧
-      coreTriple L N r x = uvns ∧ destTripleFull (core L r) v uvns = vs ∧
-      vs.filterMap id = vs' ∧ transformCount L N r x = k ∧ findFace L x = fx ∧
-      (prevEl (core L r) v, v) = x →
-    ∀ (j a b : ℕ), vs[j]? = some (some a) → vs[j + 1]? = some (some b) →
-        (a, b) ∈ listOfDarts (quotientList L N) → (a, b) ∈ listPairs (core L r)
-
-/-- `assumption_setK10`, from the conclusions that are left. -/
-theorem k10_of_hard
-    (ta : ∀ L : List (List ℕ), GoodList L → GoodListNodes L → TransformAssumption L)
-    (hard : AssumptionSetK10Hard) : AssumptionSetK10 := by
+/-- `assumption_setK10`, from `TransformAssumption` for good lists. -/
+theorem k10_of_transform
+    (ta : ∀ L : List (List ℕ), GoodList L → GoodListNodes L → TransformAssumption L) :
+    AssumptionSetK10 := by
   rintro L N r x k uvns vs vs' fx v ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
-  have b18 :=
-    hard L N r x k uvns vs vs' fx v
-      ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
   subst hk hfx
   have hT := ta L hg hn
   have hend : (hypermapOfList L).IsEdgeNondegenerate := hr.2.2.2.2.2.2.1
@@ -131,6 +113,10 @@ theorem k10_of_hard
       indexf v vs'[j] (core L r) < indexf v vs'[j + 1] (core L r) := by
     subst h8 h9 h10 hv
     exact vs_sorted hT hg hn hend hmark htc
+  have b18 : ∀ (j a b : ℕ), vs[j]? = some (some a) → vs[j + 1]? = some (some b) →
+      (a, b) ∈ listOfDarts (quotientList L N) → (a, b) ∈ listPairs (core L r) := by
+    subst h8 h9 hv
+    exact vs_adj hT hg hn hend hmark htc
   have b2 := new_numbering hT hg hn hmark hnf hprep
   have hm1 : MarkedList L (transformList L x (N, r)).1 (transformList L x (N, r)).2 x :=
     (marked_step hT hg hn hmark 0).1
@@ -189,11 +175,10 @@ theorem k10_of_hard
     rw [e]
     exact (hit _).2
 
-/-- `restricted_hypermaps_are_planegraphs_v4` from `AssumptionSetK10Hard` and
-`TransformAssumption` for good lists. -/
-theorem reduction_U (hard : AssumptionSetK10Hard)
+/-- `restricted_hypermaps_are_planegraphs_v4` from `TransformAssumption` for good lists. -/
+theorem reduction_U
     (ta : ∀ L : List (List ℕ), GoodList L → GoodListNodes L → TransformAssumption L) :
     RestrictedHypermapsArePlanegraphs :=
-  reduction_T (k10_of_hard ta hard) ta
+  reduction_T (k10_of_transform ta) ta
 
 end Kepler.Sample

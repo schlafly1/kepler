@@ -159,4 +159,5 @@ import KeplerSample.NewLoops
 import KeplerSample.NewCount
 import KeplerSample.DestSorted
 import KeplerSample.VsOrder
+import KeplerSample.DestAdj
 import KeplerSample.K10Easy
