@@ -137,7 +137,8 @@ theorem add_diag_data (h : lpFan V E) {v w : Space} (hd : (v, w) ∈ dartsOfHyp 
 `(u, v)`, `(v, w)`, `(w, c)` are darts of the face in order. -/
 theorem ff_add_diag (h : lpFan V E) {v w : Space} (hd : (v, w) ∈ dartsOfHyp E V)
     (hk : 3 < ((hypermapOfFan V E).face (v, w)).ncard) :
-    ∃ t u c : Space, addDiag V E (v, w) = insert {w, u} E ∧
+    ∃ t u c : Space, addDiag V E (v, w) = insert {w, u} E ∧ {u, w} ∉ E ∧
+      (t, u) ∈ dartsOfHyp E V ∧ (u, v) ∈ dartsOfHyp E V ∧ (w, c) ∈ dartsOfHyp E V ∧
       ffOfHyp 0 V E (t, u) = (u, v) ∧ ffOfHyp 0 V E (u, v) = (v, w) ∧
       ffOfHyp 0 V E (v, w) = (w, c) ∧
       ffOfHyp 0 V (addDiag V E (v, w)) (v, w) = (w, u) ∧
@@ -149,7 +150,7 @@ theorem ff_add_diag (h : lpFan V E) {v w : Space} (hd : (v, w) ∈ dartsOfHyp E 
   obtain ⟨t, u, c, hadd, hnE, hmt, hm, hdc, f1, f2, f3, hTu, hT, hTc, hconv, hcu, hWu, hWw⟩ :=
     add_diag_data h hd hk
   have hl' := lpFan_add_diag h hd hk
-  refine ⟨t, u, c, hadd, f1, f2, f3, ?_⟩
+  refine ⟨t, u, c, hadd, hnE, hmt, hm, hdc, f1, f2, f3, ?_⟩
   rw [hadd] at hl' ⊢
   have hfan' := hl'.1
   have hfs' := hl'.2.1
