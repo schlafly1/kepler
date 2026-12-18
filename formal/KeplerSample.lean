@@ -179,3 +179,5 @@ import KeplerSample.LoopCross
 import KeplerSample.Moebius
 import KeplerSample.OrbitCount
 import KeplerSample.Walkup
+import KeplerSample.WalkupComp
+import KeplerSample.PlanarIndex
