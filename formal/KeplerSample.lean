@@ -202,3 +202,4 @@ import KeplerSample.LpMain4
 import KeplerSample.LpAddDiag
 import KeplerSample.LpAddFace
 import KeplerSample.LpAddFaces
+import KeplerSample.LpAddTau
