@@ -194,3 +194,4 @@ import KeplerSample.LpNonlin
 import KeplerSample.LpTri
 import KeplerSample.LpQuad
 import KeplerSample.LpQuadTau
+import KeplerSample.LpDiag
