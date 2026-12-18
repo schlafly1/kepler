@@ -8,7 +8,7 @@ The core of `r` is cut at the vertices of `l'y` and `l'z`.  The core of the loop
 the other part and the vertices of the new darts in the other order.
 
 * `face_part`: the darts of a part of a face;
-* `aq8`;
+* `step_cores`, `aq8`;
 * `TransformHard6`: the statements `AQ9`, `AQ12`, `AQ13`.  Not proved here;
 * `hard5_of_hard6`, `reduction_AA`.
 -/
@@ -46,13 +46,20 @@ theorem face_part (hg : GoodList L) (hu : ∀ l ∈ L, l.Nodup) {y : ℕ × ℕ}
   rw [hlget k hk]
   exact hfd _
 
-/-- `AQ8`: the cores of the loops of the family after one step of the transformation have
-distinct vertices. -/
-theorem aq8 (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ × ℕ))}
+/-- The cores of the loop `rtrans L N r x 1` and of the new loop. -/
+theorem step_cores (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ × ℕ))}
     {r : List (ℕ × ℕ)} {x : ℕ × ℕ} (hm : MarkedList L N r x) (hnf : ¬ FinalList L r)
     (hzr : lZ L N r x ∈ r)
     (hz2 : ∀ i, 1 ≤ i → i ≤ lM L r x + 1 → lZ L N r x ≠ (fList L)^[i] x) :
-    ∀ c ∈ quotientList L (transformList L x (N, r)).1, c.Nodup := by
+    ∃ (A l s1 : List (ℕ × ℕ)) (m' l' : List ℕ),
+      transformList L x (N, r) =
+        (Tame.replace r [[lZ L N r x] ++ (A ++ [lY L r x]) ++ l] N ++ [s1],
+          [lZ L N r x] ++ (A ++ [lY L r x]) ++ l) ∧
+      Tame.Rot (core L r) ((lY L r x).1 :: l' ++ (lZ L N r x).1 :: m') ∧
+      ([(lY L r x).1] ++ l' ++ ([(lZ L N r x).1] ++ m') ++ l.map Prod.fst).Nodup ∧
+      core L ([lZ L N r x] ++ (A ++ [lY L r x]) ++ l) =
+        [(lZ L N r x).1] ++ m' ++ ([(lY L r x).1] ++ l.map Prod.fst) ∧
+      core L s1 = (l.map Prod.fst).reverse ++ ([(lY L r x).1] ++ l' ++ [(lZ L N r x).1]) := by
   have hnorm' := normal_new hg hn hm hnf hzr hz2
   obtain ⟨A, M, l, s1, hT, hrot, hrn', hxzA, hl, hlk, hlz, hs1, -, -, hfne, hbet⟩ :=
     new_loop_form hg hn hm hnf hzr hz2
@@ -113,6 +120,17 @@ theorem aq8 (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ × ℕ
       [(lZ L N r x).1] ++ m' ++ ([(lY L r x).1] ++ l.map Prod.fst) := hcn
   have e2 : core L s1 =
       (l.map Prod.fst).reverse ++ ([(lY L r x).1] ++ l' ++ [(lZ L N r x).1]) := hcs
+  exact ⟨A, l, s1, m', l', hT, hrotc, hTn, e1, e2⟩
+
+/-- `AQ8`: the cores of the loops of the family after one step of the transformation have
+distinct vertices. -/
+theorem aq8 (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (ℕ × ℕ))}
+    {r : List (ℕ × ℕ)} {x : ℕ × ℕ} (hm : MarkedList L N r x) (hnf : ¬ FinalList L r)
+    (hzr : lZ L N r x ∈ r)
+    (hz2 : ∀ i, 1 ≤ i → i ≤ lM L r x + 1 → lZ L N r x ≠ (fList L)^[i] x) :
+    ∀ c ∈ quotientList L (transformList L x (N, r)).1, c.Nodup := by
+  obtain ⟨A, l, s1, m', l', hT, -, hTn, e1, e2⟩ := step_cores hg hn hm hnf hzr hz2
+  have hsimple := hm.2.2.2.2.1
   intro c hc
   rw [hT] at hc
   obtain ⟨s, hs, rfl⟩ := List.mem_map.1 hc
