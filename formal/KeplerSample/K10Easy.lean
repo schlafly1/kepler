@@ -5,12 +5,12 @@ marked lists of the steps of the transformation.
 
 * `two_mem_length`;
 * `not_next_zero`: the cut of the loop is not empty;
-* `AssumptionSetK10Hard`: the 2 conclusions that are left.  Not proved here;
+* `AssumptionSetK10Hard`: the conclusion that is left.  Not proved here;
 * `k10_of_hard`: `AssumptionSetK10` from `AssumptionSetK10Hard` and `TransformAssumption` for
   good lists;
 * `reduction_U`.
 -/
-import KeplerSample.NewCount
+import KeplerSample.VsOrder
 
 namespace Kepler.Sample
 open Set Function
@@ -57,7 +57,7 @@ theorem not_next_zero (hg : GoodList L) (hend : (hypermapOfList L).IsEdgeNondege
 
 end
 
-/-- The conclusions of `assumption_setK10` that are left.  Not proved here. -/
+/-- The conclusion of `assumption_setK10` that is left.  Not proved here. -/
 def AssumptionSetK10Hard : Prop :=
   ∀ (L : List (List ℕ)) (N : List (List (ℕ × ℕ))) (r : List (ℕ × ℕ)) (x : ℕ × ℕ) (k : ℕ)
     (uvns : List (ℕ × ℕ × ℕ)) (vs : List (Option ℕ)) (vs' : List ℕ) (fx : List (ℕ × ℕ))
@@ -67,9 +67,7 @@ def AssumptionSetK10Hard : Prop :=
       coreTriple L N r x = uvns ∧ destTripleFull (core L r) v uvns = vs ∧
       vs.filterMap id = vs' ∧ transformCount L N r x = k ∧ findFace L x = fx ∧
       (prevEl (core L r) v, v) = x →
-    (∀ (j : ℕ) (h : j + 1 < vs'.length),
-        indexf v vs'[j] (core L r) < indexf v vs'[j + 1] (core L r)) ∧
-      ∀ (j a b : ℕ), vs[j]? = some (some a) → vs[j + 1]? = some (some b) →
+    ∀ (j a b : ℕ), vs[j]? = some (some a) → vs[j + 1]? = some (some b) →
         (a, b) ∈ listOfDarts (quotientList L N) → (a, b) ∈ listPairs (core L r)
 
 /-- `assumption_setK10`, from the conclusions that are left. -/
@@ -77,7 +75,7 @@ theorem k10_of_hard
     (ta : ∀ L : List (List ℕ), GoodList L → GoodListNodes L → TransformAssumption L)
     (hard : AssumptionSetK10Hard) : AssumptionSetK10 := by
   rintro L N r x k uvns vs vs' fx v ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
-  obtain ⟨b17, b18⟩ :=
+  have b18 :=
     hard L N r x k uvns vs vs' fx v
       ⟨hg, hn, hr, hE, hprep, hmark, hnf, h8, h9, h10, hk, hfx, hxv⟩
   subst hk hfx
@@ -129,6 +127,10 @@ theorem k10_of_hard
         (Tame.between (findFace L x) (ytrans L N r x i) (ztrans L N r x i)).length = 0) :=
     fun i hi => not_next_zero hg hend (hM i) (hNF i hi) (marked_step hT hg hn hmark i).1
   have hv : v = x.2 := congrArg Prod.snd hxv
+  have b17 : ∀ (j : ℕ) (h : j + 1 < vs'.length),
+      indexf v vs'[j] (core L r) < indexf v vs'[j + 1] (core L r) := by
+    subst h8 h9 h10 hv
+    exact vs_sorted hT hg hn hend hmark htc
   have b2 := new_numbering hT hg hn hmark hnf hprep
   have hm1 : MarkedList L (transformList L x (N, r)).1 (transformList L x (N, r)).2 x :=
     (marked_step hT hg hn hmark 0).1

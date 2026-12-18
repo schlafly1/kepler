@@ -157,4 +157,6 @@ import KeplerSample.FaceOrder
 import KeplerSample.FaceSeg
 import KeplerSample.NewLoops
 import KeplerSample.NewCount
+import KeplerSample.DestSorted
+import KeplerSample.VsOrder
 import KeplerSample.K10Easy
