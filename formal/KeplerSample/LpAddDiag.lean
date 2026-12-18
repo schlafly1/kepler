@@ -12,7 +12,10 @@ the node after it is a side of the fan (`Side`) that no edge meets (`diag_free`)
 * `chain_card`: the chain of the nodes of a face, with the number of darts of the face;
 * `add_diag_facts`: at a dart `(v, w)` of a face with more than three darts, with the dart
   `(u, v)` before it: `{u, w}` is not an edge, it is a side, and `add_diag` adds it;
-* `fan_add_diag`, `darts_add_diag`.
+* `fan_add_diag`, `darts_add_diag`;
+* `fs_of_witness`: a fan is fully surrounded when every dart has an edge on its positive side;
+* `fs_add_diag`, `lpFan_add_diag`: the fan with the diagonal is fully surrounded, and satisfies
+  `lp_fan` (the third part of `fan_split_fan_face`, stage 15).
 -/
 import KeplerSample.LpMain4
 
@@ -219,5 +222,109 @@ theorem darts_add_diag (h : lpFan V E) {v w : Space} (hd : (v, w) ∈ dartsOfHyp
       dartsOfHyp (addDiag V E (v, w)) V = dartsOfHyp E V ∪ {(w, u), (u, w)} := by
   obtain ⟨u, e, -, -, -, -, -, -, hadd⟩ := add_diag_facts h hd hk
   exact ⟨u, e, by rw [hadd]; exact darts_insert h.1 h.2.1 w u⟩
+
+/-- A fan is fully surrounded when every dart has an edge at its node on its positive side. -/
+theorem fs_of_witness {E' : Set (Set Space)} (hfan : FAN 0 V E')
+    (hw : ∀ a x, {a, x} ∈ E' → ∃ y ∈ EE a E', 0 < triple a x y)
+    (hne : ∀ a ∈ V, EE a E' ≠ ∅) : fullySurrounded V E' := by
+  intro p hp
+  rw [dartOfFan_eq hfan] at hp
+  obtain ⟨a, x⟩ := p
+  rcases hp with hp | hp
+  · have hax : a ≠ x := graph_pair_ne hfan.2.1 hp
+    obtain ⟨y, hy, hT⟩ := hw a x hp
+    have hyx : y ≠ x := by
+      intro hyx
+      rw [hyx, show triple a x x = 0 by tr] at hT
+      exact lt_irrefl _ hT
+    have hW := fan_cyclicAt hfan a
+    have hx : x ∈ EE a E' := hp
+    have hns : ¬ EE a E' ⊆ {x} := fun hs => hyx (hs hy)
+    obtain ⟨-, -, hmin⟩ := azimCycle_spec hW hx hns
+    have hcard : 1 < (setOfEdge a V E').ncard := by
+      rw [setOfEdge_eq hfan]
+      exact (one_lt_ncard_iff hW.1).2 ⟨x, y, hx, hy, hyx.symm⟩
+    have hval : azimDart V E' (a, x) = azim 0 a x (azimCycle (EE a E') 0 a x) := by
+      simp only [azimDart, azimFan, hax, hcard, ↓reduceIte, sigmaFan_eq hfan hx]
+    rw [hval]
+    exact lt_of_le_of_lt (hmin y hy hyx) (mu_wedge hT).2.2
+  · exact absurd hp.2.2 (hne a hp.2.1)
+
+/-- `fan_split_fan_face`, third part: the fan with the diagonal is fully surrounded. -/
+theorem fs_add_diag (h : lpFan V E) {v w : Space} (hd : (v, w) ∈ dartsOfHyp E V)
+    (hk : 3 < ((hypermapOfFan V E).face (v, w)).ncard) :
+    fullySurrounded V (addDiag V E (v, w)) := by
+  have hfan' := fan_add_diag h hd hk
+  obtain ⟨u, e, hm, huV, hwV, hnE, hside, hT, hadd⟩ := add_diag_facts h hd hk
+  rw [hadd] at hfan' ⊢
+  have hF : fFan V E = ffOfHyp 0 V E := (fan_elms h.1).2.2.2
+  have hsub : ∀ a, EE a E ⊆ EE a (insert {w, u} E) := fun a y hy => Or.inr hy
+  have hold : ∀ a x, (a, x) ∈ dartsOfHyp E V → ∃ y ∈ EE a E, 0 < triple a x y := by
+    intro a x hax
+    obtain ⟨y, hy, -, hTy, -⟩ := dart_geom h.1 h.2.1 hax
+    obtain ⟨-, hm', -⟩ := fInvFan_eq h.1 h.2.1 hax
+    rw [hy] at hm'
+    have hE := (dart_edge h.1 h.2.1 hm').1
+    rw [pair_comm] at hE
+    exact ⟨y, hE, hTy⟩
+  obtain ⟨et, hmt, -⟩ := fInvFan_eq h.1 h.2.1 hm
+  obtain ⟨t, ht⟩ : ∃ t, t = azimCycle (EE u E) 0 u v := ⟨_, rfl⟩
+  rw [← ht] at et hmt
+  have f1 : ffOfHyp 0 V E (t, u) = (u, v) := by
+    rw [← hF, ← et]
+    exact fFan_fInv _
+  have f2 : ffOfHyp 0 V E (u, v) = (v, w) := by
+    rw [← hF, ← e]
+    exact fFan_fInv _
+  obtain ⟨c, f3, -, -, -⟩ := face_step h.1 h.2.1 hd
+  have huw : u ≠ w := by
+    intro huw
+    rw [huw, show triple w v w = 0 by tr] at hT
+    exact lt_irrefl _ hT
+  have hut : ({u, t} : Set Space) ∈ E := by
+    have hE := (dart_edge h.1 h.2.1 hmt).1
+    rwa [pair_comm] at hE
+  have hwv : ({w, v} : Set Space) ∈ E := by
+    have hE := (dart_edge h.1 h.2.1 hd).1
+    rwa [pair_comm] at hE
+  have htw : t ≠ w := by
+    intro htw
+    rw [htw] at hut
+    exact hnE hut
+  have hconv : 0 < triple t u w :=
+    face_convex h.1 h.2.1 (p := (t, u)) (q := (w, c)) hmt ⟨3, Nat.zero_le _, by
+      show (w, c) = ffOfHyp 0 V E (ffOfHyp 0 V E (ffOfHyp 0 V E (t, u)))
+      rw [f1, f2, f3]⟩ (fun hq => htw (Prod.mk.inj hq).1.symm) (fun hq => by
+      rw [f1] at hq
+      exact huw (Prod.mk.inj hq).1.symm)
+  apply fs_of_witness hfan'
+  · intro a x hax
+    rcases hax with hax | hax
+    · rcases pair_eq_pair_iff.1 hax with ⟨ea, ex⟩ | ⟨ea, ex⟩
+      · rw [ea, ex]
+        exact ⟨v, Or.inr hwv, by
+          rw [show triple w u v = triple u v w by tr]
+          exact hT⟩
+      · rw [ea, ex]
+        exact ⟨t, Or.inr hut, by
+          rw [show triple u w t = triple t u w by tr]
+          exact hconv⟩
+    · obtain ⟨y, hy, hTy⟩ := hold a x (Or.inl hax)
+      exact ⟨y, hsub a hy, hTy⟩
+  · intro a ha hempty
+    have hd' : (a, a) ∈ dartsOfHyp E V := Or.inr ⟨rfl, ha, eq_empty_of_subset_empty (by
+      rw [← hempty]
+      exact hsub a)⟩
+    exact (dart_edge h.1 h.2.1 hd').2.2.2.2.2 rfl
+
+/-- The fan with the diagonal satisfies `lp_fan`. -/
+theorem lpFan_add_diag (h : lpFan V E) {v w : Space} (hd : (v, w) ∈ dartsOfHyp E V)
+    (hk : 3 < ((hypermapOfFan V E).face (v, w)).ncard) : lpFan V (addDiag V E (v, w)) := by
+  obtain ⟨u, -, -, -, -, -, -, -, hadd⟩ := add_diag_facts h hd hk
+  refine ⟨fan_add_diag h hd hk, fs_add_diag h hd hk, ?_, h.2.2.2.1, h.2.2.2.2⟩
+  intro a b ha hb hab hn
+  exact h.2.2.1 a b ha hb hab fun hE => hn (by
+    rw [hadd]
+    exact Or.inr hE)
 
 end Kepler.Sample
