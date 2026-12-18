@@ -49,7 +49,8 @@ theorem new_loop_form (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (
         (nextEl r (lY L r x) :: (M ++ [prevEl r (lZ L N r x)])) ∧
       nextEl r (lY L r x) = fList L (eList (lY L r x)) ∧
       lZ L N r x = fList L (eList (prevEl r (lZ L N r x))) ∧
-      (lY L r x).1 ≠ (lZ L N r x).1 := by
+      (lY L r x).1 ≠ (lZ L N r x).1 ∧
+      Tame.between (findFace L x) (lY L r x) (lZ L N r x) = l := by
   obtain ⟨A, B, l, s1, hT, hrot, hG, hrn', hxzA, hl, hlk, hlz, hbet, -⟩ :=
     step_shape hg hm hnf hzr hz2
   obtain ⟨hres, hnorm, hrN, hxr, -, hnext, -, -, -⟩ := hm
@@ -211,7 +212,7 @@ theorem new_loop_form (hg : GoodList L) (hn : GoodListNodes L) {N : List (List (
         rw [e] at h
         exact h.trans (Tame.rot_append _ _)
       rw [Tame.between_of_rot hrn hrot2] at hs1
-      exact ⟨A, M, l, s1, hT, hrot, hrn', hxzA, hl, hlk, hlz, hs1, hny, hpz, hfne⟩
+      exact ⟨A, M, l, s1, hT, hrot, hrn', hxzA, hl, hlk, hlz, hs1, hny, hpz, hfne, hbet⟩
 
 end
 

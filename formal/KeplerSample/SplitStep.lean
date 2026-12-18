@@ -51,7 +51,7 @@ theorem splitNormalList_fst (r f : List (ℕ × ℕ)) (a b : ℕ × ℕ) :
 theorem split_core (hg : GoodList L) (hend : (hypermapOfList L).IsEdgeNondegenerate)
     (hnn : (hypermapOfList L).IsNodeNondegenerate) {r : List (ℕ × ℕ)} {x y z : ℕ × ℕ}
     (hm : MarkedList L N r x) (hnf : ¬ FinalList L r)
-    (hm' : MarkedList L (transformList L x (N, r)).1 (transformList L x (N, r)).2 x)
+    (hnorm0 : NormalList L (transformList L x (N, r)).1)
     (hy : lY L r x = y) (hz : lZ L N r x = z) {A B l s1 : List (ℕ × ℕ)}
     (hT : transformList L x (N, r) =
       (Tame.replace r [[z] ++ (A ++ [y]) ++ l] N ++ [s1], [z] ++ (A ++ [y]) ++ l))
@@ -78,8 +78,8 @@ theorem split_core (hg : GoodList L) (hend : (hypermapOfList L).IsEdgeNondegener
   have hpair := hTs.symm.trans hT
   have hsp1 : (splitNormalList L r (findFace L y) y (prevEl r z)).1 = s1 :=
     (List.cons.inj (List.append_inj_right' (congrArg Prod.fst hpair) rfl)).1
-  rw [hT] at hm'
-  have hnorm' : NormalList L (Tame.replace r [[z] ++ (A ++ [y]) ++ l] N ++ [s1]) := hm'.2.1
+  rw [hT] at hnorm0
+  have hnorm' : NormalList L (Tame.replace r [[z] ++ (A ++ [y]) ++ l] N ++ [s1]) := hnorm0
   have hRM : [z] ++ (A ++ [y]) ++ l ∈ Tame.replace r [[z] ++ (A ++ [y]) ++ l] N :=
     mem_replace_new (by simp) N hrN
   have hRN' : [z] ++ (A ++ [y]) ++ l ∈ Tame.replace r [[z] ++ (A ++ [y]) ++ l] N ++ [s1] :=
@@ -283,7 +283,7 @@ theorem mainStepS (k10 : AssumptionSetK10)
       have ha' := List.mem_reverse.1 ha
       rw [hl, Tame.upt_eq, List.mem_range'_1] at ha'
       omega
-  have hsc := split_core hg hend hnn hmi hnfi hmi' rfl rfl hT hrotR hlk hlz hbet hfy hlf
+  have hsc := split_core hg hend hnn hmi hnfi hmi'.2.1 rfl rfl hT hrotR hlk hlz hbet hfy hlf
   rw [hsp]
   show _ = f₁.vertices
   rw [hv1, ← hl]
