@@ -171,3 +171,5 @@ import KeplerSample.NewFamily
 import KeplerSample.StepNormal
 import KeplerSample.CoreNodup
 import KeplerSample.CoreCount
+import KeplerSample.FlagEnds
+import KeplerSample.FlagParts
