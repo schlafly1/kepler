@@ -187,3 +187,4 @@ import KeplerSample.MoebPlanar
 import KeplerSample.PlaneGraphsProof
 import KeplerSample.NoContravening
 import KeplerSample.LpDefs
+import KeplerSample.LpCond
