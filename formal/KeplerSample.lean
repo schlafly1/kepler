@@ -208,3 +208,4 @@ import KeplerSample.LpSplit5
 import KeplerSample.LpSplit6
 import KeplerSample.LpSplitList
 import KeplerSample.LpSplitFace
+import KeplerSample.LpSplitIso
