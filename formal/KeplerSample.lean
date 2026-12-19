@@ -217,3 +217,4 @@ import KeplerSample.LpStd3
 import KeplerSample.LpApex
 import KeplerSample.LpIneq104
 import KeplerSample.LpCrossdiag
+import KeplerSample.LpEntry
