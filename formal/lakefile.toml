@@ -34,6 +34,11 @@ name = "TameProofs"
 name = "tame_stats"
 root = "TameStats"
 
+# The server of the search for the case trees of the linear programs (not part of the proof).
+[[lean_exe]]
+name = "lp_serve"
+root = "LpServe"
+
 [[lean_lib]]
 name = "KeplerIneq"
 

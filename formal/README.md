@@ -504,3 +504,16 @@ The modules of `KeplerTame` are compiled to native code (`precompileModules`), s
 is needed (Lean's bundled one is used by default). To regenerate the archive files:
 
     python3 scripts/mk_archive.py FLYSPECK KeplerTame/Archive
+
+To search for the case trees of the linear programs (`KeplerTame/LpTree.lean`; the trees are
+checked by `Tame.treeCheck`, so the search is not part of the proof):
+
+    lake build lp_serve         # the server that prints the linear program of a case
+    python3 scripts/lp_search.py --serve .lake/build/bin/lp_serve \
+        --realfp .lake/packages/realfp_mathlib/lp --out OUT --jobs 18 all
+    python3 scripts/lp_search.py --serve .lake/build/bin/lp_serve --out OUT --check all
+
+The search needs `numpy` and `scipy`. It writes one tree per graph, `OUT/trees/G.tree`, in the
+text form of `KeplerTame/LpTreeText.lean`. With the default mode it stops at 2000 cases, which
+leaves three graphs (2, 421, 685); they are found with `--mode hint --max-cases 400000`. In all:
+40,265 leaves for the 19,715 graphs, about 25 minutes on 18 cores.
