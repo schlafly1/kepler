@@ -17,19 +17,17 @@ import KeplerSample.QuadTerminal2
 namespace Kepler.Sample
 open Set Function Real
 
-section terminals
-variable (tm : Flyspeck.P_main_nonlinear_terminal_v11)
-include tm
-
-/-- `ineq_5691615370_asym`.  The sides are `a b c d` in the cyclic order. -/
-theorem quad_perimeter {a b c d : ℝ} (ha : 2 ≤ a ∧ a ≤ 63 / 25) (hb : 2 ≤ b ∧ b ≤ 63 / 25)
+/-- `ineq_5691615370_asym`, from the inequality `5691615370` alone.  The sides are `a b c d` in
+the cyclic order. -/
+theorem quad_perimeter_of (i : Flyspeck.r_5691615370) {a b c d : ℝ}
+    (ha : 2 ≤ a ∧ a ≤ 63 / 25) (hb : 2 ≤ b ∧ b ≤ 63 / 25)
     (hc : 2 ≤ c ∧ c ≤ 63 / 25) (hd : 2 ≤ d ∧ d ≤ 63 / 25) :
     Flyspeck.delta_y 3 a d 3 c b < 0 ∨ a + b + c + d > 1059 / 125 := by
   have core : ∀ a b c d : ℝ, (2 ≤ a ∧ a ≤ 63 / 25) → (2 ≤ b ∧ b ≤ 63 / 25) →
       (2 ≤ c ∧ c ≤ 63 / 25) → (2 ≤ d ∧ d ≤ 63 / 25) → b ≤ a → c ≤ a → d ≤ a → b ≤ d →
       Flyspeck.delta_y 3 a d 3 c b < 0 ∨ a + b + c + d > 1059 / 125 := by
     intro a b c d ha hb hc hd h1 h2 h3 h4
-    have key := tm.i5691615370 3 a d 3 c b
+    have key := i 3 a d 3 c b
     simp only [Flyspeck.r_5691615370, Flyspeck.ineq] at key
     rcases key ⟨le_refl _, le_refl _⟩ ha hd ⟨le_refl _, le_refl _⟩ hc hb with
       h | h | h | h | h | h
@@ -76,6 +74,16 @@ theorem quad_perimeter {a b c d : ℝ} (ha : 2 ≤ a ∧ a ≤ 63 / 25) (hb : 2 
   · rcases core2 d a b c hd ha hb hc h1 h2 h3 with h | h
     · exact Or.inl (by rw [rot a b c d, rot b c d a, rot c d a b]; exact h)
     · exact Or.inr (by linarith)
+
+section terminals
+variable (tm : Flyspeck.P_main_nonlinear_terminal_v11)
+include tm
+
+/-- `ineq_5691615370_asym`.  The sides are `a b c d` in the cyclic order. -/
+theorem quad_perimeter {a b c d : ℝ} (ha : 2 ≤ a ∧ a ≤ 63 / 25) (hb : 2 ≤ b ∧ b ≤ 63 / 25)
+    (hc : 2 ≤ c ∧ c ≤ 63 / 25) (hd : 2 ≤ d ∧ d ≤ 63 / 25) :
+    Flyspeck.delta_y 3 a d 3 c b < 0 ∨ a + b + c + d > 1059 / 125 :=
+  quad_perimeter_of tm.i5691615370 ha hb hc hd
 
 /-- The inequalities `9563139965 d`, `e` and `f`: a triangle with the side `3` opposite the
 first node, and the other sides `p` and `q`. -/
