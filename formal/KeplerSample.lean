@@ -213,3 +213,4 @@ import KeplerSample.LpCondTrans
 import KeplerSample.LpFanY
 import KeplerSample.LpPerimZ
 import KeplerSample.LpYapex
+import KeplerSample.LpStd3
