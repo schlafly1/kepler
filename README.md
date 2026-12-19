@@ -25,6 +25,21 @@ The work is divided into several projects, each in its own folder. Papers and no
 | Folder | Content |
 |---|---|
 | [`inequalities`](inequalities) | the nonlinear inequalities, proved in Lean 4 |
-| [`linear_programs`](linear_programs) | the linear programs, with infeasibility certificates checked in Lean 4 |
-| [`formal`](formal) | Lean 4 skeleton of the whole proof, the classification of tame graphs, and the statement of the nonlinear inequalities |
-| [`doc`](doc) | manuscripts: [`inequalities`](doc/inequalities.pdf), [`linear_programs`](doc/linear_programs.pdf), [`tame_graphs`](doc/tame_graphs.pdf) |
+| [`linear_programs`](linear_programs) | a first version of the linear programs: Flyspeck's model, with infeasibility certificates checked in Lean 4 |
+| [`formal`](formal) | the Lean 4 project: the statement and skeleton of the whole proof, the classification of tame graphs, the derivation of the nonlinear inequalities, and the proof that there is no contravening packing, with the linear programs |
+| [`doc`](doc) | manuscripts: [`summary`](doc/summary.md), [`inequalities`](doc/inequalities.pdf), [`linear_programs`](doc/linear_programs.pdf), [`tame_graphs`](doc/tame_graphs.pdf) |
+
+## Status
+
+Flyspeck's main statement has two halves: if the Kepler conjecture fails there is a contravening packing, and there is no contravening packing.
+
+| Part | State in Lean |
+|---|---|
+| Statement of the Kepler conjecture | stated |
+| First half: a counterexample gives a contravening packing | not ported |
+| Second half: no contravening packing, from the nonlinear inequalities and the classification | proved (`no_contravening_of_nonlinear`), with the linear programs of the 19,715 graphs |
+| Classification of tame graphs | proved; a 5-hour computation |
+| Nonlinear inequalities (541 records) | derived in Lean from 813 statements |
+| The 813 statements | proved in Lean file by file (folder `inequalities`); not yet rebuilt as one library |
+
+The proofs by computation use `native_decide`, which trusts compiled code. The definitions were translated from HOL Light and Isabelle by hand or by script and are not proved equivalent to the originals. See [`doc/summary.md`](doc/summary.md) and [`formal/README.md`](formal/README.md).

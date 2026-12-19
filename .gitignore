@@ -11,3 +11,4 @@ __pycache__/
 !inequalities/results/*.log
 !linear_programs/results/*.log
 formal/data/lp_trees/
+formal/.lake/

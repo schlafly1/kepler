@@ -1,0 +1,371 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{alltt}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\realfp}{\code{realfp}}
+
+\title{The Kepler conjecture in Lean 4:\\
+there is no contravening packing}
+\author{Roger Schlafly}
+\date{Draft of 19 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The formal proof of the Kepler conjecture (Flyspeck) has two halves. The first
+reduces the conjecture to the statement that a certain kind of finite packing,
+a contravening packing, does not exist. The second proves that statement from
+two computations: the classification of tame graphs and a list of nonlinear
+inequalities. We have the second half in Lean~4. The theorem says that there is
+no contravening packing, given the nonlinear inequalities and the
+classification, and it has no \code{sorry}. The classification is also proved
+in Lean. The nonlinear inequalities are derived in Lean from 813 statements
+whose proofs we have checked in Lean one file at a time, but have not yet
+rebuilt as one library. The proof includes the linear programs that exclude
+each of the 19,715 tame graphs. They are generated inside Lean from the graph,
+their rows are proved to hold for a contravening packing, and 40,265
+certificates of infeasibility are checked by compiled code in under three
+minutes. No certificate of Flyspeck is used. A build from a fresh clone takes 4~h~52~min
+on one workstation; all but half an hour of processor time is the classification. The first half of the
+proof is not in Lean. The definitions were translated by hand or by script and
+are not proved equivalent to those of HOL Light. We state what is proved, what
+is trusted, and what remains.
+\end{abstract}
+
+\section{Background}
+
+The Kepler conjecture says that no packing of equal balls in space has density
+greater than $\pi/\sqrt{18}$. Hales and Ferguson proved it in
+1998~\cite{hales}. The Flyspeck project checked the proof in the proof
+assistants HOL Light and Isabelle, and finished in 2014~\cite{flyspeck}. Its
+final theorem is
+\begin{center}
+\code{import\_tame\_classification} $\wedge$ \code{the\_nonlinear\_inequalities}
+$\Longrightarrow$ \code{the\_kepler\_conjecture}.
+\end{center}
+The two hypotheses are computations that were done outside the main HOL Light
+session. The classification of tame graphs was done in Isabelle by Bauer and
+Nipkow. The nonlinear inequalities took about 5,000 processor-hours in HOL
+Light.
+
+The implication itself is the text of the proof, about 19~MB of HOL Light. Its
+main statement (\code{kepler\_conjecture\_with\_assumptions} in the file
+\code{general/the\_main\_statement.hl}) has two halves.
+\begin{enumerate}
+\item If the Kepler conjecture fails, there is a \emph{contravening} packing: a
+finite set of points in the shell $2 \le |v| \le 2.52$, at mutual distance at
+least 2, that violates a certain inequality. This is the packing chapter of the
+proof.
+\item There is no contravening packing. A contravening packing gives a planar
+hypermap, the hypermap is tame, a tame hypermap corresponds to a tame plane
+graph, the graph is isomorphic to one of the 19,715 graphs of the archive, and
+for each of those graphs a set of linear programs shows that it cannot come
+from a contravening packing.
+\end{enumerate}
+
+This paper is a summary of the state of a Lean~4 project that aims at the whole
+theorem. Three earlier papers of the project describe the nonlinear
+inequalities~\cite{ineq}, the classification~\cite{tame}, and a first version
+of the linear programs~\cite{lp}. The new result is the second half of the main
+statement.
+
+\section{The result}
+
+\begin{alltt}
+theorem Kepler.Sample.no_contravening_of_nonlinear
+    (h : Flyspeck.TheNonlinearInequalities)
+    (hclass : Tame.TameClassification)
+    (V : Set Space) : \(\neg\) contravening V
+\end{alltt}
+
+Here \code{Space} is $\mathbb{R}^3$ (\code{EuclideanSpace} of Mathlib), and
+\code{contravening} is the definition of Flyspeck (\code{tame/tame\_defs.hl}),
+translated by hand. \code{Flyspeck.TheNonlinearInequalities} is the conjunction
+of the 541 records of Flyspeck's \code{the\_nonlinear\_inequalities}, translated
+by a script. \code{Tame.TameClassification} is the classification, with the
+definitions of Bauer and Nipkow translated by hand.
+
+The theorem depends on the three standard axioms of Lean and on 21 uses of
+\code{native\_decide}: two checks that the archive graphs are well formed, the
+length of the archive, and the 18 batches of linear programming certificates.
+It does not depend on \code{sorryAx}.
+
+Table~\ref{tab:status} gives the state of each part.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+Part & State in Lean & Computation \\
+\midrule
+Statement of the Kepler conjecture & stated & \\
+First half: a counterexample gives & not ported & \\
+\quad a contravening packing & & \\
+Second half: no contravening packing & proved & 3 min \\
+\quad of which, the linear programs & proved & 3 min \\
+Classification of tame graphs & proved & 5 h \\
+Nonlinear inequalities, 541 records & derived from 813 statements & \\
+The 813 statements & proved file by file, & 76 CPU-hours \\
+ & not yet as one library & \\
+\bottomrule
+\end{tabular}
+\caption{State of the parts of the proof. Times are for one 20-core
+workstation.}
+\label{tab:status}
+\end{table}
+
+\section{From a contravening packing to a tame graph}
+
+The Lean development follows the chain of Flyspeck's main statement. We give
+the Flyspeck names of the main steps.
+
+\begin{itemize}
+\item \emph{The fan.} The points of a contravening packing and the edges
+between points at distance at most 2.52 form a fan (\code{CKQOWSA}), which is
+fully surrounded and conforming (\code{PIIJBJK}), and whose hypermap is planar
+(\code{GGRLKHP}, \code{JGTDEBU}).
+\item \emph{Tameness.} The hypermap is tame (\code{MQMSMAB}). This needs the
+bound on the number of sides of a face (\code{CRTTXAT}), the types of the nodes
+(\code{CDTETAT}), the weight bounds at a node (\code{KCBLRQC},
+\code{BDJYFFB}), and the main estimate, a lower bound for the function $\tau$
+of a face with $k$ sides.
+\item \emph{The main estimate.} It is proved from the record
+\code{main\_nonlinear\_terminal\_v11} of the nonlinear inequalities, by the
+theory of stable constraint systems of the local fan chapter: 23 reductions
+between systems, 14 terminal systems, and the existence of a minimizer
+(\code{JEJTVGB}, \code{OCBICBY}, \code{XWITCCN}, \code{EAPGLE},
+\code{LFLACKU}).
+\item \emph{Plane graphs.} A tame hypermap is restricted, a restricted
+hypermap is the hypermap of a good list of faces (\code{RXOKSKC},
+\code{JCAJYDU}), and such a list is generated by the plane graph enumeration
+of Bauer and Nipkow (\code{restricted\_hypermaps\_are\_planegraphs}, the files
+\code{tame/reduction1.hl} to \code{reduction5.hl}).
+\item \emph{The archive.} Tameness of the hypermap gives tameness of the graph
+in the sense of the classification (\code{WMLNYMD}), so the graph is isomorphic
+to a graph of the archive, and the hypermap, or its mirror image, is isomorphic
+to the hypermap of that archive graph (\code{ELLLNYZ}, \code{ASFUTBF}).
+\item \emph{The linear programs.} No archive graph is the graph of a
+contravening packing (\code{linear\_programming\_results}).
+\end{itemize}
+
+The development is not a line-by-line translation. Where a direct proof was
+shorter we wrote one, and the Lean files say where they differ. Three examples:
+that a fully surrounded fan is conforming is proved by cutting each face into
+triangles from one node, in place of Flyspeck's induction on the edges of the
+fan; the standard fan is shown to be a fan from one identity, in place of 5,700
+lines of HOL Light; the correspondence between a restricted hypermap and a list
+of faces is built in one step from a numbering of the nodes. The library
+\code{KeplerSample} has 64,000 lines in 235 files. The name is historical: it
+began as sample ports made to estimate the work.
+
+\section{The linear programs}
+
+An earlier paper of this project~\cite{lp} regenerated the linear programs from
+Flyspeck's GLPK model and checked their infeasibility in Lean, but did not
+connect them to packings: the rows were data, and nothing was proved about
+them. Here the connection is proved, and the linear programs are generated in
+Lean.
+
+\subsection{Generation and soundness}
+
+A function \code{Tame.allRows2} computes the rows of the linear program of a
+\emph{case}: a graph, given as a list of faces, with a list of hypotheses on
+the heights of its nodes, the lengths of its edges and diagonals, and the
+perimeters of its triangles. The variables are those of Flyspeck (\code{yn},
+\code{ye}, \code{azim}, \code{sol}, \code{tau}, \code{ln} and others). A row
+has rational interval coefficients, so that the irrational constants $\pi$,
+$\sqrt 8$ and $\mathrm{sol}_0 = 3\arccos(1/3) - \pi$ are enclosed, not rounded;
+the enclosures are proved.
+
+For a contravening packing whose hypermap is isomorphic to that of the graph,
+each variable has a value: a length, an angle, a solid angle. The soundness
+theorem says that these values satisfy every generated row whenever the
+hypotheses of the case hold. Its proof is the port of Flyspeck's
+\code{formal\_lp} directory: the identities (the angles at a node add up to
+$2\pi$), the inequalities that follow from the records \code{kcblrqc\_ineq\_def}
+of the nonlinear inequalities, the main estimate for faces with four, five and
+six sides, and the inequalities of a face cut by a diagonal.
+
+One row says that the sum of the variables \code{ln} is at least 12, which
+holds for a contravening packing. A case is excluded when its linear program,
+with this row, is infeasible.
+
+\subsection{Certificates}
+
+Infeasibility is checked with \realfp~\cite{realfp}, a Lean library for proofs
+by certified numerical computation. A certificate is a vector of floating-point
+multipliers of the rows. The checker forms the combination of the rows in
+outward-rounded interval arithmetic and verifies that it is violated on the box
+of the variables. The checker is proved correct in \realfp{} and runs as
+compiled code.
+
+\subsection{Case trees}
+
+One linear program suffices for 19,237 of the 19,715 graphs. For the others the
+case is split, as in Flyspeck:
+\begin{itemize}
+\item on a hypothesis and its opposite: the height of a node at 2.18 or 2.36,
+the length of an edge of a triangle at 2.25, the perimeter of a triangle at
+6.25;
+\item on a face with four, five or six sides, into 5, 11 or 7 cases according
+to the lengths of its diagonals. In some of these cases a diagonal is added to
+the fan, and the graph changes.
+\end{itemize}
+The tree of a graph is a list of commands in preorder: a certificate, a
+hypothesis, or a face split. A function \code{Tame.treeCheck} runs the list
+against a stack of open cases. The theorem \code{false\_of\_treeCheck} says
+that a graph whose tree passes the check is not the graph of a contravening
+packing. Its proof needs, for each kind of split, that one of the cases holds.
+
+The trees are found by a search outside the proof. A small server, compiled
+from the same Lean code as the checker, prints the linear program of any case.
+A Python driver solves it with HiGHS~\cite{highs}, maximizing the sum of the
+\code{ln} without the row above. If the maximum is below 12, the dual solution
+is the certificate. Otherwise the driver tries every applicable split and
+takes the one whose worst case is best. For three graphs that are nearly
+triangulations this stalls, and the driver uses the heuristic of Flyspeck's
+\code{hard\_lp.ml}: it splits where the angle in the solution of the linear
+program is farthest from the angle that its edge lengths give. Nothing found
+by the search is trusted; only the check of the tree enters the proof.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lr}
+\toprule
+Graphs & 19,715 \\
+Graphs that need no split & 19,237 \\
+Certificates (leaves of the trees) & 40,265 \\
+\quad of which, for the three hardest graphs & 14,856 \\
+Splits on a perimeter, an edge, a node & 4,859, 7,019, 4,576 \\
+Splits of a quadrilateral, a pentagon, a hexagon & 644, 152, 0 \\
+Search, 18 processes & about 25 min \\
+Certificates as text & 88 MB \\
+Certificates compressed (\code{xz}) & 22 MB \\
+Check in Lean, 18 batches in parallel & about 2.5 min \\
+Peak memory of the check & 7.4 GB \\
+\bottomrule
+\end{tabular}
+\caption{The linear programs.}
+\label{tab:lp}
+\end{table}
+
+The certificates were shortened after the search: each multiplier keeps only
+as many hexadecimal digits as its certificate needs to pass the check, and
+small multipliers are dropped. Most multipliers keep 5 or 6 of 16 digits. This
+halved the text. The data is in the repository as one compressed file. Lean
+reads it at compile time, in 18 batches, and each batch is one theorem proved
+by \code{native\_decide}.
+
+\section{The two computations}
+
+\emph{The classification}~\cite{tame}. The enumeration of Bauer and Nipkow was
+ported to Lean and proved complete. It generates 2,122,001,239 graphs and
+checks that each of the 361,969 final ones is isomorphic to a graph of the
+archive. It runs as compiled code in about five hours.
+
+\emph{The nonlinear inequalities}~\cite{ineq}. Flyspeck derives its 541 records
+from the 812 inequalities of its file \code{prep.hl}. We proved those 812, and
+one enclosure of a constant, in Lean with \realfp: 133 CPU-hours with a GPU,
+and 76 CPU-hours for a second pass on the CPU alone. They are stated with
+transcribed, partly simplified definitions. The derivation of the 541 records
+from the 813 statements is in Lean, with the three standard axioms only. What
+is missing is mechanical: each of the 813 proofs is a file that repeats the
+definitions and is checked on its own, and they have not been rebuilt as one
+library on top of the shared definitions.
+
+\section{What is trusted}
+
+\begin{itemize}
+\item \emph{Compiled code.} \code{native\_decide} trusts the Lean compiler and
+the C compiler. The classification uses it four times; the theorem of this
+paper uses it 21 times. The kernel does not replay these computations.
+\item \emph{The definitions.} The statement of the Kepler conjecture, the
+definition of a contravening packing, and the definitions of the
+classification were translated by hand. The functions and records of the
+nonlinear inequalities were translated by a script that reimplements the
+OCaml code with which Flyspeck builds them. None of this is proved equivalent
+to the HOL Light or Isabelle originals. Each translated definition carries its
+source, so that it can be compared by reading.
+\item \emph{The joints.} The two hypotheses of the theorem are stated with the
+same Lean definitions that the classification and the derivation of the
+inequalities prove, so no translation lies between the parts that are in
+Lean.
+\end{itemize}
+
+The search for the case trees, the solver, and the Python code are not
+trusted.
+
+\section{What remains}
+
+\begin{enumerate}
+\item \emph{The nonlinear inequalities as one library.} The 813 proofs have to
+be rebuilt on the shared definitions, so that
+\code{Flyspeck.TheNonlinearInequalities} is a theorem without hypotheses. This
+is a rerun of about 76 CPU-hours with the present methods.
+\item \emph{The first half.} The reduction of the Kepler conjecture to the
+nonexistence of a contravening packing: the packing chapter of the proof, with
+Marchal's cells and the cell cluster inequality. It uses the other parts of
+the nonlinear inequalities (\code{pack\_nonlinear\_non\_ox3q1h},
+\code{ox3q1h}, \code{pack\_ineq\_def\_a}). Only a few lemmas of it are ported.
+\item \emph{Regeneration.} The certificates are stored. The search is fast
+enough that they could be made during the build.
+\end{enumerate}
+
+\section{Reproduction}
+
+The sources are at \url{https://github.com/schlafly1/kepler}, in the folder
+\code{formal}. With Lean~4.36.0:
+
+\begin{alltt}
+lake exe cache get                      # Mathlib binaries
+tar -xJf data/lp_trees.tar.xz -C data   # the case trees
+lake build KeplerSample                 # the theorem of this paper
+lake build KeplerTame TameProofs KeplerIneq Kepler   # the classification
+\end{alltt}
+
+From a fresh clone on a 20-core workstation the third command took 4~h~52~min
+of elapsed time and 7.9 CPU-hours, with a peak of 8.7~GB of memory, and ended
+with no error. It runs the classification as well, because the library
+\code{KeplerTame} is compiled as a whole: the three long checks of the
+classification took 7.2 of the 7.7 hours of module time, and everything else
+30 minutes (\code{KeplerSample} 19 minutes, the batches of certificates 6
+minutes). After it the fourth command has little left to do.
+
+\begin{thebibliography}{9}
+
+\bibitem{flyspeck} T. Hales, M. Adams, G. Bauer, T. D. Dang, J. Harrison,
+L. T. Hoang, C. Kaliszyk, V. Magron, S. McLaughlin, T. T. Nguyen,
+Q. T. Nguyen, T. Nipkow, S. Obua, J. Pleso, J. Rute, A. Solovyev,
+T. H. A. Ta, N. T. Tran, T. D. Trieu, J. Urban, K. Vu, R. Zumkeller,
+\emph{A formal proof of the Kepler conjecture}, Forum of Mathematics, Pi
+\textbf{5} (2017), e2.
+
+\bibitem{hales} T. C. Hales, \emph{A proof of the Kepler conjecture}, Annals
+of Mathematics \textbf{162} (2005), 1065--1185.
+
+\bibitem{ineq} R. Schlafly, \emph{The Flyspeck nonlinear inequalities in
+Lean 4}, draft, \code{doc/inequalities.pdf} in the repository.
+
+\bibitem{tame} R. Schlafly, \emph{The classification of tame graphs in
+Lean 4}, draft, \code{doc/tame\_graphs.pdf} in the repository.
+
+\bibitem{lp} R. Schlafly, \emph{The Flyspeck linear programs in Lean 4},
+draft, \code{doc/linear\_programs.pdf} in the repository.
+
+\bibitem{realfp} \realfp, \url{https://github.com/schlafly1/realfp}.
+
+\bibitem{highs} Q. Huangfu and J. A. J. Hall, \emph{Parallelizing the dual
+revised simplex method}, Mathematical Programming Computation \textbf{10}
+(2018), 119--142.
+
+\end{thebibliography}
+
+\end{document}
