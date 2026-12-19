@@ -6,7 +6,7 @@ the check `Tame.caseCheck2` is impossible.  The diagonals of the hypotheses are 
 * `diagVars_box`: the bounds of a diagonal;
 * `allRows2_hold`, `false_of_caseCheck2`.
 -/
-import KeplerSample.LpCase3
+import KeplerSample.LpBodyData
 import KeplerSample.LpRealfp
 import KeplerTame.LpLeaf2
 
@@ -69,27 +69,27 @@ theorem diagVars_box (hc : lpCond L g h V E) {c : Tame.Case} :
 
 /-- The rows of a case hold when its hypotheses do. -/
 theorem allRows2_hold (hc : lpCond L g h V E) (ht : lpTau V E) (cV : contravening V)
-    (hmain : lpMainEstimate) (i2 : Flyspeck.r_6170936724) (i3 : Flyspeck.r_5691615370)
-    (ix : Flyspeck.r_1085358243) (ia : Flyspeck.r_8673686234_a) (ib : Flyspeck.r_8673686234_b)
-    (ic : Flyspeck.r_8673686234_c)
+    (hmain : lpMainEstimate) (P : Flyspeck.P_lp_ineqs)
     {c : Tame.Case} (hstd : c.std = true → E = ESTD V)
     (hF : ∀ f ∈ c.hyps, HypHolds (lpVal g h V E) f) :
     ∀ r ∈ Tame.allRows2 L c, SRow.Holds r (lpVal g h V E) := by
   intro r hr
   rcases List.mem_append.1 hr with hr | hr
   · exact headRowsAll_hold hc ht cV r hr
-  · exact caseRows3_hold hc cV hmain i2 i3 ix ia ib ic hstd hF r hr
+  · rcases List.mem_append.1 hr with hr | hr
+    · exact caseRows3_hold hc cV hmain P.i6170936724 P.i5691615370 P.i1085358243 P.i8673686234_a
+        P.i8673686234_b P.i8673686234_c hstd hF r hr
+    · exact rowsBody_hold hc ht (c := Tame.closeCase L c) hstd (closeCase_hold hc cV hF)
+        (bodyIneqs_hold P) r hr
 
 /-- The hypotheses of a case that passes the check cannot all hold at a contravening packing. -/
 theorem false_of_caseCheck2 (hc : lpCond L g h V E) (ht : lpTau V E) (cV : contravening V)
-    (hmain : lpMainEstimate) (i2 : Flyspeck.r_6170936724) (i3 : Flyspeck.r_5691615370)
-    (ix : Flyspeck.r_1085358243) (ia : Flyspeck.r_8673686234_a) (ib : Flyspeck.r_8673686234_b)
-    (ic : Flyspeck.r_8673686234_c)
+    (hmain : lpMainEstimate) (P : Flyspeck.P_lp_ineqs)
     {c : Tame.Case} (hstd : c.std = true → E = ESTD V)
     (hF : ∀ f ∈ c.hyps, HypHolds (lpVal g h V E) f) {y : FloatArray}
     (hy : Tame.caseCheck2 L c y = true) : False := by
   refine false_of_leafCheckV (vs := Tame.caseVars L c) (val := lpVal g h V E) ?_
-    (allRows2_hold hc ht cV hmain i2 i3 ix ia ib ic hstd hF) hy
+    (allRows2_hold hc ht cV hmain P hstd hF) hy
   intro v hv
   rcases List.mem_append.1 hv with hv | hv
   · exact varBox_holds hc ht cV v hv

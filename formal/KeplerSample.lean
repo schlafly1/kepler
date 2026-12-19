@@ -225,4 +225,6 @@ import KeplerSample.LpCase
 import KeplerSample.LpLeaf
 import KeplerSample.LpCase2
 import KeplerSample.LpCase3
+import KeplerSample.LpBody
+import KeplerSample.LpBodyData
 import KeplerSample.LpLeaf2
