@@ -517,3 +517,22 @@ The search needs `numpy` and `scipy`. It writes one tree per graph, `OUT/trees/G
 text form of `KeplerTame/LpTreeText.lean`. With the default mode it stops at 2000 cases, which
 leaves three graphs (2, 421, 685); they are found with `--mode hint --max-cases 400000`. In all:
 40,265 leaves for the 19,715 graphs, about 25 minutes on 18 cores.
+
+The trees that the proof uses are in `data/lp_trees.tar.xz` (22 MB; 88 MB of text). Unpack
+them before building `KeplerSample`:
+
+    tar -xJf data/lp_trees.tar.xz -C data
+
+`KeplerTame/Computation/LpTrees/B000.lean` to `B017.lean` check the 18 batches by
+`native_decide`, and `KeplerSample/LpTreesAll.lean` proves
+`linearProgrammingResults_archive : LinearProgrammingResults Tame.Archive` (under the
+hypothesis on the nonlinear inequalities). To make the data again from the trees of the
+search:
+
+    python scripts/lp_shrink.py .lake/build/bin/lp_serve TREES SHORT 8
+    python scripts/lp_pack.py SHORT
+    tar -cJf data/lp_trees.tar.xz -C data lp_trees
+
+`lp_shrink.py` keeps fewer digits of each multiplier and drops the small ones, as far as each
+certificate still passes the check; `lp_pack.py` writes the batches, the modules that check
+them and `KeplerSample/LpTreesAll.lean`.

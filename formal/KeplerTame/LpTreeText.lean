@@ -2,7 +2,8 @@
 The text form of the case trees (`KeplerTame/LpTree.lean`), read by the checker and written by
 the search driver (`scripts/lp_search.py`).  One command per line, in preorder:
 
-    leaf ys 12:3ff0000000000000 ...     a certificate, as a sparse line of realfp
+    leaf ys 12:3ff 40:bfb17e87 ...      a certificate, as a sparse line of realfp; the zeros
+                                        at the end of the 16 hexadecimal digits may be left out
     hyp ynLe 3 218/100                  the hypothesis, then the opposite one
     s4 7                                the cases of the face 7, with four darts (also s5, s6)
 
@@ -53,9 +54,15 @@ def Hyp.toText : Hyp → String
   | .perGe a b c q => s!"perGe {a} {b} {c} {q}"
   | .yeLeYe a b c d => s!"yeLeYe {a} {b} {c} {d}"
 
+/-- The word `idx:hex` of a certificate, with the zeros that were left out at the end. -/
+def padWord (w : String) : String :=
+  match w.splitOn ":" with
+  | [i, h] => i ++ ":" ++ h ++ String.ofList (List.replicate (16 - h.length) '0')
+  | _ => w
+
 /-- A command. -/
 def parseCmd : List String → Option Cmd
-  | "leaf" :: r => some (.leaf (RealFP.LP.F.certLine (" ".intercalate r)))
+  | "leaf" :: r => some (.leaf (RealFP.LP.F.certLine (" ".intercalate (r.map padWord))))
   | "hyp" :: r => (parseHyp r).map Cmd.hyp
   | ["s4", i] => i.toNat?.map Cmd.s4
   | ["s5", i] => i.toNat?.map Cmd.s5
@@ -101,5 +108,18 @@ def Var.toText : Var → String
   | .rhazim a b => s!"rhazim.{a}.{b}"
   | .sol a b => s!"sol.{a}.{b}"
   | .tau a b => s!"tau.{a}.{b}"
+
+end Tame
+
+namespace Tame
+
+/-- The check of a batch of trees: `s` is the text of the trees of the `n` graphs of the archive
+that start at the graph `a`, with a `#` between two trees. -/
+def batchCheck (a n : Nat) (s : String) : Bool :=
+  let ts := s.splitOn "#"
+  (List.range n).all fun i =>
+    match Archive[a + i]?, ts[i]? with
+    | some L, some t => treeCheckText L t
+    | _, _ => false
 
 end Tame

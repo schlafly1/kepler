@@ -10,6 +10,9 @@ end with the line `end`:
                              linear program in the format of realfp
   check G                    followed by the lines of a tree (`KeplerTame/LpTreeText.lean`) and
                              a line `end`: the answer is `ok` or `fail`
+  shrink G                   followed by a tree and a line `end`: the answer is the tree with
+                             shorter certificates (fewer digits, the small multipliers left
+                             out; each one passes the check), or `fail`
 
 `scripts/lp_search.py` is the client.
 -/
@@ -45,6 +48,69 @@ partial def readTree (inp : IO.FS.Stream) (acc : Array String) : IO (Array Strin
   if line.isEmpty || wordsOf (line.replace "\n" "") == ["end"] then return acc
   readTree inp (acc.push (line.replace "\n" ""))
 
+/-- The value of a hexadecimal digit. -/
+def hexVal (c : Char) : Nat :=
+  if c.isDigit then c.toNat - 48 else if 'a' ≤ c && c ≤ 'f' then c.toNat - 87 else 0
+
+/-- The word `idx:hex` with `d` hexadecimal digits, without the zeros at the end; `none` when
+the number is below `2 ^ (-k)`. -/
+def cutWord (d k : Nat) (w : String) : Option String :=
+  match w.splitOn ":" with
+  | [i, h] =>
+    let e := ((h.toList.take 3).foldl (fun a c => 16 * a + hexVal c) 0) % 2048
+    if e + k < 1023 then none
+    else
+      let t := ((h.toList.take d).reverse.dropWhile (· == '0')).reverse
+      some (i ++ ":" ++ String.ofList t)
+  | _ => some w
+
+/-- The pairs (digits, exponent) that `shrink` tries, in order. -/
+def cutLevels : List (Nat × Nat) :=
+  [(4, 8), (5, 10), (6, 13), (7, 17), (8, 21), (10, 28), (13, 40), (16, 2000)]
+
+/-- The first short form of the certificate that passes the check. -/
+def shrinkLeaf (L : Fgraph) (c : Case) (ws : List String) : Option (List String) :=
+  let vs := caseVars L c
+  let m := varIndex vs
+  let rows := allRows2 L c
+  cutLevels.findSome? fun (d, k) =>
+    let ws' := ws.filterMap (cutWord d k)
+    if leafCheckV vs m rows (RealFP.LP.F.certLine (" ".intercalate ("ys" :: ws'.map padWord))) then
+      some ws'
+    else none
+
+/-- `Tame.run`, with the certificates of the leaves replaced by shorter ones. -/
+def shrinkRun (out : Array String) :
+    List (List String) → List (Fgraph × Case) → Option (Array String)
+  | [], s => if s.isEmpty then some out else none
+  | _ :: _, [] => none
+  | ws :: r, p :: s =>
+    match ws with
+    | "leaf" :: "ys" :: es =>
+      match shrinkLeaf p.1 p.2 es with
+      | some es' => shrinkRun (out.push (" ".intercalate ("leaf" :: "ys" :: es'))) r s
+      | none => none
+    | _ =>
+      let out := out.push (" ".intercalate ws)
+      match parseCmd ws with
+      | some (.hyp f) => shrinkRun out r ((p.1, p.2.add f) :: (p.1, p.2.add f.neg) :: s)
+      | some (.s4 i) =>
+        match p.1[i]? with
+        | some l => if l.length == 4 && allE p.2 l then shrinkRun out r (split4 p.1 p.2 l ++ s)
+                    else none
+        | none => none
+      | some (.s5 i) =>
+        match p.1[i]? with
+        | some l => if l.length == 5 && allE p.2 l then shrinkRun out r (split5 p.1 p.2 l ++ s)
+                    else none
+        | none => none
+      | some (.s6 i) =>
+        match p.1[i]? with
+        | some l => if l.length == 6 && allE p.2 l then shrinkRun out r (split6 p.1 p.2 l ++ s)
+                    else none
+        | none => none
+      | _ => none
+
 partial def serve (arch : Array Fgraph) (inp out : IO.FS.Stream) : IO Unit := do
   let line ← inp.getLine
   if line.isEmpty then return
@@ -55,6 +121,12 @@ partial def serve (arch : Array Fgraph) (inp out : IO.FS.Stream) : IO Unit := do
     match g.toNat?.bind fun i => arch[i]? with
     | some L => out.putStrLn (if treeCheckText L ("\n".intercalate ls.toList) then "ok" else "fail")
     | none => out.putStrLn "error"
+  | ["shrink", g] =>
+    let ls ← readTree inp #[]
+    let ts := (ls.toList.map wordsOf).filter fun ws => !ws.isEmpty
+    match (g.toNat?.bind fun i => arch[i]?).bind fun L => shrinkRun #[] ts [(L, ⟨true, []⟩)] with
+    | some o => for l in o do out.putStrLn l
+    | none => out.putStrLn "fail"
   | ["count"] => out.putStrLn s!"{arch.size}"
   | ["quit"] => return
   | _ => out.putStrLn "error"
