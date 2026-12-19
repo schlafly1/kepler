@@ -219,3 +219,4 @@ import KeplerSample.LpIneq104
 import KeplerSample.LpCrossdiag
 import KeplerSample.LpEntry
 import KeplerSample.LpRows
+import KeplerSample.LpConst
