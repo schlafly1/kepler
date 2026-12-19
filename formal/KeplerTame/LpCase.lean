@@ -3,7 +3,8 @@ The cases of the linear programs of Flyspeck (`formal_lp`, `prove_flyspeck_lp.hl
 that depend on the case (`lp_head_ineqs.hl`: `yy3` ... `yy15`, `ye_hi`, `yy10`, `RHBLO`, `RHBHI`,
 `tau4`, `tau5`, `tau6`).  No Mathlib.
 
-A case is a list of hypotheses on the heights of the nodes and the lengths of the edges, and
+A case is a list of hypotheses on the heights of the nodes, the lengths of the edges and of
+the diagonals of the faces, and the perimeters of the triangles, and
 the flag `std`: the fan is the standard fan (no diagonal was added).  A split of the case tree
 adds a hypothesis or its opposite (`Hyp.neg`).  A row with a condition is generated when the
 hypotheses of the case give the condition.
@@ -36,6 +37,12 @@ inductive Hyp where
   | yeLeS8 (a b : Nat)
   /-- `sqrt 8 ≤ ye (a, b)` -/
   | yeGeS8 (a b : Nat)
+  /-- `ye (a, b) + ye (b, c) + ye (c, a) ≤ q` -/
+  | perLe (a b c : Nat) (q : Rat)
+  /-- `q ≤ ye (a, b) + ye (b, c) + ye (c, a)` -/
+  | perGe (a b c : Nat) (q : Rat)
+  /-- `ye (a, b) ≤ ye (c, d)` -/
+  | yeLeYe (a b c d : Nat)
   deriving DecidableEq, Repr, Inhabited
 
 /-- The other case of a split. -/
@@ -46,6 +53,9 @@ def Hyp.neg : Hyp → Hyp
   | .yeGe a b q => .yeLe a b q
   | .yeLeS8 a b => .yeGeS8 a b
   | .yeGeS8 a b => .yeLeS8 a b
+  | .perLe a b c q => .perGe a b c q
+  | .perGe a b c q => .perLe a b c q
+  | .yeLeYe a b c d => .yeLeYe c d a b
 
 /-- The row of a hypothesis (`sqrt 8` is replaced by a rational bound). -/
 def Hyp.row : Hyp → SRow
@@ -55,6 +65,9 @@ def Hyp.row : Hyp → SRow
   | .yeGe a b q => SRow.le [(Var.ye a b, -1)] (-q)
   | .yeLeS8 a b => SRow.le [(Var.ye a b, 1)] s8Hi
   | .yeGeS8 a b => SRow.le [(Var.ye a b, -1)] (-s8Lo)
+  | .perLe a b c q => SRow.le [(Var.ye a b, 1), (Var.ye b c, 1), (Var.ye c a, 1)] q
+  | .perGe a b c q => SRow.le [(Var.ye a b, -1), (Var.ye b c, -1), (Var.ye c a, -1)] (-q)
+  | .yeLeYe a b c d => SRow.le [(Var.ye a b, 1), (Var.ye c d, -1)] 0
 
 /-- A case: the hypotheses, and whether the fan is the standard fan. -/
 structure Case where

@@ -223,3 +223,6 @@ import KeplerSample.LpConst
 import KeplerSample.LpRealfp
 import KeplerSample.LpCase
 import KeplerSample.LpLeaf
+import KeplerSample.LpCase2
+import KeplerSample.LpCase3
+import KeplerSample.LpLeaf2

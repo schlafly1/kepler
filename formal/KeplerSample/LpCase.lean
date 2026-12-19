@@ -52,6 +52,9 @@ def HypHolds (val : Tame.Var → ℝ) : Tame.Hyp → Prop
   | .yeGe a b q => (q : ℝ) ≤ val (.ye a b)
   | .yeLeS8 a b => val (.ye a b) ≤ Flyspeck.sqrt8
   | .yeGeS8 a b => Flyspeck.sqrt8 ≤ val (.ye a b)
+  | .perLe a b c q => val (.ye a b) + val (.ye b c) + val (.ye c a) ≤ (q : ℝ)
+  | .perGe a b c q => (q : ℝ) ≤ val (.ye a b) + val (.ye b c) + val (.ye c a)
+  | .yeLeYe a b c d => val (.ye a b) ≤ val (.ye c d)
 
 /-- A hypothesis or its opposite holds. -/
 theorem hyp_or_neg (val : Tame.Var → ℝ) (f : Tame.Hyp) :
