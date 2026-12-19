@@ -220,3 +220,4 @@ import KeplerSample.LpCrossdiag
 import KeplerSample.LpEntry
 import KeplerSample.LpRows
 import KeplerSample.LpConst
+import KeplerSample.LpRealfp
