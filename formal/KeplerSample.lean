@@ -221,3 +221,5 @@ import KeplerSample.LpEntry
 import KeplerSample.LpRows
 import KeplerSample.LpConst
 import KeplerSample.LpRealfp
+import KeplerSample.LpCase
+import KeplerSample.LpLeaf
