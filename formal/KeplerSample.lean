@@ -235,3 +235,4 @@ import KeplerSample.LpTreesAll
 import KeplerSample.NoContraveningFinal
 import KeplerSample.FirstHalf
 import KeplerSample.Fcdjdot
+import KeplerSample.ScriptLMax
