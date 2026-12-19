@@ -13,7 +13,8 @@ in the annulus (`tame/ssreflect/FNJLBXS.vhl`: `perturbation_lemma`,
 * `isolatedNodeNormECTC : IsolatedNodeNormECTC`: at a packing with the largest `scriptL`, a
   point that touches no other point has norm `2`.
 
-`one_side` does not use that the contact graph is a fan (`UBHDEUU2`): the next edge at a node
+`one_side` is for any set of edges of the standard fan, and does not use that it is a fan
+(`CKQOWSA`, `UBHDEUU2`): the next edge at a node
 is an edge with the least angle, which exists as the node has finitely many edges.  In
 `isolatedNodeNormECTC` the case of a packing with one point is not separate.
 -/
@@ -43,6 +44,16 @@ theorem pair_mem_ECTC {V : Set Space} {v w : Space} :
     rintro rfl
     rw [dist_self] at hd
     norm_num at hd
+
+theorem pair_mem_ESTD {V : Set Space} {v w : Space} :
+    {v, w} ∈ ESTD V ↔ v ∈ V ∧ w ∈ V ∧ v ≠ w ∧ dist v w ≤ 2 * h0 := by
+  constructor
+  · rintro ⟨a, b, ha, hb, hne, hd, he⟩
+    rcases Set.pair_eq_pair_iff.1 he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact ⟨ha, hb, hne, hd⟩
+    · exact ⟨hb, ha, hne.symm, by rw [dist_comm]; exact hd⟩
+  · rintro ⟨hv, hw, hne, hd⟩
+    exact ⟨v, w, hv, hw, hne, hd, rfl⟩
 
 /-- `in_set_of_edge_ECTC`. -/
 theorem mem_setOfEdge_ECTC {V : Set Space} {v w : Space} :
@@ -159,77 +170,82 @@ theorem inner_cross_self (v w : Space) : inner ℝ v (cross v w) = 0 := by
   simp only [inner_coord, cross_0, cross_1, cross_2]
   ring
 
-/-- `not_surrounded_imp_on_one_side_of_plane`, for the contact graph. -/
-theorem one_side {V : Set Space} (hP : Packing V) (hV : V ⊆ ballAnnulus) {v : Space}
-    (hne : setOfEdge v V (ECTC V) ≠ ∅) (hns : ¬ surroundedNode V (ECTC V) v) :
-    ∃ n : Space, n ≠ 0 ∧ inner ℝ v n = 0 ∧ ∀ w ∈ setOfEdge v V (ECTC V), inner ℝ w n ≤ 0 := by
+/-- `not_surrounded_imp_on_one_side_of_plane`, for a set of edges of the standard fan. -/
+theorem one_side {V : Set Space} {E : Set (Set Space)} (hP : Packing V) (hV : V ⊆ ballAnnulus)
+    (hE : E ⊆ ESTD V) {v : Space}
+    (hne : setOfEdge v V E ≠ ∅) (hns : ¬ surroundedNode V E v) :
+    ∃ n : Space, n ≠ 0 ∧ inner ℝ v n = 0 ∧ ∀ w ∈ setOfEdge v V E, inner ℝ w n ≤ 0 := by
   unfold surroundedNode at hns
   simp only [not_forall, not_lt] at hns
   obtain ⟨⟨v', w⟩, hx, rfl, hπ⟩ := hns
   simp only at hπ hne ⊢
-  -- the dart is a contact edge
-  have hE : ({v', w} : Set Space) ∈ ECTC V := by
+  -- the dart is an edge
+  have hE' : ({v', w} : Set Space) ∈ E := by
     rcases hx with ⟨-, -, h0⟩ | h
     · exact absurd h0 hne
     · exact h
-  obtain ⟨hv, hw, hd⟩ := pair_mem_ECTC.1 hE
-  have hvw : v' ≠ w := by
-    rintro rfl
-    rw [dist_self] at hd
-    norm_num at hd
+  obtain ⟨hv, hw, hvw, hd⟩ := pair_mem_ESTD.1 (hE hE')
+  rw [h0_eq] at hd
+  have hd2 : 2 ≤ dist v' w := hP v' hv w hw hvw
   have hnv := mem_ballAnnulus.1 (hV hv)
   have hnw := mem_ballAnnulus.1 (hV hw)
-  have hcol : ¬ Collinear ℝ {0, v', w} :=
-    estd_not_collinear hV hP hv hw hvw (by rw [hd]; norm_num)
+  have hcol : ¬ Collinear ℝ {0, v', w} := estd_not_collinear hV hP hv hw hvw hd
   refine ⟨cross v' w, ?_, inner_cross_self v' w, ?_⟩
   · -- the cross product is not zero
     intro h0
     have h1 := inner_cross_cross v' w v' w
-    rw [h0, inner_zero_left, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq] at h1
+    rw [h0, inner_zero_left, real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq,
+      real_inner_comm v' w] at h1
     have h2 := norm_sub_sq_real v' w
-    rw [← dist_eq_norm, hd] at h2
-    have h3 := real_inner_comm v' w
-    have hi : inner ℝ v' w = (‖v'‖ ^ 2 + ‖w‖ ^ 2 - 4) / 2 := by linarith
-    rw [h3, hi] at h1
-    -- `(‖v'‖² + ‖w‖² - 4)² = 4 ‖v'‖² ‖w‖²`, so `|‖v'‖ - ‖w‖| = 2`
-    have h4 : ((‖v'‖ - ‖w‖) ^ 2 - 4) * ((‖v'‖ + ‖w‖) ^ 2 - 4) = 0 := by nlinarith
-    rcases mul_eq_zero.1 h4 with h5 | h5 <;> nlinarith
+    rw [← dist_eq_norm] at h2
+    have h4 : (inner ℝ v' w - ‖v'‖ * ‖w‖) * (inner ℝ v' w + ‖v'‖ * ‖w‖) = 0 := by
+      linear_combination h1
+    rcases mul_eq_zero.1 h4 with h5 | h5
+    · have h6 : dist v' w ^ 2 = (‖v'‖ - ‖w‖) ^ 2 := by
+        rw [h2]; linear_combination -2 * h5
+      have h7 : (‖v'‖ - ‖w‖) ^ 2 ≤ 0.52 ^ 2 :=
+        sq_le_sq' (by linarith [hnv.1, hnw.2]) (by linarith [hnv.2, hnw.1])
+      nlinarith
+    · have h6 : dist v' w ^ 2 = (‖v'‖ + ‖w‖) ^ 2 := by
+        rw [h2]; linear_combination -2 * h5
+      have h7 : (4 : ℝ) ^ 2 ≤ (‖v'‖ + ‖w‖) ^ 2 :=
+        pow_le_pow_left₀ (by norm_num) (by linarith [hnv.1, hnw.1]) 2
+      nlinarith
   · intro w2 hw2
     rw [inner_cross_eq_triple]
-    obtain ⟨-, hw2V, hd2⟩ := mem_setOfEdge_ECTC.1 hw2
     by_cases hww : w2 = w
     · rw [hww]
       obtain ⟨k, -, -, hk⟩ := triple_eq_sin hcol w
       rw [hk, azim_self hcol, sin_zero, mul_zero]
     · -- the angle from `w` to `w2` is at least `π`
-      have hfin : (setOfEdge v' V (ECTC V)).Finite :=
+      have hfin : (setOfEdge v' V E).Finite :=
         (finite_packing_annulus hP hV).subset fun u hu => hu.2
-      have hwS : w ∈ setOfEdge v' V (ECTC V) := mem_setOfEdge_ECTC.2 ⟨hv, hw, hd⟩
-      have hS1 : setOfEdge v' V (ECTC V) ≠ {w} := by
+      have hwS : w ∈ setOfEdge v' V E := ⟨hE', hw⟩
+      have hS1 : setOfEdge v' V E ≠ {w} := by
         intro h
         rw [h] at hw2
         exact hww hw2
-      have hcard : 1 < (setOfEdge v' V (ECTC V)).ncard := by
+      have hcard : 1 < (setOfEdge v' V E).ncard := by
         rw [Set.one_lt_ncard_iff hfin]
         exact ⟨w2, w, hw2, hwS, hww⟩
-      have hazim : π ≤ azim 0 v' w (sigmaFan 0 V (ECTC V) v' w) := by
+      have hazim : π ≤ azim 0 v' w (sigmaFan 0 V E v' w) := by
         unfold azimDart at hπ
         rw [if_neg hvw] at hπ
         unfold azimFan at hπ
         rw [if_pos hcard] at hπ
         exact hπ
       -- an edge with the least angle exists
-      have hex : ∃ u, u ∈ setOfEdge v' V (ECTC V) ∧ u ≠ w ∧
-          ∀ w1, w1 ∈ setOfEdge v' V (ECTC V) ∧ w1 ≠ w → azim 0 v' w u ≤ azim 0 v' w w1 := by
-        have hfin' : (setOfEdge v' V (ECTC V) \ {w}).Finite := hfin.subset sdiff_subset
+      have hex : ∃ u, u ∈ setOfEdge v' V E ∧ u ≠ w ∧
+          ∀ w1, w1 ∈ setOfEdge v' V E ∧ w1 ≠ w → azim 0 v' w u ≤ azim 0 v' w w1 := by
+        have hfin' : (setOfEdge v' V E \ {w}).Finite := hfin.subset sdiff_subset
         obtain ⟨u, hu, hmin⟩ := hfin'.toFinset.exists_min_image (fun u => azim 0 v' w u)
           (hfin'.toFinset_nonempty.2 ⟨w2, hw2, hww⟩)
         have hu' := hfin'.mem_toFinset.1 hu
         exact ⟨u, hu'.1, hu'.2, fun w1 h1 => hmin w1 (hfin'.mem_toFinset.2 ⟨h1.1, h1.2⟩)⟩
       have hspec := Classical.epsilon_spec hex
-      have hσ : sigmaFan 0 V (ECTC V) v' w = Classical.epsilon fun u =>
-          u ∈ setOfEdge v' V (ECTC V) ∧ u ≠ w ∧
-          ∀ w1, w1 ∈ setOfEdge v' V (ECTC V) ∧ w1 ≠ w → azim 0 v' w u ≤ azim 0 v' w w1 := by
+      have hσ : sigmaFan 0 V E v' w = Classical.epsilon fun u =>
+          u ∈ setOfEdge v' V E ∧ u ≠ w ∧
+          ∀ w1, w1 ∈ setOfEdge v' V E ∧ w1 ≠ w → azim 0 v' w u ≤ azim 0 v' w w1 := by
         unfold sigmaFan
         rw [if_neg hS1]
       rw [hσ] at hazim
@@ -248,7 +264,7 @@ theorem notSurroundedECTC : NotSurroundedECTC := by
   intro V v hP hV hv hns
   by_cases hiso : setOfEdge v V (ECTC V) = ∅
   · exact ⟨V, id, bijOn_id V, hP, hV, fun u _ => rfl, hiso⟩
-  obtain ⟨n, hn0, hvn, hside⟩ := one_side hP hV hiso hns
+  obtain ⟨n, hn0, hvn, hside⟩ := one_side hP hV (ECTC_sub_ESTD V) hiso hns
   have hfin := finite_packing_annulus hP hV
   have hnv := mem_ballAnnulus.1 (hV hv)
   have hv0 : v ≠ 0 := by
