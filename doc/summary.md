@@ -19,8 +19,8 @@ rebuilt as one library. The proof includes the linear programs that exclude
 each of the 19,715 tame graphs. They are generated inside Lean from the graph,
 their rows are proved to hold for a contravening packing, and 40,265
 certificates of infeasibility are checked by compiled code in under three
-minutes. No certificate of Flyspeck is used. A build from a fresh clone takes 4 h 52 min
-on one workstation; all but half an hour of processor time is the classification. The first half of the
+minutes. No certificate of Flyspeck is used. A build of it from clean sources takes ten minutes on one
+workstation; the classification is a separate run of five hours. The first half of the
 proof is not in Lean. The definitions were translated by hand or by script and
 are not proved equivalent to those of HOL Light. We state what is proved, what
 is trusted, and what remains.
@@ -86,7 +86,7 @@ Table 1 gives the state of each part.
 | Part | State in Lean | Computation |
 |---|---|---|
 | Statement of the Kepler conjecture | stated | |
-| First half: a counterexample gives a contravening packing | not ported | |
+| First half: a counterexample gives a contravening packing | started | |
 | Second half: no contravening packing | proved | 3 min |
 | of which, the linear programs | proved | 3 min |
 | Classification of tame graphs | proved | 5 h |
@@ -290,16 +290,14 @@ The sources are at <https://github.com/schlafly1/kepler>, in the folder
 lake exe cache get                      # Mathlib binaries
 tar -xJf data/lp_trees.tar.xz -C data   # the case trees
 lake build KeplerSample                 # the theorem of this paper
-lake build KeplerTame TameProofs KeplerIneq Kepler   # the classification
+lake build                              # the rest, with the classification
 ```
 
-From a fresh clone on a 20-core workstation the third command took 4 h 52 min
-of elapsed time and 7.9 CPU-hours, with a peak of 8.7 GB of memory, and ended
-with no error. It runs the classification as well, because the library
-`KeplerTame` is compiled as a whole: the three long checks of the
-classification took 7.2 of the 7.7 hours of module time, and everything else
-30 minutes (`KeplerSample` 19 minutes, the batches of certificates 6
-minutes). After it the fourth command has little left to do.
+From clean sources on a 20-core workstation the third command took 9 min 24 s
+of elapsed time and 46 CPU-minutes, with a peak of 8.7 GB of memory, and ended
+with no error. It does not run the classification: the four runs of the
+enumeration are in a library of their own, `KeplerTameCheck`, which the
+fourth command builds in about five hours.
 
 ## References
 

@@ -2,7 +2,7 @@
 The enumeration from `Seed 0` (largest face with 3 vertices), checked against the archive `Tri`.
 The `native_decide` runs the whole enumeration as compiled code.
 -/
-import KeplerTame.Computation.Fuel
+import KeplerTameCheck.Fuel
 
 namespace Tame
 

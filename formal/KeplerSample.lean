@@ -233,3 +233,5 @@ import KeplerSample.LpSplit
 import KeplerSample.LpTree
 import KeplerSample.LpTreesAll
 import KeplerSample.NoContraveningFinal
+import KeplerSample.FirstHalf
+import KeplerSample.Fcdjdot

@@ -8,4 +8,4 @@ import KeplerTame.Check
 import KeplerTame.Archive
 import KeplerTame.Classification
 import KeplerTame.MaxGon
-import KeplerTame.Computation
+import KeplerTame.Computation.GoodList

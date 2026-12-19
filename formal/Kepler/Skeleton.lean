@@ -16,7 +16,7 @@ is not yet in Lean; nothing else in this project uses `sorry`.
 |---|---|
 | `KeplerConjecture` | stated (`Kepler.Statement`) |
 | `Tame.TameClassification` | proved (`tame_classification` below) |
-| `Tame.tameEnumArchive` | proved (`KeplerTame.Computation`, by `native_decide`) |
+| `Tame.tameEnumArchive` | proved (`KeplerTameCheck`, by `native_decide`) |
 | `Tame.tameMaxGon` | proved (`KeplerTame.MaxGon`) |
 | `Tame.tameEnumComplete` | proved (`TameProofs.Completeness`) |
 | `NonlinearInequalities` | stated (`KeplerIneq`, generated from the HOL Light sources) |
@@ -24,7 +24,7 @@ is not yet in Lean; nothing else in this project uses `sorry`.
 | `kepler_of_tame_and_nonlinear` | `sorry`: the body of the Flyspeck proof |
 -/
 import Kepler.Statement
-import KeplerTame.Computation
+import KeplerTameCheck
 import KeplerTame.MaxGon
 import TameProofs.Completeness
 import TameProofs.IsoEquiv

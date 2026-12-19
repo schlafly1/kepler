@@ -1,6 +1,6 @@
 name = "kepler"
 version = "0.1.0"
-defaultTargets = ["KeplerTame", "TameProofs", "KeplerIneq", "Kepler"]
+defaultTargets = ["KeplerTame", "KeplerTameCheck", "TameProofs", "KeplerIneq", "Kepler"]
 
 [[require]]
 name = "mathlib"
@@ -20,6 +20,11 @@ subDir = "RealFPMathlib"
 [[lean_lib]]
 name = "KeplerTame"
 precompileModules = true
+
+# The four runs of the enumeration of tame graphs (`native_decide`, about five hours).  A library
+# of its own: `KeplerTame` is linked as a whole, and what uses it should not wait for these runs.
+[[lean_lib]]
+name = "KeplerTameCheck"
 
 # The statement of the Kepler conjecture and the skeleton of its proof.
 [[lean_lib]]

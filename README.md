@@ -36,7 +36,7 @@ Flyspeck's main statement has two halves: if the Kepler conjecture fails there i
 | Part | State in Lean |
 |---|---|
 | Statement of the Kepler conjecture | stated |
-| First half: a counterexample gives a contravening packing | not ported |
+| First half: a counterexample gives a contravening packing | started: reduced to named statements of the packing chapter, not proved |
 | Second half: no contravening packing, from the nonlinear inequalities and the classification | proved (`no_contravening_of_nonlinear`), with the linear programs of the 19,715 graphs |
 | Classification of tame graphs | proved; a 5-hour computation |
 | Nonlinear inequalities (541 records) | derived in Lean from 813 statements |

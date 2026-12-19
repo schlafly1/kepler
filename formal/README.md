@@ -1,6 +1,6 @@
 # Skeleton of the proof and the classification of tame graphs
 
-A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with five libraries.
+A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with six libraries.
 
 * `Kepler` states the Kepler conjecture and the top-level decomposition of the Flyspeck proof.
   The parts that are not yet in Lean are marked `sorry`.
@@ -8,6 +8,8 @@ A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with five libraries.
   the Isabelle development of Bauer and Nipkow (AFP entry *Flyspeck-Tame*), and a proof by
   computation that every final graph of the pruned enumeration is isomorphic to one of the 19,715
   graphs of the archive.
+* `KeplerTameCheck` has the four runs of the enumeration (about five hours). It is a library of
+  its own so that the others build without it.
 * `TameProofs` proves that the pruned enumeration loses no tame graph. With it the classification
   is a Lean theorem without `sorry`.
 * `KeplerIneq` states the nonlinear inequalities of Flyspeck (`the_nonlinear_inequalities`): the
@@ -32,7 +34,11 @@ What is not in Lean yet:
    of the folder `inequalities`, whose proofs are checked file by file and are not yet rebuilt
    as one library.
 2. The first half of Flyspeck's main statement: the Kepler conjecture holds if there is no
-   contravening packing (the packing chapter of the proof). Only small parts are ported.
+   contravening packing (the packing chapter of the proof). It is started:
+   `kepler_conjecture_of_parts` (`KeplerSample/FirstHalf.lean`) proves the Kepler conjecture
+   from the nonlinear inequalities, the classification, and two statements that are not proved,
+   `PackingChapterMainConclusion` and `FCDJDOT_concl`; `KeplerSample/Fcdjdot.lean` reduces the
+   second to six smaller statements.
 
 ## The skeleton
 
@@ -49,7 +55,7 @@ Flyspeck's final theorem is
 |---|---|---|
 | `KeplerConjecture` | `Kepler/Statement.lean` | stated (Mathlib: `EuclideanSpace ℝ (Fin 3)`) |
 | `Tame.TameClassification` | `KeplerTame/Classification.lean` | proved (`Kepler.tame_classification`) from the three items below |
-| `Tame.tameEnumArchive` | `KeplerTame/Computation.lean` | proved, by computation (`native_decide`) |
+| `Tame.tameEnumArchive` | `KeplerTameCheck.lean` | proved, by computation (`native_decide`) |
 | `Tame.tameMaxGon` | `KeplerTame/MaxGon.lean` | proved |
 | `Tame.tameEnumComplete` | `TameProofs/Completeness.lean` | proved |
 | `NonlinearInequalities` | `KeplerIneq/Records.lean` | stated (`Flyspeck.TheNonlinearInequalities`) |
@@ -88,7 +94,7 @@ generated graphs. The four theorems
 
     theorem check_tri : checkFrom 0 ixTri fuel [Seed 0] = true := by native_decide
 
-and likewise `check_quad`, `check_pent`, `check_hex` (`KeplerTame/Computation/`) run the search as
+and likewise `check_quad`, `check_pent`, `check_hex` (`KeplerTameCheck/`) run the search as
 compiled code.
 
 | Seed | Graphs generated | Final graphs | Not in archive | Archive graphs | Archive graphs met |
@@ -503,6 +509,8 @@ what a later file proves.
 | `KeplerTame/LpTree.lean`, `KeplerSample/LpTree.lean` | `formal_lp/hypermap/main/prove_flyspeck_lp.hl` (`verify_lp_case`) | Stage 41: the case tree of a graph, a list of commands in preorder (`Tame.Cmd`: a certificate, a hypothesis and its opposite, a face split), checked by `Tame.treeCheck`. **`false_of_treeCheck`**, **`lp_results_of_trees`**: `LinearProgrammingResults Tame.Archive` from a tree that passes the check for each graph. |
 | `KeplerTame/LpTreeText.lean`, `LpServe.lean`, `scripts/lp_search.py`, `scripts/lp_shrink.py`, `scripts/lp_pack.py` | (Flyspeck: `hard_lp.ml`, for the heuristic of one mode of the search) | Stage 42: the search for the trees, outside the proof. The text form of a tree, the server `lp_serve` that prints the linear program of a case, and the driver that chooses the splits: it solves each case with HiGHS and closes it with a certificate, or splits it. 40,265 leaves for the 19,715 graphs; 19,237 graphs need no split. |
 | `KeplerTame/Computation/LpTrees/*.lean`, `KeplerSample/LpTreesAll.lean`, `data/lp_trees.tar.xz` | (no Flyspeck file; the certificates of Flyspeck are not used) | Stage 43: the trees in 18 batches, each checked by `native_decide` (`Tame.batchCheck`); **`archive_trees`**: every graph of the archive has a tree that passes the check; **`linearProgrammingResults_archive : LinearProgrammingResults Tame.Archive`**, from `P_kcblrqc_ineq_def`. |
+| `KeplerSample/FirstHalf.lean` | `general/the_main_statement.hl` (`kc_imp_the_kc`, start of `kepler_conjecture_with_assumptions`), `packing/flyspeck_devol.hl` (`FLYSPECK_DEVOLUTION`, `CPNKNXN`) | First half, stage 1. `keplerConjectureVol` (`Pack_defs.kepler_conjecture`, with volumes, for saturated packings), `devolution`, `exists_saturated` (every packing is part of a saturated one, by Zorn's lemma), **`kc_imp_the_kc`**, and **`kepler_conjecture_of_parts`**: the Kepler conjecture from `Flyspeck.TheNonlinearInequalities`, `Tame.TameClassification`, `PackingChapterMainConclusion` (`Oxlzlez.PACKING_CHAPTER_MAIN_CONCLUSION`; not proved) and `FCDJDOT_concl` (not proved). |
+| `KeplerSample/Fcdjdot.lean` | `tame/ssreflect/FNJLBXS.vhl` (section `FCDJDOT`) | First half, stage 2. `bij_scriptL`, `ECTC_sub_ESTD`, `not_surrounded_node_norm_ECTC`, and **`FCDJDOT_of_parts`**: `FCDJDOT_concl` from six statements that are not proved: `ScriptLMax`, `FNJLBXS_concl`, `NotSurroundedECTC`, `IsolatedNodeNormECTC`, and `DLWCHEM_concl`, `XULJEPR_concl` of `packing/counting_spheres.hl`. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
@@ -522,7 +530,7 @@ The files other than `Marchal1.lean`, `Dih2k.lean`, `LocalFan.lean`, `FanHyperma
 | `KeplerTame/Archive.lean`, `Archive/*.txt` | the archive | `Arch`, `Archives/*.ML` |
 | `KeplerTame/Classification.lean` | the theorem and its reduction | `Completeness` |
 | `KeplerTame/MaxGon.lean` | `tameMaxGon` | `tame5` in `Completeness` |
-| `KeplerTame/Computation.lean`, `Computation/*.lean` | the four checks, `tameEnumArchive` | `ArchComp` |
+| `KeplerTameCheck.lean`, `KeplerTameCheck/*.lean` | the four checks, `tameEnumArchive` (a library of its own, so that the rest builds without the five-hour computation) | `ArchComp` |
 | `KeplerTame/GoodList.lean`, `Computation/GoodList.lean` | the check `goodListB` and its run over the archive (`archive_goodListB`; Flyspeck's `good_list_archive`) | none |
 | `TameStats.lean` | program `tame_stats` | |
 | `Kepler/Statement.lean`, `Kepler/Skeleton.lean` | statement and skeleton | |
@@ -532,7 +540,7 @@ The files other than `Marchal1.lean`, `Dih2k.lean`, `LocalFan.lean`, `FanHyperma
 
     cd formal
     lake exe cache get          # Mathlib binaries
-    lake build KeplerTame TameProofs KeplerIneq Kepler   # about 5 hours, mostly Computation/Pent.lean
+    lake build                  # about 5 hours, mostly KeplerTameCheck/Pent.lean
     lake build tame_stats
     .lake/build/bin/tame_stats 0   # counts for p = 0; likewise 1, 2, 3
 
@@ -559,11 +567,11 @@ them before building `KeplerSample`:
 
     tar -xJf data/lp_trees.tar.xz -C data
 
-A build of `KeplerSample` from a fresh clone (commit `cb5a695`, 20-core workstation, WSL) took
-4 h 52 min elapsed, 7.9 CPU-hours, 8.7 GB peak memory, with no error. It runs the
-classification too, because `KeplerTame` is compiled as one shared library: `Computation/Pent`,
-`Hex` and `Quad` took 7.2 hours of module time and everything else 30 minutes (`KeplerSample`
-19 minutes, the batches of trees 6 minutes).
+`lake build KeplerSample` does not run the classification. From a clean copy of the sources
+(20-core workstation, WSL, Mathlib binaries from the cache) it took 9 min 24 s elapsed, 46
+CPU-minutes, 8.7 GB peak memory, with no error. Before the four runs of the enumeration were
+moved to `KeplerTameCheck`, the same build took 4 h 52 min, because `KeplerTame` is linked as a
+whole.
 
 `KeplerTame/Computation/LpTrees/B000.lean` to `B017.lean` check the 18 batches by
 `native_decide`, and `KeplerSample/LpTreesAll.lean` proves

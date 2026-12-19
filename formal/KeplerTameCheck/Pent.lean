@@ -2,7 +2,7 @@
 The enumeration from `Seed 2` (largest face with 5 vertices), checked against the archive `Pent`.
 The `native_decide` runs the whole enumeration as compiled code.
 -/
-import KeplerTame.Computation.Fuel
+import KeplerTameCheck.Fuel
 
 namespace Tame
 
