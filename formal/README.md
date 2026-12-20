@@ -170,6 +170,13 @@ What is not in Lean yet:
    the model is the sum over the cells at the edge (`cc_sum_gg`).  Not proved yet: the
    clause `eta_small`, the clauses of `RealModel` other than the sum of the angles (the
    estimates for the 3-cells and 4-cells), and the case of an edge with no 4-cell.
+   Stage 36: the assembly.  At a critical edge with no 4-cell every term is not negative
+   (`no_leaf_nonneg`); otherwise `Oxl.GRHIDFA` applies to the data `LeafEnum.cc`.  So the
+   cell cluster inequality follows from the estimates of the model
+   (`OXLZLEZ_of_edgeModel : EdgeModel_concl → OXLZLEZ_concl`).  Not proved yet:
+   `EdgeModel_concl`, that is the clauses of `Oxl.RealModel` for `LeafEnum.cc` (the
+   estimates for the 3-cells and 4-cells from the nonlinear inequalities) and the clause
+   `eta_small`.
 
 ## The skeleton
 
@@ -699,6 +706,7 @@ what a later file proves.
 | `KeplerSample/LeafEnum.lean` | `s_leaf`, `leaf_rank`, `LEAF_RANKING_LEMMA`, `S_LEAF_FINITE`, `MCELL4_FULL_WEDGE` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 33. `sLeaves` (the leaves of the 4-cells at an edge), `sLeaves_finite`, `sLeaf_other`, `four_cell_triple`, **`four_cell_ok`** (a 4-cell at an edge has positive volume), `four_cell_arc`, `exists_cyclic_enum`, `LeafEnum` (the leaves in the order of the azimuth angle, with period `n`), **`exists_leafEnum`**, `LeafEnum.between`, `LeafEnum.two_le`, **`LeafEnum.four_next`** (the 4-cell that begins at a leaf ends at the next leaf). |
 | `KeplerSample/EdgeBlocks.lean` | `azim_mcell`, `gg_mcell`, `SUM_AZIM_MCELL`, `SUM_GG_MCELL`, `AZIM_MCELL_FOUR` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 34. `leaf_hl_edge`, `pack_le`, `tiling_block` (intervals of the line), `four_cell_swap`, `LeafEnum.block` (the cells between two consecutive leaves), **`LeafEnum.block_sum`** (their angles add up to the angle between the leaves), `LeafEnum.block_cover`, `LeafEnum.block_idx`, **`LeafEnum.block_sum_all`** (a sum over the cells at the edge is the sum over the blocks), **`LeafEnum.four_block`** (a block with a 4-cell has no other cell). |
 | `KeplerSample/EdgeModel.lean` | `cc_data_v8`, `CC_BOOL_MODEL`, `CC_BOOL_PREP`, `real_model_periodic`, `real_model_sum_azim` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 35. `cterm`, `LeafEnum.starts_in_block`, `ends_in_block`, `first_cell`, `last_cell`, `four0`, **`four_or`** (of two consecutive blocks, one has a 4-cell), `cellA`, `cellB`, `cellA_form`, `cellB_form`, `cellA_three`, `cellB_three`, `cellA_ne_cellB`, **`LeafEnum.cc`** (the data `Oxl.CC` of the model), **`cc_boolPrep`**, `cc_boolModel` (with the clause `eta_small` as a hypothesis), **`cc_sum_azim`**, **`cc_sum_gg`**. |
+| `KeplerSample/EdgeFinal.lean` | `CELL_CLUSTER_ESTIMATE_PROPS`, `OXLZLEZ` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 36. `three_cell_term`, `three_cell_nonneg`, `no_leaf_nonneg` (a critical edge with no 4-cell), `EdgeModel_concl` (the estimates of the model: `Oxl.RealModel` and the clause `eta_small`; **not proved**), **`OXLZLEZ_of_edgeModel`** (`EdgeModel_concl → OXLZLEZ_concl`). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
