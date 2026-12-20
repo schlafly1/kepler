@@ -266,3 +266,5 @@ import KeplerSample.Wedge
 import KeplerSample.Wedge2
 import KeplerSample.Kizhltl4a
 import KeplerSample.Kizhltl4
+import KeplerSample.SumGammaA
+import KeplerSample.SumGamma

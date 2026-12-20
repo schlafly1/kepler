@@ -46,11 +46,12 @@ What is not in Lean yet:
    inequality of `lmfun` holds at every point has a negligible FCC-compatible function.
    `KeplerSample/Upfzbzm.lean` (with the definitions of Marchal's cells in
    `KeplerSample/PackDefs.lean`) reduces that to seven statements of the packing chapter.
-   Four are proved: `FiniteMcellSet_concl` (`KeplerSample/CellFinite.lean`), `KIZHLTL1_concl`
-   (`KeplerSample/Kizhltl1.lean`), `KIZHLTL2_concl` (`KeplerSample/Kizhltl2.lean`) and
-   `KIZHLTL4_concl` (`KeplerSample/Kizhltl4.lean`). Three are
-   not: `SumGammaX_concl`, `OXLZLEZ_concl`
-   (the cell cluster inequality) and `TSKAJXY_concl`. `kepler_conjecture_of_three` has them as
+   Five are proved: `FiniteMcellSet_concl` (`KeplerSample/CellFinite.lean`), `KIZHLTL1_concl`
+   (`KeplerSample/Kizhltl1.lean`), `KIZHLTL2_concl` (`KeplerSample/Kizhltl2.lean`),
+   `KIZHLTL4_concl` (`KeplerSample/Kizhltl4.lean`) and `SumGammaX_concl`
+   (`KeplerSample/SumGamma.lean`). Two are not: `OXLZLEZ_concl`
+   (the cell cluster inequality) and `TSKAJXY_concl`; both are from the nonlinear
+   inequalities. `kepler_conjecture_of_two` has them as
    its only hypotheses beside the nonlinear inequalities and the classification.
    Towards them, the Rogers simplices are shown to cover each Voronoi cell (`GLTVHUM`,
    `KeplerSample/Gltvhum.lean`) and to overlap in null sets (`DUUNHOR`, `rogers_inter_null`,
@@ -76,6 +77,11 @@ What is not in Lean yet:
    `dihX` is a volume (`dihX_vol`); this gives that `dihX` is symmetric and does not depend on
    the choice in `cell_params_d`, and that the angles at an edge add up to at most `2 π`
    (`dihX_sum_le`).
+   Stage 19: `SUM_GAMMAX_LMFUN_ESTIMATE`, the sum of `gammaX` over the cells in a ball from
+   the cell cluster inequality and `TSKAJXY`. The `gammaX` of a cell is the sum of its terms
+   in the clusters of its critical edges (the terms `beta_bump_v1` cancel in each cell); the
+   clusters that are not in the ball have an edge near the sphere, and their terms are
+   bounded below by a constant times `r ^ 2`.
 
 ## The skeleton
 
@@ -579,6 +585,8 @@ what a later file proves.
 | `KeplerSample/Wedge2.lean` | towards `packing/KIZHLTL.hl` (`KIZHLTL4`), by another proof | First half, stage 18. **`mcell_wedge_vol`**: for a cell `mcell k V [u, v, c, d]`, `2 ≤ k ≤ 4`, that is not null, the volume of the cell in a small ball of radius `ε` at the middle of `u` and `v` is `2 / 3 * θ * ε ^ 3`, with `θ` the angle `dihu2`, `dihu3` or `dihu4`. With `affGe_null_of_triple`, `ball_mid_sub_rconeGe`, `hull_eq_wedge_near` (the convex hull of four points not in a plane is a wedge near the middle of two of them), `wedge_local_vol`. |
 | `KeplerSample/Kizhltl4a.lean` | towards `packing/KIZHLTL.hl` (`KIZHLTL4`), by another proof | First half, stage 18. **`dihX_vol`**: for a cell `X` that is not null and two points `u ≠ v` of the packing in `X`, the volume of `X` in a small ball at the middle of `u` and `v` is `2 / 3 * dihX V X u v * ε ^ 3`; so `dihX` does not depend on the choice in `cell_params_d`. **`dihX_symm`**, `dihX_nonneg`, and **`dihX_sum_le`**: the angles `dihX V X u v` of different cells with `u` and `v` add up to at most `2 π`. |
 | `KeplerSample/Kizhltl4.lean` | `packing/KIZHLTL.hl` (`KIZHLTL4`), by another proof | First half, stage 18. **`KIZHLTL4 : KIZHLTL4_concl`**, with the constant `0`. `pairFun_spec` (`pairFun t {u, v} = t u v` for a symmetric `t`), `tX`, `tX_symm`, `edgeSum_eq` (`edgeSum` as half a sum over the ordered pairs), `tX_sum_le`, `edgeSum_sum_le`. **`kepler_conjecture_of_three`**: the Kepler conjecture from the nonlinear inequalities, the classification and the three statements that are left. |
+| `KeplerSample/SumGammaA.lean` | towards `packing/sum_gamma.hl`, by another proof | First half, stage 19. `cell_verts` (a cell has at most four vertices), `sol_le`, `totalSolid_le`, **`gammaX_ge`** (`- 32 mm1 ≤ gammaX V X lmfun`), `bump_le`, `bump_ge`, `beta_ge`, **`beta_sum`** (the terms `beta_bump_v1 V e X` of the critical edges `e` of a cell cancel), `critF`, **`gamma_split`** (`gammaX` of a cell as its terms in the clusters of its critical edges), `term_ge`, `ball_count`, **`cells_at_count`** (the number of cells at a point of the packing is bounded). |
+| `KeplerSample/SumGamma.lean` | `packing/sum_gamma.hl` (`SUM_GAMMAX_LMFUN_ESTIMATE`), by another proof | First half, stage 19. **`SumGammaX : SumGammaX_concl`**: from the cell cluster inequality and `TSKAJXY`, the sum of `gammaX V X lmfun` over the cells in the ball of radius `r` is at least `c r ^ 2`. **`kepler_conjecture_of_two`**: the Kepler conjecture from the nonlinear inequalities, the classification, `OXLZLEZ_concl` and `TSKAJXY_concl`. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
