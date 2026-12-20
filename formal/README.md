@@ -41,8 +41,11 @@ What is not in Lean yet:
    `KeplerSample/CellProof.lean`): `KeplerSample/Fcdjdot.lean` reduces it to six smaller
    statements, proved in `ScriptLMax.lean`, `Perturb.lean`, `Fnjlbxs.lean`, and, for the last
    two (counting spheres), in `CountSum.lean` and the files `Cell*.lean`. The first,
-   `PackingChapterMainConclusion` (the packing chapter itself, with Marchal's cells), is not
-   proved: `kepler_conjecture_of_packing` has it as its only hypothesis beside the nonlinear
+   `PackingChapterMainConclusion` (the packing chapter itself), is reduced in
+   `KeplerSample/PackOuter.lean` to `MarchalConclusion`: a saturated packing in which the
+   inequality of `lmfun` holds at every point has a negligible FCC-compatible function. That
+   statement (Marchal's cells, the cell cluster inequality) is not proved:
+   `kepler_conjecture_of_marchal` has it as its only hypothesis beside the nonlinear
    inequalities and the classification.
 
 ## The skeleton
@@ -525,6 +528,7 @@ what a later file proves.
 | `KeplerSample/FanCount.lean` | `fan/hypermap_and_fan.hl`, `hypermap` (Euler's formula) | **`fan_dart_count`**: a fully surrounded fan with `n` nodes has at most `6 n - 12` darts. From `GGRLKHP`, `PIIJBJK`, `connected_of_conforming`, with `three_le_face` (a face has at least three darts) and `nodes_le`. |
 | `KeplerSample/CellFan.lean` | `packing/counting_spheres.hl` (`polyhedron_edge_sum`), by another proof | First half, stage 7. **`cell_fan`**, **`cell_fullySurrounded`**: the neighbours of the cells are the edges of a fully surrounded fan; **`sum_nbrs_le`** (the numbers of neighbours add up to at most `6 n - 12`), **`three_le_nbrs`**. |
 | `KeplerSample/CellProof.lean` | `packing/counting_spheres.hl` (`DLWCHEM`, `XULJEPR`), `tame/ssreflect/FNJLBXS.vhl` (`FCDJDOT`) | First half, stage 7. **`cellBound : CellBound`**, and with it **`fcdjdot : FCDJDOT_concl`**: a packing in the annulus with `scriptL > 12` gives a contravening packing. **`kepler_conjecture_of_packing`**: the Kepler conjecture from the nonlinear inequalities, the classification and `PackingChapterMainConclusion`. |
+| `KeplerSample/PackOuter.lean` | `packing/pack1.hl` (`JGXZYGW`), `packing/RDWKARC.hl` (`RDWKARC`) | First half, stage 8: the outer layer of the packing chapter. **`jgxzygw`** (a saturated packing with a negligible FCC-compatible function has density at most `π / √18`), **`annulus_of`** (a point where the inequality of `lmfun` fails gives a packing in the annulus with `scriptL > 12`), **`packing_chapter_of : (… → MarchalConclusion) → PackingChapterMainConclusion`** and **`kepler_conjecture_of_marchal`**. `MarchalConclusion` (**not proved**): a saturated packing with the inequality of `lmfun` has a negligible FCC-compatible function (`UPFZBZM`, with the cell cluster inequality `OXLZLEZ` and `TSKAJXY`; Marchal's cells). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
