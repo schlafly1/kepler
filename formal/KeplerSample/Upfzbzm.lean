@@ -2,8 +2,8 @@
 The first half of the main statement, stage 9: Lemma [UPFZBZM] (`packing/UPFZBZM.hl`).
 
 `marchal_of`: `MarchalConclusion` (a saturated packing with the inequality of `lmfun` has a
-negligible FCC-compatible function) from seven statements of the packing chapter, which are
-**not proved** here:
+negligible FCC-compatible function) from seven statements of the packing chapter.  The fifth
+is proved in `CellFinite.lean`; the others are **not proved**:
 
 * `KIZHLTL1_concl`, `KIZHLTL2_concl`, `KIZHLTL4_concl` (`packing/KIZHLTL.hl`): the sums over
   the cells in a ball of the volumes, the solid angles and the dihedral angles, against the
@@ -67,7 +67,8 @@ def SumGammaX_concl : Prop :=
     CellClusterInequality V → TSKAJXY_statement →
     c * r ^ 2 ≤ ∑ᶠ X ∈ cellsIn V r, gammaX V X lmfun
 
-/-- `Marchal_cells_3.FINITE_MCELL_SET_LEMMA`.  **Not proved.** -/
+/-- `Marchal_cells_3.FINITE_MCELL_SET_LEMMA`.  Proved in `CellFinite.lean`
+(`finiteMcellSet`). -/
 def FiniteMcellSet_concl : Prop :=
   ∀ (V : Set Space) (r : ℝ), Packing V → Saturated V → (cellsIn V r).Finite
 
