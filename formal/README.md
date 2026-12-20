@@ -153,6 +153,14 @@ What is not in Lean yet:
    4-cell that begins at one leaf of the list ends at the next (`LeafEnum.four_next`).
    Not proved yet: the blocks of cells between consecutive leaves with their sums, and the
    estimates for the 3-cells and 4-cells.
+   Stage 34: the blocks of cells between consecutive leaves.  The cells at the edge are
+   divided into `n` blocks (`LeafEnum.block_cover`, `LeafEnum.block_idx`), so a sum over
+   the cells is the sum over the blocks (`LeafEnum.block_sum_all`); the angles of the
+   cells of a block add up to the angle between its two leaves (`LeafEnum.block_sum`); and
+   a block with a 4-cell has no other cell (`LeafEnum.four_block`).  Not proved yet: the
+   3-cells at the two ends of a block without a 4-cell, the data of the model
+   (`Oxl.CC`) with its `BoolModel`, `BoolPrep` and `RealModel` clauses, and the estimates
+   for the 3-cells and 4-cells.
 
 ## The skeleton
 
@@ -680,6 +688,7 @@ what a later file proves.
 | `KeplerSample/EdgeOrient.lean` | `MCELL_AVOID_LEAVES`, `MCELL_WEDGE_UNIQUE`, `WEDGE_UNIQUE_CC_CELL` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 31. `OWedge` (an oriented wedge of a cell), `localWedge_swap`, `localWedge_wedgeC`, `edge_cell_oriented` (a cell at an edge has an oriented wedge, with `dihX` the azimuth angle), `owedge_start`, **`owedge_eq_of_start`** (a cell whose wedge begins in the wedge of another cell, not at its end, is that cell), `leaf_cell_pos`, `leaf_cell_neg`, **`leaf_not_inside`** (the half plane of a leaf is not inside the wedge of a cell). |
 | `KeplerSample/EdgeArcs.lean` | `MCELL_IN_WEDGE`, `LEAF_RANK_AZIM_INJ`, `CC_CELL_SUBSET_WEDGE` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 32. `EC` (the cells at an edge), `az`, `startAz`, `dihX_of_localWedge`, `dihX_of_owedge`, `arc_data`, **`arc_bounds`** (the cell is the interval from `startAz` to `startAz + dihX` in `[0, 2π]`), **`arc_unique`** (a cell whose interval begins in the interval of another cell is that cell), **`arc_leaf`** (the angle of a leaf is not inside an interval), `arc_leaf_pos`, `arc_leaf_neg`, **`az_leaf_inj`** (different leaves have different angles). |
 | `KeplerSample/LeafEnum.lean` | `s_leaf`, `leaf_rank`, `LEAF_RANKING_LEMMA`, `S_LEAF_FINITE`, `MCELL4_FULL_WEDGE` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 33. `sLeaves` (the leaves of the 4-cells at an edge), `sLeaves_finite`, `sLeaf_other`, `four_cell_triple`, **`four_cell_ok`** (a 4-cell at an edge has positive volume), `four_cell_arc`, `exists_cyclic_enum`, `LeafEnum` (the leaves in the order of the azimuth angle, with period `n`), **`exists_leafEnum`**, `LeafEnum.between`, `LeafEnum.two_le`, **`LeafEnum.four_next`** (the 4-cell that begins at a leaf ends at the next leaf). |
+| `KeplerSample/EdgeBlocks.lean` | `azim_mcell`, `gg_mcell`, `SUM_AZIM_MCELL`, `SUM_GG_MCELL`, `AZIM_MCELL_FOUR` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 34. `leaf_hl_edge`, `pack_le`, `tiling_block` (intervals of the line), `four_cell_swap`, `LeafEnum.block` (the cells between two consecutive leaves), **`LeafEnum.block_sum`** (their angles add up to the angle between the leaves), `LeafEnum.block_cover`, `LeafEnum.block_idx`, **`LeafEnum.block_sum_all`** (a sum over the cells at the edge is the sum over the blocks), **`LeafEnum.four_block`** (a block with a 4-cell has no other cell). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
