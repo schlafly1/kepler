@@ -190,6 +190,12 @@ What is not in Lean yet:
    `cc_cell23`).  Of the 33 clauses of `Oxl.RealModel`, 8 are proved for `LeafEnum.cc`
    (the four of periodicity, `sum_azim`, and these three); the other 25 are not, so
    `EdgeModel_concl` is still open.
+   Stage 39: the critical weight of a cell.  A 2-cell at a critical edge has weight `1`
+   (`two_cell_weight`); a 3-cell has weight `1 / wt3` of its three distances
+   (`three_cell_weight`) and a 4-cell `1 / wt6` of its six distances
+   (`four_cell_weight`), where `wt3` and `wt6` count the critical distances.  This is the
+   form of the weight in the nonlinear inequalities.  No new clause of `Oxl.RealModel`
+   is proved in this stage; 25 of the 33 are still open.
 
 ## The skeleton
 
@@ -722,6 +728,7 @@ what a later file proves.
 | `KeplerSample/EdgeFinal.lean` | `CELL_CLUSTER_ESTIMATE_PROPS`, `OXLZLEZ` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 36. `three_cell_term`, `three_cell_nonneg`, `no_leaf_nonneg` (a critical edge with no 4-cell), `EdgeModel_concl` (the estimates of the model: `Oxl.RealModel` and the clause `eta_small`; **not proved**), **`OXLZLEZ_of_edgeModel`** (`EdgeModel_concl → OXLZLEZ_concl`). |
 | `KeplerSample/LeafEta.lean` | `RADV_ETAY`, `EDGE_LE_2RAD`, `JSPEVYT_EXPLICIT`, `real_periodic_data`, the clause `eta_small` of `cc_bool_model_data` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 37. `circum_alg`, `eta_y_swap23`, **`leaf_eta`** (`hl` of a leaf is `eta_y` of the three distances, and the distances are at most `2 hl`), **`leaf_eta_small`** (from the record `JSPEVYT`), `LeafEnum.cc_eta_small`, `cc_per_azim`, `cc_per_gg`, `cc_per_gg3a`, `cc_per_gg3b`. |
 | `KeplerSample/EdgeQy.lean` | `real_model_3a`, `real_model_3b`, `real_model_cell23`, `EDGE_IMP_K23` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 38. `LeafEnum.block_term_nonneg` (in a block without a 4-cell the terms are not negative), `cellA_term`, `cellB_term`, **`cc_g3a_nonneg`**, **`cc_g3b_nonneg`**, **`cc_cell23`** (three clauses of `Oxl.RealModel`). |
+| `KeplerSample/CritWeight.lean` | `MCELL2_CRITICAL_WEIGHT1`, `MCELL3_EDGE_EXPLICIT`, `MCELL3_CRITICAL_WEIGHT`, `MCELL4_EDGE_EXPLICIT`, `critical_weight_wtcount6_y` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 39. `critY`, `wt3`, `wt6` (Flyspeck `critical_edge_y`, `wtcount3_y`, `wtcount6_y`), `VX_form` (the points of `V` in a cell), `critEdge_iff`, `edgeX_of_two`, `edgeX_of_three`, `edgeX_of_four`, **`two_cell_weight`**, **`three_cell_weight`**, **`four_cell_weight`** (the critical weight of a cell from its distances). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
