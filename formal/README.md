@@ -52,7 +52,8 @@ What is not in Lean yet:
    its only hypotheses beside the nonlinear inequalities and the classification.
    Towards them, the Rogers simplices are shown to cover each Voronoi cell (`GLTVHUM`,
    `KeplerSample/Gltvhum.lean`) and to overlap in null sets (`DUUNHOR`, `rogers_inter_null`,
-   `KeplerSample/Duunhor.lean`).
+   `KeplerSample/Duunhor.lean`). The Marchal cells of a list cover its Rogers simplex
+   (`SLTSTLO1`, `KeplerSample/Sltstlo.lean`); that they overlap in null sets is not proved.
 
 ## The skeleton
 
@@ -541,6 +542,7 @@ what a later file proves.
 | `KeplerSample/VoronoiFace.lean` | (`packing/Rogers.hl`: `VORONOI_LIST_EQ_UNION_CONVEX_HULL_FACETS`, `IDBEZAL`, `BARV_EXISTS`), by another proof | First half, stage 11: the faces of a Voronoi cell, with no library of polyhedra. **`exists_facet`**: for a list `ul` of points of a saturated packing whose cell `voronoi_list V ul` has dimension `d ≥ 1`, and points `q`, `p` of the cell, some `w` in `V` gives a cell `voronoi_list V (ul ++ [w])` of dimension `d - 1` with a point `p'` such that `p` is on the segment from `q` to `p'`. With `bis` (the affine function `dist x u ^ 2 - dist x w ^ 2`), `mem_voronoiList_iff`, `mem_voronoiList_append`, `exists_exit`, `exists_strict`. |
 | `KeplerSample/Gltvhum.lean` | `packing/Rogers.hl` (`GLTVHUM`) | First half, stage 11. **`GLTVHUM`**: a point is in the Voronoi cell of `u0` if and only if it is in the Rogers simplex of a list of `barV V 3` that begins with `u0`. With `finrank_voronoi_one` (the cell of a point has dimension 3) and `gltvhum_exists`. |
 | `KeplerSample/Duunhor.lean` | `packing/Rogers.hl` (`DUUNHOR`, `ROGERS_EXPLICIT`), by another proof | First half, stage 11. **`DUUNHOR`**: two Rogers simplices of lists of `barV V 3` that are not equal meet in a set of dimension at most 2; **`rogers_inter_null`**: that set has volume 0. With `dm` (the dimension of the affine hull), `cone_step`, `facet_step`, `rogers_explicit`, `tower`. |
+| `KeplerSample/Sltstlo.lean` | `packing/SLTSTLO.hl` (`SLTSTLO1`), `packing/EMNWUUS.hl` (`MXI_EXISTS`), `packing/Rogers.hl` (`XNHPWAB2`, `WAUFCHE1`), by other proofs | First half, stage 12. **`SLTSTLO1`**: a point of the Rogers simplex of a list of `barV V 3` is in `mcell i V ul` for some `i ≤ 4`. With `omegaListN_mem_convexHull` (when `hl ul < √2` the points `omega_list_n` are in the convex hulls of the initial parts), `hl_le_dist`, `mxi_mem` (`mxi` is on the segment from `ω2` to `ω3` at distance `√2` from the first point), `rcone_swap`, `convexHull_subset_affGe`, `segment_split`. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 

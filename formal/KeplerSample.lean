@@ -251,3 +251,4 @@ import KeplerSample.CellFinite
 import KeplerSample.VoronoiFace
 import KeplerSample.Gltvhum
 import KeplerSample.Duunhor
+import KeplerSample.Sltstlo
