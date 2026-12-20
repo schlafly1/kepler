@@ -248,3 +248,6 @@ import KeplerSample.PackOuter
 import KeplerSample.PackDefs
 import KeplerSample.Upfzbzm
 import KeplerSample.CellFinite
+import KeplerSample.VoronoiFace
+import KeplerSample.Gltvhum
+import KeplerSample.Duunhor
