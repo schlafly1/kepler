@@ -128,6 +128,11 @@ What is not in Lean yet:
    is in the closed wedge of a cell (`edge_wedge_cover`).  Not proved yet: that a leaf has
    a 3-cell or a 4-cell on each side, the cyclic order of the leaves, and the estimates
    for the 3-cells and 4-cells.
+   Stage 30: the cells at a leaf.  A leaf `[u, v, w]` has on each side of its plane a
+   3-cell or a 4-cell of positive volume with the points `u`, `v`, `w` (`leaf_side`).
+   The proof follows the Voronoi cell of the list `[u, v, w]`, a segment across the plane
+   of the leaf, to its end on the given side.  Not proved yet: the cyclic order of the
+   leaves, and the estimates for the 3-cells and 4-cells.
 
 ## The skeleton
 
@@ -651,6 +656,7 @@ what a later file proves.
 | `KeplerSample/EdgeCells.lean` | `CELL_CLUSTER_ESTIMATE_REDUCE` (`packing/OXLZLEZ3.hl`); the sum of the angles from `GRUTOTI` (`packing/GRUTOTI.hl`; not Flyspeck's proof) | First half, stage 27. **`cluster_reduce`** (the cell cluster inequality from the estimate at each critical edge), `mid_far`, `rogers_mid` (a Rogers simplex with the midpoint of `u`, `v` starts with these points), `exists_voronoi`, `mid_cells`, `cells_at_finite`, `edge_cell_iff`, `edge_cells_finite`, and **`dihX_sum_eq`**: the angles `dihX` of the cells at an edge with `hl [u, v] < √2` add up to `2π`. |
 | `KeplerSample/EdgeForm.lean` | `leaf` and the form of the cells at an edge (`packing/leaf_cell.hl`, `packing/OXLZLEZ3.hl`) | First half, stage 28. `Leaf`, **`edge_cell_form`** (a cell with the edge `{u, v}` is `mcell k V [u, v, c, d]` with `2 ≤ k ≤ 4`), `dihX_form`, `edge_of_form`, `cell_cases`, `leaf_of_three`, `leaf_of_four`, **`two_cell_term`** (at a critical edge a 2-cell has `0.008 * dihX ≤ gammaX` and no `beta_bump` term), `two_cell_nonneg`. |
 | `KeplerSample/EdgeWedge.lean` | the content of `BDXKHTW`, `EWYBJUA` (`packing/leaf_cell.hl`) and `MCELL_IN_WEDGE` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 29. `wedgeC`, `wedgeO` (the closed and the open wedge of directions at an axis, by triple products), `LocalWedge`, `cellA`, `cellB`, **`cell_localWedge`** (a cell is the wedge `aff_ge {u, v} {A, B}` near the middle of its first edge), `dihX_wedge`, `edge_cell_wedge`, **`edge_cells_disjoint`** (the open wedges of two different cells do not meet), **`edge_wedge_cover`** (every direction is in the closed wedge of a cell at the edge). |
+| `KeplerSample/LeafSide.lean` | `cc_uh`, `cc_cell`, `K4_CHI_MSB_POS`, `MXI_BETWEEN`, `CC_CELL_NOT_NULLSET` (`packing/leaf_cell.hl`), with other proofs | First half, stage 30. `localWedge_not_null`, `cross_mem_orth`, `cross_ne_zero_of_cc`, and **`leaf_side`**: a leaf `[u, v, w]` has on each side of its plane a 3-cell or a 4-cell `mcell k V [u, v, w, d]` of positive volume, whose wedge at the edge `{u, v}` begins at the half plane of `w` and lies on that side. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
