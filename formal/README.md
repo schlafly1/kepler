@@ -213,6 +213,10 @@ What is not in Lean yet:
    circumradius of these four points is at least `√2` when the block has no 4-cell.
    Stage 42: these two facts (`block_dih`, `block_rad`).  No new clause of
    `Oxl.RealModel` is proved in this stage; 24 of the 33 are still open.
+   Stage 43: the clauses `pema`, `pemb`, `tew` (`cc_pema`, `cc_pemb`, `cc_tew`), with
+   the fourth length of a block (`block_y4`).  12 of the 33 clauses of `Oxl.RealModel`
+   are proved for `LeafEnum.cc`; the other 21 are not, so `EdgeModel_concl` is still
+   open.
 
 ## The skeleton
 
@@ -751,6 +755,8 @@ what a later file proves.
 | `KeplerSample/Cell23.lean` | `real_model_cell23_008`, `GAMMAX_008a`, `GAMMAX_008b`, `mcell3_gammaX_gamma3f`, `mcell3_dihX_dih_y`, `critical_weight1` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 41. `wt3_one`, `three_cell_explicit`, `LeafEnum.cellA_explicit`, `LeafEnum.cellB_explicit` (the term and the angle of the end cells of a block as functions of the distances), **`LeafEnum.block_23_008`** (the sum of a block without a 4-cell is at least the terms of its two end cells, each less `0.008` times its angle, plus `0.008` times the angle of the block). |
 | `KeplerSample/BlockAngle.lean` | `ORDER_AZIM_SUM2Pi0`, `AZIM_ZERO_SHIFT`, part of `CC_3_PROPS` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 42. `LeafEnum.block_angle_pos`, **`LeafEnum.block_azim`** (the angle of a block is the azimuth angle between its two leaves), **`LeafEnum.block_dih`** (when it is less than `π`, the four points are positively oriented and the angle is `dih_y` of their six distances). |
 | `KeplerSample/TetraBar.lean` | `HL_IMP_BARV`, part of `CC_3_PROPS` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 42. `exists_equidist`, **`tetra_barV`** (a leaf and a fourth point of `V`, not in a plane, with `rad2_x < 2`, make a list of `BarV V 3` with `hl < √2`), **`LeafEnum.block_rad`** (in a block without a 4-cell, `rad2_x` of the six distances is at least `2`). |
+| `KeplerSample/BlockY4.lean` | `EDGE_LE_2RAD`, `RAD2_Y_SQRT8`, `DIH_Y_LT_PI`, `WEDGE3_Y4` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 43. `rad2_sqrt8`, `dih_y_lt_pi`, **`LeafEnum.block_y4`** (for a block without a 4-cell, a length `y4` in `[2, √8]` with `dih_y` at most the angle of the block and `rad2_x` at least `2`; uses the inequality `FWGKMBZ`). |
+| `KeplerSample/EdgePem.lean` | `gamma3_x_gamma3f` (`nonlinear/merge_ineq.hl`); `real_model_pema`, `real_model_pemb`, `real_model_tew` (`packing/OXLZLEZ3.hl`) | First half, stage 43. `dih_x_s1`, `dih_x_s2`, `rad2_x_s1`, `gamma3_x_gamma3f`, `keep135_unfold`, `full8_unfold`, `block_pema`, `block_pemb`, `block_tew`, **`LeafEnum.cc_pema`**, **`LeafEnum.cc_pemb`**, **`LeafEnum.cc_tew`** (three clauses of `Oxl.RealModel`, from the inequalities `PEMKWKU` and `TEWNSCJ`). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
