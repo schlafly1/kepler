@@ -384,11 +384,14 @@ theorem tower {V : Set Space} {u0 u1 u2 u3 : Space} (hb : BarV V 3 [u0, u1, u2, 
   · have := n3.2; have e : [u0, u1, u2, u3].length = 4 := rfl; omega
 
 set_option maxHeartbeats 1600000 in
-/-- Lemma [DUUNHOR]: two different Rogers simplices meet in a set of dimension at most `2`. -/
-theorem DUUNHOR {V : Set Space} {ul vl : List Space} (hu : BarV V 3 ul) (hv : BarV V 3 vl)
-    (hne : rogers V ul ≠ rogers V vl) : dm (rogers V ul ∩ rogers V vl) ≤ 2 := by
-  obtain ⟨u0, u1, u2, u3, rfl⟩ := Marchal1.BARV_3_EXPLICIT V ul hu
-  obtain ⟨v0, v1, v2, v3, rfl⟩ := Marchal1.BARV_3_EXPLICIT V vl hv
+/-- Two Rogers simplices meet in a set of dimension at most `2`, unless they have the same
+first point and the same Voronoi faces. -/
+theorem DUUNHOR_faces {V : Set Space} {u0 u1 u2 u3 v0 v1 v2 v3 : Space}
+    (hu : BarV V 3 [u0, u1, u2, u3]) (hv : BarV V 3 [v0, v1, v2, v3])
+    (hne : ¬ (u0 = v0 ∧ voronoiList V [u0, u1] = voronoiList V [v0, v1] ∧
+      voronoiList V [u0, u1, u2] = voronoiList V [v0, v1, v2] ∧
+      voronoiList V [u0, u1, u2, u3] = voronoiList V [v0, v1, v2, v3])) :
+    dm (rogers V [u0, u1, u2, u3] ∩ rogers V [v0, v1, v2, v3]) ≤ 2 := by
   have hVu : ∀ v ∈ [u0, u1, u2, u3], v ∈ V := fun v h => hu.subset h
   have hVv : ∀ v ∈ [v0, v1, v2, v3], v ∈ V := fun v h => hv.subset h
   by_cases h0 : u0 = v0
@@ -451,10 +454,7 @@ theorem DUUNHOR {V : Set Space} {ul vl : List Space} (hu : BarV V 3 ul) (hv : Ba
       rw [etw2]
       show dm (convexHull ℝ (insert (om2 V u0 u1 u2) {om3 V u0 u1 u2 u3}) ∩ _) ≤ 0
       by_cases h3 : voronoiList V [u0, u1, u2, u3] = voronoiList V [u0, v1, v2, v3]
-      · exfalso
-        apply hne
-        have hom3 : om3 V u0 v1 v2 v3 = om3 V u0 u1 u2 u3 := by unfold om3; rw [← h3, hom2]
-        rw [rogers_explicit, rogers_explicit, hom1, hom2, hom3]
+      · exact absurd ⟨rfl, h1, h2, h3⟩ hne
       · have ev3' : voronoiList V [u0, v1, v2, v3] =
             voronoiList V [u0, u1, u2] ∩ {x | bis u0 v3 x = 0} := by rw [h2]; exact ev3
         exact facet_step (fun x hx => le2 x hx u3 hu3) (fun x hx => le2 x hx v3 hv3) m2 eu3 ev3'
@@ -470,6 +470,21 @@ theorem DUUNHOR {V : Set Space} {ul vl : List Space} (hu : BarV V 3 ul) (hv : Ba
   refine cone_step (convex_voronoiList V _) hz (fun h => ?_) t1 (by rw [h1]; exact t1')
     (convex_convexHull ℝ _) (convex_convexHull ℝ _) key1 (by omega)
   rw [eu1]; exact ⟨m0, h⟩
+
+set_option maxHeartbeats 400000 in
+/-- Lemma [DUUNHOR]: two different Rogers simplices meet in a set of dimension at most `2`. -/
+theorem DUUNHOR {V : Set Space} {ul vl : List Space} (hu : BarV V 3 ul) (hv : BarV V 3 vl)
+    (hne : rogers V ul ≠ rogers V vl) : dm (rogers V ul ∩ rogers V vl) ≤ 2 := by
+  obtain ⟨u0, u1, u2, u3, rfl⟩ := Marchal1.BARV_3_EXPLICIT V ul hu
+  obtain ⟨v0, v1, v2, v3, rfl⟩ := Marchal1.BARV_3_EXPLICIT V vl hv
+  refine DUUNHOR_faces hu hv ?_
+  rintro ⟨h0, h1, h2, h3⟩
+  apply hne
+  subst h0
+  have hom1 : om1 V u0 v1 = om1 V u0 u1 := by unfold om1; rw [h1]
+  have hom2 : om2 V u0 v1 v2 = om2 V u0 u1 u2 := by unfold om2; rw [← h2, hom1]
+  have hom3 : om3 V u0 v1 v2 v3 = om3 V u0 u1 u2 u3 := by unfold om3; rw [← h3, hom2]
+  rw [rogers_explicit, rogers_explicit, hom1, hom2, hom3]
 
 /-- Two different Rogers simplices meet in a null set. -/
 theorem rogers_inter_null {V : Set Space} {ul vl : List Space} (hu : BarV V 3 ul)

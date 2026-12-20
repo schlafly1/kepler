@@ -57,7 +57,12 @@ What is not in Lean yet:
    each point of the simplex is in exactly one of them (`SLTSTLO2`, `KeplerSample/Sltstlo2.lean`).
    The lemmas on the rearrangements of a list with `hl ul < √2` are proved (`YIFVQDV`,
    `WQPRRDY`, `KSOQKWL`; `KeplerSample/Yifvqdv.lean`, `KeplerSample/Wqprrdy.lean`).
-   That the cells of different lists overlap in null sets (Flyspeck's `RVFXZBU`) is not proved.
+   Stage 15: a cell does not change when the first `i` points of its list are rearranged
+   (Flyspeck's `RVFXZBU`), and two cells `mcell i V ul`, `mcell j V vl`, `i, j ≤ 4`, that meet in a
+   set that is not null are the same cell, with `i = j` (Flyspeck's `AJRIPQN`;
+   `KeplerSample/Rvfxzbu.lean`, `KeplerSample/Ajripqn1.lean`, `KeplerSample/Ajripqn.lean`). The
+   statements `RVFXZBU1`, `RVFXZBU2` of Flyspeck's `pack_concl.hl` are not proved in that form,
+   here or in Flyspeck.
 
 ## The skeleton
 
@@ -550,6 +555,9 @@ what a later file proves.
 | `KeplerSample/Sltstlo2.lean` | `packing/SLTSTLO.hl` (`SLTSTLO2`), by another proof | First half, stage 13. **`SLTSTLO2`**: off a null set, a point of the Rogers simplex of a list of `barV V 3` is in exactly one cell `mcell i V ul`, `i ≤ 4`. The null set is the sphere of radius `√2` about the first point, the surface of the cone at the first point towards the second, and the plane through the first two points and `mxi V ul`. With `rcone_surface_null`, `convex_rconeGe`, `rcone_ball`, `tetra_ball`, `plane_sep`, `plane_null`, `rogers_split`, `mxi_facts`, `barV_ne`. |
 | `KeplerSample/Yifvqdv.lean` | `packing/YIFVQDV.hl`, by another proof | First half, stage 14. A rearrangement `left_action_list p ul` is here a list `vl` with `vl.Perm ul`. **`YIFVQDV`**: a rearrangement of a list of `barV V k` with `hl ul < √2` is in `barV V k`, with the same `hl` and the same `omega_list`. More generally `barV_of_sub`: a list without repetition of points of such a list is in `barV`. With `near_cc`, `voronoi_span`, `voronoi_dm` (near a circumcenter of radius less than `√2`, the Voronoi cell of the list is the set of the points at equal distances from its points), `BarV.dm_eq`, `BarV.nodup` (the points are affinely independent). |
 | `KeplerSample/Wqprrdy.lean` | `packing/WQPRRDY.hl`, `packing/KSOQKWL.hl`, by other proofs | First half, stage 14. **`WQPRRDY`**: the convex hull of a list of `barV V k` with `hl ul < √2` is the union of the Rogers simplices of its rearrangements. **`KSOQKWL`**: a rearrangement with the same Rogers simplex is the list itself; more generally `rogers_inj`: two lists of `barV V k` with circumradii less than `√2` and the same Rogers simplex are equal. With `exit_face`, `omega_cc`, `face_of_bis`. |
+| `KeplerSample/Rvfxzbu.lean` | `packing/RVFXZBU.hl`, by another proof | First half, stage 15. **`RVFXZBU`**: for a list `ul` of `barV V 3` and a list `vl` with `(vl.take i).Perm (ul.take i)` and `vl.drop i = ul.drop i`, `mcell i V vl = mcell i V ul`. With explicit forms of `mxi`, `mcell2`, `mcell3` (`mxi_explicit`, `mcell2_explicit`, `mcell3_explicit`) and `mcell2_swap`, `mcell3_perm`, `om2_perm`. |
+| `KeplerSample/Ajripqn1.lean` | towards `packing/AJRIPQN.hl`, by another proof | First half, stage 15. **`mcell_sub_rogers`**: a point of `mcell i V ul`, `i ≤ 4`, is in the Rogers simplex of a rearrangement `vl` of `ul` in `barV V 3` with `mcell i V vl = mcell i V ul`. With `mcell2_sub_rogers` (a point of `mcell2 V ul` that is not nearer to the second point than to the first is in `rogers V ul`), `barV_rearr`, `om1_mid`, `closestPoint_inner`, `mem_affGe_four`. |
+| `KeplerSample/Ajripqn.lean` | `packing/AJRIPQN.hl`, by another proof | First half, stage 15. **`AJRIPQN`**: for `ul`, `vl` in `barV V 3` and `i, j ≤ 4`, if `mcell i V ul ∩ mcell j V vl` is not a null set then `i = j` and `mcell i V ul = mcell j V vl`. With `mcell_eq_of_faces` (two lists of `barV V 3` with the same first point and the same Voronoi faces have the same cells), `plane_eq`, `last_eq`; uses `DUUNHOR_faces` of `KeplerSample/Duunhor.lean`. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
