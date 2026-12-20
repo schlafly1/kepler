@@ -196,6 +196,13 @@ What is not in Lean yet:
    (`four_cell_weight`), where `wt3` and `wt6` count the critical distances.  This is the
    form of the weight in the nonlinear inequalities.  No new clause of `Oxl.RealModel`
    is proved in this stage; 25 of the 33 are still open.
+   Stage 40: the clause `cell3_008`.  For a 3-cell at a critical edge,
+   `0.008 * dihX ≤` its term (`three_cell_008`), from the inequality of three real
+   variables `cell3_008` (records `QZECFIC wt1`, `QZECFIC wt2 A`, `CIHTIUM`) and the form
+   of `gammaX`, `dihX` and the weight of a 3-cell (`three_cell_data`,
+   `three_cell_weight`); with the 2-cells this gives the clause for a block without a
+   4-cell (`LeafEnum.cc_cell3_008`).  Of the 33 clauses of `Oxl.RealModel`, 9 are proved
+   for `LeafEnum.cc`; the other 24 are not, so `EdgeModel_concl` is still open.
 
 ## The skeleton
 
@@ -729,6 +736,8 @@ what a later file proves.
 | `KeplerSample/LeafEta.lean` | `RADV_ETAY`, `EDGE_LE_2RAD`, `JSPEVYT_EXPLICIT`, `real_periodic_data`, the clause `eta_small` of `cc_bool_model_data` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 37. `circum_alg`, `eta_y_swap23`, **`leaf_eta`** (`hl` of a leaf is `eta_y` of the three distances, and the distances are at most `2 hl`), **`leaf_eta_small`** (from the record `JSPEVYT`), `LeafEnum.cc_eta_small`, `cc_per_azim`, `cc_per_gg`, `cc_per_gg3a`, `cc_per_gg3b`. |
 | `KeplerSample/EdgeQy.lean` | `real_model_3a`, `real_model_3b`, `real_model_cell23`, `EDGE_IMP_K23` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 38. `LeafEnum.block_term_nonneg` (in a block without a 4-cell the terms are not negative), `cellA_term`, `cellB_term`, **`cc_g3a_nonneg`**, **`cc_g3b_nonneg`**, **`cc_cell23`** (three clauses of `Oxl.RealModel`). |
 | `KeplerSample/CritWeight.lean` | `MCELL2_CRITICAL_WEIGHT1`, `MCELL3_EDGE_EXPLICIT`, `MCELL3_CRITICAL_WEIGHT`, `MCELL4_EDGE_EXPLICIT`, `critical_weight_wtcount6_y` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 39. `critY`, `wt3`, `wt6` (Flyspeck `critical_edge_y`, `wtcount3_y`, `wtcount6_y`), `VX_form` (the points of `V` in a cell), `critEdge_iff`, `edgeX_of_two`, `edgeX_of_three`, `edgeX_of_four`, **`two_cell_weight`**, **`three_cell_weight`**, **`four_cell_weight`** (the critical weight of a cell from its distances). |
+| `KeplerSample/Cell3Real.lean` | `cell3_008_from_ineq_thm`, `undiv_gamma3_nn` (`nonlinear/merge_ineq.hl`) | First half, stage 40. `critY_box`, `no_eta`, `cell3_core`, `cell3_div`, **`cell3_008`** (`0.008 * dih_y a b √2 √2 √2 c ≤ gamma3f a b c √2 lmfun / wt3 a b c` for a critical `a`, from the records `QZECFIC wt1`, `QZECFIC wt2 A`, `CIHTIUM`). |
+| `KeplerSample/Cell3Edge.lean` | `MCELL3_DIHX`, `MCELL3_DOMAIN`, `MCELL3_008`, `CC_2_PROPS`, `real_model_008` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 40. **`three_cell_data`** (`gammaX`, `dihX` and the distances of a 3-cell at an edge), **`three_cell_008`**, `LeafEnum.block_term_008`, **`LeafEnum.cc_cell3_008`** (the clause `cell3_008` of `Oxl.RealModel`). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
