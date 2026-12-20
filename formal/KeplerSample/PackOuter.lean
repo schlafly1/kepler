@@ -27,7 +27,8 @@ def NegligibleFun0 (f : Space → ℝ) (S : Set Space) : Prop :=
 def FccCompatible (f : Space → ℝ) (S : Set Space) : Prop :=
   ∀ v ∈ S, √32 ≤ vol (voronoiOpen S v) + f v
 
-/-- `Pack_defs.lmfun_inequality`; `hl [u; v]` is `dist u v / 2`. -/
+/-- `Pack_defs.lmfun_inequality`; `hl [u; v]` is `dist u v / 2` (`hl_pair`, in
+`Upfzbzm.lean`). -/
 def LmfunInequality (V : Set Space) : Prop :=
   ∀ u ∈ V, ∑ᶠ v ∈ {v | v ∈ V ∧ u ≠ v ∧ dist u v ≤ 2 * h0}, lmfun (dist u v / 2) ≤ 12
 
@@ -159,7 +160,7 @@ theorem annulus_of {V : Set Space} (hP : Packing V) {u : Space} (hu : u ∈ V)
 
 /-- The conclusion of `UPFZBZM`, with the cell cluster inequality (`OXLZLEZ`) and `TSKAJXY`:
 a saturated packing with the inequality of `lmfun` has a negligible FCC-compatible function.
-**Not proved.** -/
+Reduced in `Upfzbzm.lean` (`marchal_of`) to seven statements that are not proved. -/
 def MarchalConclusion : Prop :=
   ∀ V : Set Space, Packing V → Saturated V → LmfunInequality V →
     ∃ G : Space → ℝ, NegligibleFun0 G V ∧ FccCompatible G V

@@ -15,27 +15,14 @@ The proof is not Flyspeck's (`Rogers.hl`, lines 3141-7925).  It uses:
   `dist w c ^ 2 + R ^ 2 >= 4` (`far_of_not_mem`, Flyspeck's [XYOFCGX]);
 * Pythagoras.
 -/
-import Kepler.Statement
+import KeplerSample.Rogers
 
 namespace Kepler.Sample.Xnhpwab
 open Set Metric
 
 /-! ### Definitions (`general/sphere.hl`, `packing/pack_defs.hl`) -/
 
-def voronoiClosed (S : Set Space) (v : Space) : Set Space := {x | ∀ w ∈ S, dist x v ≤ dist x w}
-
-def voronoiSet (V W : Set Space) : Set Space := ⋂ v ∈ W, voronoiClosed V v
-
-def voronoiList (V : Set Space) (wl : List Space) : Set Space := voronoiSet V {v | v ∈ wl}
-
-noncomputable def affDim (s : Set Space) : ℤ := by
-  classical exact if s = ∅ then -1 else (Module.finrank ℝ (vectorSpan ℝ s) : ℤ)
-
-def VoronoiNondg (V : Set Space) (ul : List Space) : Prop :=
-  ul.length < 5 ∧ {v | v ∈ ul} ⊆ V ∧ affDim (voronoiList V ul) + ul.length = 4
-
-def BarV (V : Set Space) (k : ℕ) (ul : List Space) : Prop :=
-  ul.length = k + 1 ∧ ∀ vl : List Space, vl <+: ul → 0 < vl.length → VoronoiNondg V vl
+-- `voronoiClosed`, `voronoiSet`, `voronoiList`, `affDim`, `VoronoiNondg`, `BarV` are in `Rogers.lean`.
 
 noncomputable def truncateSimplex {α : Type*} (j : ℕ) (ul : List α) : List α :=
   Classical.epsilon fun vl : List α => vl.length = j + 1 ∧ vl <+: ul

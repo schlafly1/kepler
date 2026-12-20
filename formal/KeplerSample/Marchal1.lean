@@ -66,7 +66,7 @@ theorem OMEGA_LIST_TRUNCATE_2 (V : Set Space) (u0 u1 u2 u3 : Space) :
   rw [(TRUNCATE_SIMPLEX_EXPLICIT_1 u0 u1 u2 u3).2.2, (TRUNCATE_SIMPLEX_EXPLICIT_1 u0 u1 u2 u3).2.1,
     (TRUNCATE_SIMPLEX_EXPLICIT_2 u0 u1 u2 u3).1, (TRUNCATE_SIMPLEX_EXPLICIT_2 u0 u1 u2 u3).2]
 
-theorem _root_.Kepler.Sample.Xnhpwab.BarV.of_prefix {V : Set Space} {k r : ℕ} {ul vl : List Space} (h : BarV V k ul)
+theorem _root_.Kepler.Sample.BarV.of_prefix {V : Set Space} {k r : ℕ} {ul vl : List Space} (h : BarV V k ul)
     (hp : vl <+: ul) (hl : vl.length = r + 1) : BarV V r vl :=
   ⟨hl, fun wl hw hpos => h.2 wl (hw.trans hp) hpos⟩
 
