@@ -147,6 +147,12 @@ What is not in Lean yet:
    the end of another (`arc_leaf_pos`, `arc_leaf_neg`); different leaves have different
    angles (`az_leaf_inj`).  Not proved yet: the sorted list of the leaves with the blocks
    of cells between them, and the estimates for the 3-cells and 4-cells.
+   Stage 33: the leaves of the 4-cells at an edge in cyclic order.  They are a finite
+   set, listed by a function of period `n` in the order of the azimuth angle
+   (`exists_leafEnum`); a 4-cell at the edge has positive volume (`four_cell_ok`), and the
+   4-cell that begins at one leaf of the list ends at the next (`LeafEnum.four_next`).
+   Not proved yet: the blocks of cells between consecutive leaves with their sums, and the
+   estimates for the 3-cells and 4-cells.
 
 ## The skeleton
 
@@ -673,6 +679,7 @@ what a later file proves.
 | `KeplerSample/LeafSide.lean` | `cc_uh`, `cc_cell`, `K4_CHI_MSB_POS`, `MXI_BETWEEN`, `CC_CELL_NOT_NULLSET` (`packing/leaf_cell.hl`), with other proofs | First half, stage 30. `localWedge_not_null`, `cross_mem_orth`, `cross_ne_zero_of_cc`, and **`leaf_side`**: a leaf `[u, v, w]` has on each side of its plane a 3-cell or a 4-cell `mcell k V [u, v, w, d]` of positive volume, whose wedge at the edge `{u, v}` begins at the half plane of `w` and lies on that side. |
 | `KeplerSample/EdgeOrient.lean` | `MCELL_AVOID_LEAVES`, `MCELL_WEDGE_UNIQUE`, `WEDGE_UNIQUE_CC_CELL` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 31. `OWedge` (an oriented wedge of a cell), `localWedge_swap`, `localWedge_wedgeC`, `edge_cell_oriented` (a cell at an edge has an oriented wedge, with `dihX` the azimuth angle), `owedge_start`, **`owedge_eq_of_start`** (a cell whose wedge begins in the wedge of another cell, not at its end, is that cell), `leaf_cell_pos`, `leaf_cell_neg`, **`leaf_not_inside`** (the half plane of a leaf is not inside the wedge of a cell). |
 | `KeplerSample/EdgeArcs.lean` | `MCELL_IN_WEDGE`, `LEAF_RANK_AZIM_INJ`, `CC_CELL_SUBSET_WEDGE` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 32. `EC` (the cells at an edge), `az`, `startAz`, `dihX_of_localWedge`, `dihX_of_owedge`, `arc_data`, **`arc_bounds`** (the cell is the interval from `startAz` to `startAz + dihX` in `[0, 2π]`), **`arc_unique`** (a cell whose interval begins in the interval of another cell is that cell), **`arc_leaf`** (the angle of a leaf is not inside an interval), `arc_leaf_pos`, `arc_leaf_neg`, **`az_leaf_inj`** (different leaves have different angles). |
+| `KeplerSample/LeafEnum.lean` | `s_leaf`, `leaf_rank`, `LEAF_RANKING_LEMMA`, `S_LEAF_FINITE`, `MCELL4_FULL_WEDGE` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 33. `sLeaves` (the leaves of the 4-cells at an edge), `sLeaves_finite`, `sLeaf_other`, `four_cell_triple`, **`four_cell_ok`** (a 4-cell at an edge has positive volume), `four_cell_arc`, `exists_cyclic_enum`, `LeafEnum` (the leaves in the order of the azimuth angle, with period `n`), **`exists_leafEnum`**, `LeafEnum.between`, `LeafEnum.two_le`, **`LeafEnum.four_next`** (the 4-cell that begins at a leaf ends at the next leaf). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
