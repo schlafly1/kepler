@@ -233,6 +233,9 @@ What is not in Lean yet:
    Stage 48: the clauses `gaz9` and `azim2`.  25 of the 33 clauses of `Oxl.RealModel`
    are proved for `LeafEnum.cc`; the other 8 (`ox3q1h`, `quqy`, `quqy'`, `ztg4`,
    `gamma10`, `gamma11`, `gamma8`, `gamma8b`) are not, so `EdgeModel_concl` is still open.
+   Stage 49: the clauses `gamma8` and `gamma8b`.  27 of the 33 clauses of `Oxl.RealModel`
+   are proved for `LeafEnum.cc`; the other 6 (`ox3q1h`, `quqy`, `quqy'`, `ztg4`,
+   `gamma10`, `gamma11`) are not, so `EdgeModel_concl` is still open.
 
 ## The skeleton
 
@@ -778,6 +781,7 @@ what a later file proves.
 | `KeplerSample/Quarter.lean` | `GG_MCELL_QUARTER`, `real_model_gamma_qu`, `real_model_fhbv2`, `real_model_fhbv2_sym`, `real_model_azim1`, `real_model_gaz4`, `real_model_gaz6` (`packing/OXLZLEZ3.hl`); the symmetry of `gamma4fgcy` replaced by the cell with its points in the other order | First half, stage 46. `wt3_zero`, `quarter_eval`, `LeafEnum.four_swap`, `qu_unpack`, `qu_data`, **`LeafEnum.cc_gamma_qu`**, **`cc_azim1`**, **`cc_gaz4`**, **`cc_gaz6`**, **`cc_fhbv2`**, **`cc_fhbv2'`** (six clauses of `Oxl.RealModel`, from the inequalities `BIXPCGW 9455898160`, `QITNPEA 5653753305`, `QITNPEA 6206775865`, `QITNPEA 3848804089`, `FHBVYXZv2 a`). |
 | `KeplerSample/FourQx.lean` | `quarter_norm2hh`, `gamma_qx`, `g_qxd` (`nonlinear/merge_ineq.hl`); `real_model_gamma_qx`, `real_model_g_qxd` (`packing/OXLZLEZ3.hl`) | First half, stage 47. `wt6_pos`, `quarter_norm2hh`, **`gamma_qx_real`**, `dih_y_s2`, `dih_y_s3`, `wt6_one`, **`g_qxd_real`** (inequalities of six real numbers, from `GLFVCVK4 2477216213`, `GLFVCVK4a 8328676778`, `BIXPCGW 7080972881 a2`, `BIXPCGW 1738910218 a2`, `BIXPCGW 7274157868 a`), `LeafEnum.four_real`, `qx_unpack`, **`LeafEnum.cc_gamma_qx`**, **`LeafEnum.cc_g_qxd`** (two clauses of `Oxl.RealModel`). |
 | `KeplerSample/FourQx2.lean` | `beta_bumpA_lb1`, `gamma_wt` (`nonlinear/merge_ineq.hl`); `gamma4fgcy_POS`, `real_model_gaz9`, `real_model_azim2` (`packing/OXLZLEZ3.hl`) | First half, stage 48. `bump_nonneg_crit`, `gamma4_pos`, **`gaz9_real`**, **`azim2_real`** (inequalities of six real numbers, from `GLFVCVK4 2477216213`, `QITNPEA 2134082733`, `QITNPEA 9939613598`), **`LeafEnum.cc_gaz9`**, **`LeafEnum.cc_azim2`** (two clauses of `Oxl.RealModel`). |
+| `KeplerSample/FourQx3.lean` | `QITNPEA_9063653052_weak` (`nonlinear/merge_ineq.hl`); `leaf_CIHTIUM`, `real_model_gamma8`, `real_model_gamma8b` (`packing/OXLZLEZ3.hl`) | First half, stage 49. **`qitnpea_weak`** (from the six records `QITNPEA1 i j 9063653052 A`), `rad2_x_s2`, `wt6_s1`, `wt6_s2`, `g8_core`, `g8b_core`, **`leaf_cihtium`** (a leaf at a critical edge has a short edge; record `CIHTIUM`), `LeafEnum.four_delta`, **`LeafEnum.cc_gamma8`**, **`LeafEnum.cc_gamma8b`** (two clauses of `Oxl.RealModel`). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
