@@ -10,7 +10,8 @@ rearrangement of the list, with the same cell (towards `packing/AJRIPQN.hl`).
 * `barV_rearr`: the list with its first `i` points rearranged is in `barV V 3`, when the first
   `i` points have a circumradius less than `√2`;
 * `mcell_sub_rogers`: a point of `mcell i V ul`, `i ≤ 4`, is in `rogers V vl` for a
-  rearrangement `vl` of `ul` in `barV V 3` with `mcell i V vl = mcell i V ul`.
+  rearrangement `vl` of `ul` in `barV V 3` with `mcell i V vl = mcell i V ul`, that rearranges
+  the first `i` points.
 The proofs are not Flyspeck's.
 -/
 import KeplerSample.Rvfxzbu
@@ -412,7 +413,7 @@ cell. -/
 theorem mcell_sub_rogers {V : Set Space} (hP : Packing V) {ul : List Space} (hb : BarV V 3 ul)
     {i : ℕ} (hi : i ≤ 4) {x : Space} (hx : x ∈ mcell i V ul) :
     ∃ vl : List Space, vl.Perm ul ∧ BarV V 3 vl ∧ mcell i V vl = mcell i V ul ∧
-      x ∈ rogers V vl := by
+      x ∈ rogers V vl ∧ (vl.take i).Perm (ul.take i) := by
   obtain ⟨u0, u1, u2, u3, rfl⟩ := Marchal1.BARV_3_EXPLICIT V ul hb
   have hm0 : ∀ l : List Space, mcell 0 V l = mcell0 V l := fun l => by simp [mcell]
   have hm1 : ∀ l : List Space, mcell 1 V l = mcell1 V l := fun l => by simp [mcell]
@@ -420,12 +421,12 @@ theorem mcell_sub_rogers {V : Set Space} (hP : Packing V) {ul : List Space} (hb 
   have hm3 : ∀ l : List Space, mcell 3 V l = mcell3 V l := fun l => by simp [mcell]
   interval_cases i
   · rw [hm0] at hx
-    exact ⟨_, List.Perm.refl _, hb, rfl, hx.1⟩
+    exact ⟨_, List.Perm.refl _, hb, rfl, hx.1, List.Perm.refl _⟩
   · rw [hm1] at hx
     unfold mcell1 at hx
     by_cases hc : √2 ≤ hl [u0, u1, u2, u3]
     · rw [if_pos hc] at hx
-      exact ⟨_, List.Perm.refl _, hb, rfl, hx.1.1⟩
+      exact ⟨_, List.Perm.refl _, hb, rfl, hx.1.1, List.Perm.refl _⟩
     · rw [if_neg hc] at hx
       exact hx.elim
   · rw [hm2] at hx
@@ -434,12 +435,13 @@ theorem mcell_sub_rogers {V : Set Space} (hP : Packing V) {ul : List Space} (hb 
       rw [mcell2_explicit, if_neg (fun h => hc h.1)] at hx
       exact hx
     rcases le_total (dist x u0) (dist x u1) with h | h
-    · exact ⟨_, List.Perm.refl _, hb, rfl, mcell2_sub_rogers hP hb hx h⟩
+    · exact ⟨_, List.Perm.refl _, hb, rfl, mcell2_sub_rogers hP hb hx h, List.Perm.refl _⟩
     · have hbsw : BarV V 3 [u1, u0, u2, u3] :=
         barV_rearr hP hb (i := 2) (by norm_num) (show hl [u0, u1] < √2 from hc)
           (show [u1, u0].Perm [u0, u1] from List.Perm.swap u0 u1 []) rfl
       have e := mcell2_swap hP hb
-      refine ⟨[u1, u0, u2, u3], List.Perm.swap u0 u1 [u2, u3], hbsw, by rw [hm2, hm2, e], ?_⟩
+      refine ⟨[u1, u0, u2, u3], List.Perm.swap u0 u1 [u2, u3], hbsw, by rw [hm2, hm2, e], ?_,
+        (show [u1, u0].Perm [u0, u1] from List.Perm.swap u0 u1 [])⟩
       rw [← e] at hx
       exact mcell2_sub_rogers hP hbsw hx h
   · rw [hm3, mcell3_explicit] at hx
@@ -459,7 +461,8 @@ theorem mcell_sub_rogers {V : Set Space} (hP : Packing V) {ul : List Space} (hb 
       barV_rearr hP hb (i := 3) (by norm_num) (show hl [u0, u1, u2] < √2 from hc.1)
         (show [a, b, c].Perm [u0, u1, u2] from hpw) rfl
     refine ⟨[a, b, c, u3], hpw.append_right [u3], hbv, by
-      rw [hm3, hm3]; exact mcell3_perm hP hb hpw, ?_⟩
+      rw [hm3, hm3]; exact mcell3_perm hP hb hpw, ?_,
+      (show [a, b, c].Perm [u0, u1, u2] from hpw)⟩
     rw [rogers_explicit]
     have hcv := convex_convexHull ℝ
       ({a, om1 V a b, om2 V a b c, om3 V a b c u3} : Set Space)
@@ -498,7 +501,10 @@ theorem mcell_sub_rogers {V : Set Space} (hP : Packing V) {ul : List Space} (hb 
       exact hx.elim
     rw [if_pos hh] at hx
     obtain ⟨vl, hp, hxr⟩ := rogers_cover hP 3 _ hb hh x hx
-    refine ⟨vl, hp, (YIFVQDV hP hb hh hp).1, ?_, hxr⟩
+    refine ⟨vl, hp, (YIFVQDV hP hb hh hp).1, ?_, hxr, by
+      rw [List.take_of_length_le (by rw [hp.length_eq]; simp),
+        List.take_of_length_le (by simp)]
+      exact hp⟩
     rw [mcell_ge_four le_rfl V _, mcell_ge_four le_rfl V _]
     unfold mcell4
     rw [hl_congr fun v => hp.mem_iff,

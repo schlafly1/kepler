@@ -254,8 +254,8 @@ theorem AJRIPQN {V : Set Space} (hP : Packing V) {ul vl : List Space} (hu : BarV
         ⋃ l' ∈ {l : List Space | l.Perm vl ∧ BarV V 3 l ∧ mcell j V l = mcell j V vl},
           (rogers V l ∩ rogers V l') ∩ (mcell i V ul ∩ mcell j V vl) := by
     rintro x ⟨hx, hx'⟩
-    obtain ⟨l, hpl, hbl, hel, hxl⟩ := mcell_sub_rogers hP hu hi hx
-    obtain ⟨l', hpl', hbl', hel', hxl'⟩ := mcell_sub_rogers hP hv hj hx'
+    obtain ⟨l, hpl, hbl, hel, hxl, -⟩ := mcell_sub_rogers hP hu hi hx
+    obtain ⟨l', hpl', hbl', hel', hxl', -⟩ := mcell_sub_rogers hP hv hj hx'
     simp only [mem_iUnion, mem_setOf_eq, exists_prop]
     exact ⟨l, ⟨hpl, hbl, hel⟩, l', ⟨hpl', hbl', hel'⟩, ⟨hxl, hxl'⟩, hx, hx'⟩
   obtain ⟨l, hl, l', hl', hT⟩ :

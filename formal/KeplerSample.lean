@@ -259,3 +259,6 @@ import KeplerSample.Rvfxzbu
 import KeplerSample.Ajripqn1
 import KeplerSample.Ajripqn
 import KeplerSample.Kizhltl1
+import KeplerSample.Kizhltl2a
+import KeplerSample.Kizhltl2b
+import KeplerSample.Kizhltl2
