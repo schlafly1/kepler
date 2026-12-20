@@ -4,13 +4,18 @@
 Port of formal_lp/glpk/lpproc.ml (face branching, all graphs) and hard_lp.ml (triangle / node / edge
 splits chosen from the LP solution, and two deductions), and the floating-point LP solve (HiGHS)
 that drives the search and supplies the dual vector of a leaf.
+The floating-point solve goes through realfp.lp_solve (realfp's in-process LP solve, which calls
+HiGHS through scipy), which is functionally equivalent to the previous direct call of
+scipy.optimize.linprog.
 A node is branched further when max sum ln > 11.9999 (lpproc.is_feas); otherwise it is a leaf:
 an LP that is infeasible together with `main` (sum ln >= 12).
 """
-import math, copy
+import math, copy, os, sys
 import numpy as np
-from scipy.optimize import linprog
+# realfp from the checkout named by $REALFP (as lprun.py finds realfp_lp there), unless installed
+sys.path.append(os.path.join(os.environ.get('REALFP') or os.path.expanduser('~/realfp'), 'python', 'src'))
 from scipy.sparse import csr_matrix
+from realfp import lp_solve
 import lpgen
 from lpgen import BB, rotations
 
@@ -187,12 +192,12 @@ def solve(cols, rows):
             for j, v in rows[k][3].items(): ri.append(t); ci.append(j); vv.append(v)
         return idx, csr_matrix((vv, (ri, ci)), shape=(len(idx), n)), np.array([rows[k][2] for k in idx])
     iu, Au, bu = mat('le'); ie, Ae, be = mat('eq')
-    res = linprog(c, A_ub=Au, b_ub=bu, A_eq=Ae, b_eq=be, bounds=[(lo, hi) for _, lo, hi in cols], method='highs')
-    if res.status == 2: return 'infeasible', None, None, None
-    if res.status != 0: return 'error %d' % res.status, None, None, None
+    res = lp_solve(c, A_ub=Au, b_ub=bu, A_eq=Ae, b_eq=be, bounds=[(lo, hi) for _, lo, hi in cols], sense='min')
+    if res.status == 'infeasible': return 'infeasible', None, None, None
+    if res.status != 'optimal': return 'error %s' % res.status, None, None, None
     y = [0.0] * len(rows)
-    for t, k in enumerate(iu): y[k] = max(0.0, -float(res.ineqlin.marginals[t]))
-    for t, k in enumerate(ie): y[k] = -float(res.eqlin.marginals[t])
+    for t, k in enumerate(iu): y[k] = max(0.0, float(res.y_ub[t]))
+    for t, k in enumerate(ie): y[k] = float(res.y_eq[t])
     y[main[0]] = 1.0
     sol = {cols[j][0]: float(res.x[j]) for j in range(n)}
-    return 'optimal', -res.fun, sol, y
+    return 'optimal', -res.value, sol, y
