@@ -161,6 +161,15 @@ What is not in Lean yet:
    3-cells at the two ends of a block without a 4-cell, the data of the model
    (`Oxl.CC`) with its `BoolModel`, `BoolPrep` and `RealModel` clauses, and the estimates
    for the 3-cells and 4-cells.
+   Stage 35: the data of the model.  Each block has a first cell at the leaf `f i` and a
+   last cell at the leaf `f (i + 1)` (`cellA_form`, `cellB_form`), which in a block
+   without a 4-cell are two different 3-cells; of two consecutive blocks, one has a
+   4-cell (`four_or`).  `LeafEnum.cc` is the data `Oxl.CC`; `BoolPrep` holds for it
+   (`cc_boolPrep`), `BoolModel` holds but for the clause `eta_small`, which is a
+   hypothesis of `cc_boolModel`; the angles add up to `2π` (`cc_sum_azim`) and the sum of
+   the model is the sum over the cells at the edge (`cc_sum_gg`).  Not proved yet: the
+   clause `eta_small`, the clauses of `RealModel` other than the sum of the angles (the
+   estimates for the 3-cells and 4-cells), and the case of an edge with no 4-cell.
 
 ## The skeleton
 
@@ -689,6 +698,7 @@ what a later file proves.
 | `KeplerSample/EdgeArcs.lean` | `MCELL_IN_WEDGE`, `LEAF_RANK_AZIM_INJ`, `CC_CELL_SUBSET_WEDGE` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 32. `EC` (the cells at an edge), `az`, `startAz`, `dihX_of_localWedge`, `dihX_of_owedge`, `arc_data`, **`arc_bounds`** (the cell is the interval from `startAz` to `startAz + dihX` in `[0, 2π]`), **`arc_unique`** (a cell whose interval begins in the interval of another cell is that cell), **`arc_leaf`** (the angle of a leaf is not inside an interval), `arc_leaf_pos`, `arc_leaf_neg`, **`az_leaf_inj`** (different leaves have different angles). |
 | `KeplerSample/LeafEnum.lean` | `s_leaf`, `leaf_rank`, `LEAF_RANKING_LEMMA`, `S_LEAF_FINITE`, `MCELL4_FULL_WEDGE` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 33. `sLeaves` (the leaves of the 4-cells at an edge), `sLeaves_finite`, `sLeaf_other`, `four_cell_triple`, **`four_cell_ok`** (a 4-cell at an edge has positive volume), `four_cell_arc`, `exists_cyclic_enum`, `LeafEnum` (the leaves in the order of the azimuth angle, with period `n`), **`exists_leafEnum`**, `LeafEnum.between`, `LeafEnum.two_le`, **`LeafEnum.four_next`** (the 4-cell that begins at a leaf ends at the next leaf). |
 | `KeplerSample/EdgeBlocks.lean` | `azim_mcell`, `gg_mcell`, `SUM_AZIM_MCELL`, `SUM_GG_MCELL`, `AZIM_MCELL_FOUR` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 34. `leaf_hl_edge`, `pack_le`, `tiling_block` (intervals of the line), `four_cell_swap`, `LeafEnum.block` (the cells between two consecutive leaves), **`LeafEnum.block_sum`** (their angles add up to the angle between the leaves), `LeafEnum.block_cover`, `LeafEnum.block_idx`, **`LeafEnum.block_sum_all`** (a sum over the cells at the edge is the sum over the blocks), **`LeafEnum.four_block`** (a block with a 4-cell has no other cell). |
+| `KeplerSample/EdgeModel.lean` | `cc_data_v8`, `CC_BOOL_MODEL`, `CC_BOOL_PREP`, `real_model_periodic`, `real_model_sum_azim` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 35. `cterm`, `LeafEnum.starts_in_block`, `ends_in_block`, `first_cell`, `last_cell`, `four0`, **`four_or`** (of two consecutive blocks, one has a 4-cell), `cellA`, `cellB`, `cellA_form`, `cellB_form`, `cellA_three`, `cellB_three`, `cellA_ne_cellB`, **`LeafEnum.cc`** (the data `Oxl.CC` of the model), **`cc_boolPrep`**, `cc_boolModel` (with the clause `eta_small` as a hypothesis), **`cc_sum_azim`**, **`cc_sum_gg`**. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 

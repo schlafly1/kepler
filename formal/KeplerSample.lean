@@ -291,3 +291,4 @@ import KeplerSample.EdgeOrient
 import KeplerSample.EdgeArcs
 import KeplerSample.LeafEnum
 import KeplerSample.EdgeBlocks
+import KeplerSample.EdgeModel
