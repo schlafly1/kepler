@@ -262,3 +262,7 @@ import KeplerSample.Kizhltl1
 import KeplerSample.Kizhltl2a
 import KeplerSample.Kizhltl2b
 import KeplerSample.Kizhltl2
+import KeplerSample.Wedge
+import KeplerSample.Wedge2
+import KeplerSample.Kizhltl4a
+import KeplerSample.Kizhltl4

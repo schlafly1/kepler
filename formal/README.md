@@ -46,10 +46,11 @@ What is not in Lean yet:
    inequality of `lmfun` holds at every point has a negligible FCC-compatible function.
    `KeplerSample/Upfzbzm.lean` (with the definitions of Marchal's cells in
    `KeplerSample/PackDefs.lean`) reduces that to seven statements of the packing chapter.
-   Three are proved: `FiniteMcellSet_concl` (`KeplerSample/CellFinite.lean`), `KIZHLTL1_concl`
-   (`KeplerSample/Kizhltl1.lean`) and `KIZHLTL2_concl` (`KeplerSample/Kizhltl2.lean`). Four are
-   not: `KIZHLTL4_concl`, `SumGammaX_concl`, `OXLZLEZ_concl`
-   (the cell cluster inequality) and `TSKAJXY_concl`. `kepler_conjecture_of_four` has them as
+   Four are proved: `FiniteMcellSet_concl` (`KeplerSample/CellFinite.lean`), `KIZHLTL1_concl`
+   (`KeplerSample/Kizhltl1.lean`), `KIZHLTL2_concl` (`KeplerSample/Kizhltl2.lean`) and
+   `KIZHLTL4_concl` (`KeplerSample/Kizhltl4.lean`). Three are
+   not: `SumGammaX_concl`, `OXLZLEZ_concl`
+   (the cell cluster inequality) and `TSKAJXY_concl`. `kepler_conjecture_of_three` has them as
    its only hypotheses beside the nonlinear inequalities and the classification.
    Towards them, the Rogers simplices are shown to cover each Voronoi cell (`GLTVHUM`,
    `KeplerSample/Gltvhum.lean`) and to overlap in null sets (`DUUNHOR`, `rogers_inter_null`,
@@ -70,6 +71,11 @@ What is not in Lean yet:
    of the cells in the ball. The vertices `VX V X` of a cell that is not null are the points of
    the packing in the cell (`VX_eq`), a cell is a cone near each of them (`mcell_radial`), and
    the solid angles at a point add up to at least `4 π` (`sol_sum_ge`).
+   Stage 18: `KIZHLTL4`, the angles of the cells at their edges against the sums of `lmfun` at
+   the points of the packing. A cell is a wedge near the middle of an edge, so that its angle
+   `dihX` is a volume (`dihX_vol`); this gives that `dihX` is symmetric and does not depend on
+   the choice in `cell_params_d`, and that the angles at an edge add up to at most `2 π`
+   (`dihX_sum_le`).
 
 ## The skeleton
 
@@ -569,6 +575,10 @@ what a later file proves.
 | `KeplerSample/Kizhltl2a.lean` | towards `packing/KIZHLTL.hl` (`KIZHLTL2`), by another proof | First half, stage 17. **`VX_eq`**: `VX V X = V ∩ X` for a cell `X` that is not null, so that the vertices of a cell do not depend on the choice in `cell_params`. With `mcell_sub_voronoi` (a point of `mcell i V ul`, `1 ≤ i ≤ 4`, is in the closed Voronoi cell of one of the first `i` points), `mem_V_mcell`, `take_mem_mcell` (the first `i` points are in the cell), `mcell_diam` (two points of a cell are at a distance less than `8`). |
 | `KeplerSample/Kizhltl2b.lean` | towards `packing/KIZHLTL.hl` (`KIZHLTL2`), by another proof | First half, stage 17. **`mcell_radial`**: a cell that is not null is radial at each of its first `i` points, and **`sol_cell`**: its solid angle there is `3 vol (X ∩ ball u ε) / ε ^ 3` for every small `ε`. With `ConicAt` and `conic_rconeGe`, `conic_rconeGt`, `conic_affGe`, `mem_of_far_hull`, `radial_cone`, `radial_hull`, `mcell2_radial_head`. |
 | `KeplerSample/Kizhltl2.lean` | `packing/KIZHLTL.hl` (`KIZHLTL2`), by another proof | First half, stage 17. **`KIZHLTL2 : KIZHLTL2_concl`**, with the constant `- 6080 mm1`. `sol_sum_ge`: the solid angles at a point of the packing, of the cells that have the point, add up to at least `4 π` (the cells cover a ball at the point, by `GLTVHUM` and `SLTSTLO1`); `totalSolid_sum_ge`; `shell_count` (at most `760 r ^ 2` points of the packing in the ball of radius `r` and not in the ball of radius `r - 8`); `mm1_nonneg`. **`kepler_conjecture_of_four`**: the Kepler conjecture from the nonlinear inequalities, the classification and the four statements that are left. |
+| `KeplerSample/Wedge.lean` | towards `packing/KIZHLTL.hl` (`KIZHLTL4`), by another proof | First half, stage 18. **`vol_wedge`**: the volume of `aff_ge {u, v} {a, b}` in the ball of radius `ε` at a point of the line of `u` and `v` is `2 / 3 * dihV u v a b * ε ^ 3`, when the four points are not in a plane (from `mu_wedge` of `KeplerSample/Girard.lean`). With `affGe_add_line`, `triple_cramer`, `wedgeT`, `mem_affGe_iff_wedgeT`, `mu_wedgeT`, `dihV_origin`. |
+| `KeplerSample/Wedge2.lean` | towards `packing/KIZHLTL.hl` (`KIZHLTL4`), by another proof | First half, stage 18. **`mcell_wedge_vol`**: for a cell `mcell k V [u, v, c, d]`, `2 ≤ k ≤ 4`, that is not null, the volume of the cell in a small ball of radius `ε` at the middle of `u` and `v` is `2 / 3 * θ * ε ^ 3`, with `θ` the angle `dihu2`, `dihu3` or `dihu4`. With `affGe_null_of_triple`, `ball_mid_sub_rconeGe`, `hull_eq_wedge_near` (the convex hull of four points not in a plane is a wedge near the middle of two of them), `wedge_local_vol`. |
+| `KeplerSample/Kizhltl4a.lean` | towards `packing/KIZHLTL.hl` (`KIZHLTL4`), by another proof | First half, stage 18. **`dihX_vol`**: for a cell `X` that is not null and two points `u ≠ v` of the packing in `X`, the volume of `X` in a small ball at the middle of `u` and `v` is `2 / 3 * dihX V X u v * ε ^ 3`; so `dihX` does not depend on the choice in `cell_params_d`. **`dihX_symm`**, `dihX_nonneg`, and **`dihX_sum_le`**: the angles `dihX V X u v` of different cells with `u` and `v` add up to at most `2 π`. |
+| `KeplerSample/Kizhltl4.lean` | `packing/KIZHLTL.hl` (`KIZHLTL4`), by another proof | First half, stage 18. **`KIZHLTL4 : KIZHLTL4_concl`**, with the constant `0`. `pairFun_spec` (`pairFun t {u, v} = t u v` for a symmetric `t`), `tX`, `tX_symm`, `edgeSum_eq` (`edgeSum` as half a sum over the ordered pairs), `tX_sum_le`, `edgeSum_sum_le`. **`kepler_conjecture_of_three`**: the Kepler conjecture from the nonlinear inequalities, the classification and the three statements that are left. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
