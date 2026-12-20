@@ -275,3 +275,6 @@ import KeplerSample.Tskajxy4
 import KeplerSample.Gamma4A
 import KeplerSample.Gamma4B
 import KeplerSample.Tskajxy4b
+import KeplerSample.Tskajxy3
+import KeplerSample.Gamma3A
+import KeplerSample.Tskajxy3b

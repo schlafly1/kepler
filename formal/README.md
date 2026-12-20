@@ -88,11 +88,16 @@ What is not in Lean yet:
    not proved; it is there that the nonlinear inequalities are used).
    Stage 21: the volume, the solid angles and the dihedral angles of a tetrahedron from its
    six edges (`vol_tetra_y`, `sol_tetra_y`, `dihV_dih_y`), and with them `gammaX` of a 4-cell
-   as the function `gamma4fgcy` of the nonlinear inequalities (`gammaX_four_cell`). The
+   as the function `gamma4fgcy` of the nonlinear inequalities (`gammaX_four_cell`).
    Stage 22: the inequality for the 4-cells (`gammaX_four_nonneg`), from the nonlinear
    inequalities `TSKAJXY-*`: a 4-cell that is not null and has no critical edge has
    `gammaX ≥ 0`. So `TSKAJXY_concl` now follows from the statement for the 2-cells and the
    3-cells alone (`TSKAJXY_23`, not proved; `TSKAJXY_of_23`).
+   Stage 23: the 3-cells. `gammaX` of a 3-cell is the function `gamma3f` of the three edges
+   of its triangle (`gammaX_three_cell`), that function is `√Δ` times the function of the
+   nonlinear inequalities `QZECFIC` (`gamma3f_factor`), and so a 3-cell that is not null has
+   `gammaX ≥ 0` (`gammaX_three_nonneg`). `TSKAJXY_concl` now follows from the statement for
+   the 2-cells alone (`TSKAJXY_2`, not proved; `TSKAJXY_of_2`).
 
 ## The skeleton
 
@@ -605,6 +610,9 @@ what a later file proves.
 | `KeplerSample/Gamma4A.lean` | `nonlinear/merge_ineq.hl` (`sol_x_sol_euler_x`, `dih_x_dih_x_div_sqrtdelta_posbranch`, `gamma4fgcy_div_sqrtdelta`, `tsk_lemma1`) | First half, stage 22. **`euler_fs`**: Euler's formula for the solid angle of a simplex at a vertex, `dih + dih + dih - π = √Δ · sol_euler_x_div_sqrtdelta`. Flyspeck has it from a theorem of geometry (`EULER_TRIANGLE`); here it is an identity of arctangents (`arctan_sum_eq`) and two polynomial identities. `dih_pos_fs` (the dihedral angle as `√Δ · dih_x_div_sqrtdelta_posbranch`), and **`gamma4_two_long`**: `gamma4fgcy ≥ 0` for two opposite edges in `[2.8, √8]` and four edges in `[2, 2.01]`, from the inequalities `TSKAJXY-GXSABWC DIV`, `TSKAJXY-eulerA`, `TSKAJXY-delta_x4`. |
 | `KeplerSample/Gamma4B.lean` | `nonlinear/merge_ineq.hl` (`gamma4fgcy_sym12`, `gamma4fgcy_sym23`, `gamma4fgcy_sym03`, `REAL_WLOG_SIMPLEX`, `TSKAJXY_DERIVED4`) | First half, stage 22. The symmetries of `gamma4fgcy` (`gamma4_sym1` ... `gamma4_sym4`), `wlog6`, the cases of Flyspeck (`gamma4_ordered`, with the inequalities `TSKAJXY-RIBCYXU sharp`, `TSKAJXY-RIBCYXU sym`, `TSKAJXY-IYOUOBF sharp v2`, `TSKAJXY-IYOUOBF sym`, `TSKAJXY-WKGUESB sym`, `TSKAJXY-XLLIPLS`, `TSKAJXY-TADIAMB`), and **`gamma4_nonneg`**: `gamma4fgcy y1 ... y6 lmfun ≥ 0` for six edges in `[2, √8]`, none of them in `[2 hminus, 2 hplus]`, with `Δ > 0` and `rad2_x < 2`. |
 | `KeplerSample/Tskajxy4b.lean` | `packing/TSKAJXY2.hl` (the 4-cells in `TSKAJXY_034`), `GDRQXLG` | First half, stage 22. `tri_dual`, `rho_cross`, **`circum_rad2`** (the square of the circumradius of four points that are not in a plane is `rad2_x` of the squares of the distances), `lmfun_fly`, **`gammaX_four_nonneg`** (`TSKAJXY` for the 4-cells), the statement `TSKAJXY_23` for the 2-cells and the 3-cells (**not proved**), and `TSKAJXY_of_23 : (P_pack_nonlinear_non_ox3q1h → TSKAJXY_23) → TSKAJXY_concl`. |
+| `KeplerSample/Tskajxy3.lean` | `packing/TSKAJXY1.hl` (`gammaX_gamma3f`) | First half, stage 23. **`gammaX_three_cell`**: a 3-cell of `[u0, u1, u2, u3]` that is not null is the convex hull of `u0`, `u1`, `u2` and the point `mxi`, and `gammaX V X lmfun = gamma3f y4 y5 y6 sqrt2 lmfun` for the edges of the triangle; also `hl [u0, u1, u2] < √2 ≤ hl [u0, u1, u2, u3]` and `0 < Δ` for the simplex of the cell. |
+| `KeplerSample/Gamma3A.lean` | `nonlinear/merge_ineq.hl` (`gamma3f_gamma3f_x_div_sqrtdelta`, `gamma3f_x_dif_sqrtdelta_sym`, `REAL_WLOG_SIMPLEX_3d`, `cell3_from_ineq_thm`) | First half, stage 23. `D3`, `G3`, their symmetries, `sol3_eq`, `dih3_eq`, **`gamma3f_factor`** (`gamma3f = √Δ · gamma3f_x_div_sqrtdelta`), `G3_sorted` (the cases of `y6 ≤ y5 ≤ y4`, from the records `QZECFIC wt0`, `wt0 corner`, `wt0 sqrt8`, `wt1`, `wt2 A`, `CIHTIUM`, `CJFZZDW`), **`gamma3_nonneg`** (`cell3_from_ineq`: `0 ≤ gamma3f y4 y5 y6 sqrt2 lmfun` for edges in `[2, √8]` with `0 < Δ`). |
+| `KeplerSample/Tskajxy3b.lean` | `packing/TSKAJXY2.hl` (the 3-cells in `TSKAJXY_034`) | First half, stage 23. **`gammaX_three_nonneg`** (`TSKAJXY` for the 3-cells), the statement `TSKAJXY_2` for the 2-cells (**not proved**), and `TSKAJXY_of_2 : (P_pack_nonlinear_non_ox3q1h → TSKAJXY_2) → TSKAJXY_concl`. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
