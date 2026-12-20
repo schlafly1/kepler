@@ -82,6 +82,10 @@ What is not in Lean yet:
    in the clusters of its critical edges (the terms `beta_bump_v1` cancel in each cell); the
    clusters that are not in the ball have an edge near the sphere, and their terms are
    bounded below by a constant times `r ^ 2`.
+   Stage 20: `TSKAJXY` for the null cells, the 0-cells and the 1-cells
+   (`KeplerSample/Tskajxy1.lean`). `TSKAJXY_of_234` gives `TSKAJXY_statement` from the same
+   statement for the cells `mcell k V ul` with `2 ≤ k ≤ 4` that are not null (`TSKAJXY_234`,
+   not proved; it is there that the nonlinear inequalities are used).
 
 ## The skeleton
 
@@ -587,6 +591,7 @@ what a later file proves.
 | `KeplerSample/Kizhltl4.lean` | `packing/KIZHLTL.hl` (`KIZHLTL4`), by another proof | First half, stage 18. **`KIZHLTL4 : KIZHLTL4_concl`**, with the constant `0`. `pairFun_spec` (`pairFun t {u, v} = t u v` for a symmetric `t`), `tX`, `tX_symm`, `edgeSum_eq` (`edgeSum` as half a sum over the ordered pairs), `tX_sum_le`, `edgeSum_sum_le`. **`kepler_conjecture_of_three`**: the Kepler conjecture from the nonlinear inequalities, the classification and the three statements that are left. |
 | `KeplerSample/SumGammaA.lean` | towards `packing/sum_gamma.hl`, by another proof | First half, stage 19. `cell_verts` (a cell has at most four vertices), `sol_le`, `totalSolid_le`, **`gammaX_ge`** (`- 32 mm1 ≤ gammaX V X lmfun`), `bump_le`, `bump_ge`, `beta_ge`, **`beta_sum`** (the terms `beta_bump_v1 V e X` of the critical edges `e` of a cell cancel), `critF`, **`gamma_split`** (`gammaX` of a cell as its terms in the clusters of its critical edges), `term_ge`, `ball_count`, **`cells_at_count`** (the number of cells at a point of the packing is bounded). |
 | `KeplerSample/SumGamma.lean` | `packing/sum_gamma.hl` (`SUM_GAMMAX_LMFUN_ESTIMATE`), by another proof | First half, stage 19. **`SumGammaX : SumGammaX_concl`**: from the cell cluster inequality and `TSKAJXY`, the sum of `gammaX V X lmfun` over the cells in the ball of radius `r` is at least `c r ^ 2`. **`kepler_conjecture_of_two`**: the Kepler conjecture from the nonlinear inequalities, the classification, `OXLZLEZ_concl` and `TSKAJXY_concl`. |
+| `KeplerSample/Tskajxy1.lean` | `packing/TSKAJXY3.hl` (`GAMMAX_NULLSET`, `MCELL1_RADIAL`, `MCELL1_VOL`, `TSKAJXY_1`) | First half, stage 20. `gammaX_null`, `gammaX_zero_cell`, `radial_cone_conic`, **`mcell1_radial`** (a 1-cell is radial at its vertex with the radius `√2`), **`mcell1_sol`** (`sol u X = 3 vol X / √2 ^ 3`), `mm1_lt` (`mm1 < 7 / 5`), **`gammaX_one_cell`** (`gammaX ≥ 0` for a 1-cell), and **`TSKAJXY_of_234`**: `TSKAJXY_statement` from `TSKAJXY_234`, the statement for the cells with `2 ≤ k ≤ 4` that are not null (**not proved**). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
