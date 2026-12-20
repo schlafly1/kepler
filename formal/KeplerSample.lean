@@ -269,3 +269,6 @@ import KeplerSample.Kizhltl4
 import KeplerSample.SumGammaA
 import KeplerSample.SumGamma
 import KeplerSample.Tskajxy1
+import KeplerSample.TetraVol
+import KeplerSample.TetraSol
+import KeplerSample.Tskajxy4
