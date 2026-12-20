@@ -53,7 +53,9 @@ What is not in Lean yet:
    Towards them, the Rogers simplices are shown to cover each Voronoi cell (`GLTVHUM`,
    `KeplerSample/Gltvhum.lean`) and to overlap in null sets (`DUUNHOR`, `rogers_inter_null`,
    `KeplerSample/Duunhor.lean`). The Marchal cells of a list cover its Rogers simplex
-   (`SLTSTLO1`, `KeplerSample/Sltstlo.lean`); that they overlap in null sets is not proved.
+   (`SLTSTLO1`, `KeplerSample/Sltstlo.lean`), and off a null set
+   each point of the simplex is in exactly one of them (`SLTSTLO2`, `KeplerSample/Sltstlo2.lean`).
+   That the cells of different lists overlap in null sets (Flyspeck's `RVFXZBU`) is not proved.
 
 ## The skeleton
 
@@ -543,6 +545,7 @@ what a later file proves.
 | `KeplerSample/Gltvhum.lean` | `packing/Rogers.hl` (`GLTVHUM`) | First half, stage 11. **`GLTVHUM`**: a point is in the Voronoi cell of `u0` if and only if it is in the Rogers simplex of a list of `barV V 3` that begins with `u0`. With `finrank_voronoi_one` (the cell of a point has dimension 3) and `gltvhum_exists`. |
 | `KeplerSample/Duunhor.lean` | `packing/Rogers.hl` (`DUUNHOR`, `ROGERS_EXPLICIT`), by another proof | First half, stage 11. **`DUUNHOR`**: two Rogers simplices of lists of `barV V 3` that are not equal meet in a set of dimension at most 2; **`rogers_inter_null`**: that set has volume 0. With `dm` (the dimension of the affine hull), `cone_step`, `facet_step`, `rogers_explicit`, `tower`. |
 | `KeplerSample/Sltstlo.lean` | `packing/SLTSTLO.hl` (`SLTSTLO1`), `packing/EMNWUUS.hl` (`MXI_EXISTS`), `packing/Rogers.hl` (`XNHPWAB2`, `WAUFCHE1`), by other proofs | First half, stage 12. **`SLTSTLO1`**: a point of the Rogers simplex of a list of `barV V 3` is in `mcell i V ul` for some `i ≤ 4`. With `omegaListN_mem_convexHull` (when `hl ul < √2` the points `omega_list_n` are in the convex hulls of the initial parts), `hl_le_dist`, `mxi_mem` (`mxi` is on the segment from `ω2` to `ω3` at distance `√2` from the first point), `rcone_swap`, `convexHull_subset_affGe`, `segment_split`. |
+| `KeplerSample/Sltstlo2.lean` | `packing/SLTSTLO.hl` (`SLTSTLO2`), by another proof | First half, stage 13. **`SLTSTLO2`**: off a null set, a point of the Rogers simplex of a list of `barV V 3` is in exactly one cell `mcell i V ul`, `i ≤ 4`. The null set is the sphere of radius `√2` about the first point, the surface of the cone at the first point towards the second, and the plane through the first two points and `mxi V ul`. With `rcone_surface_null`, `convex_rconeGe`, `rcone_ball`, `tetra_ball`, `plane_sep`, `plane_null`, `rogers_split`, `mxi_facts`, `barV_ne`. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
