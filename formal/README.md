@@ -224,6 +224,9 @@ What is not in Lean yet:
    `u, v, f i, f (i + 1)` (`four_sum`, `four_angle`, `four_cell_domain`), and the
    clauses `gckb` and `azim_c4`.  15 of the 33 clauses of `Oxl.RealModel` are proved for
    `LeafEnum.cc`; the other 18 are not, so `EdgeModel_concl` is still open.
+   Stage 46: the clauses for quarters `gamma_qu`, `azim1`, `gaz4`, `gaz6`, `fhbv2`,
+   `fhbv2'`.  21 of the 33 clauses of `Oxl.RealModel` are proved for `LeafEnum.cc`; the
+   other 12 are not, so `EdgeModel_concl` is still open.
 
 ## The skeleton
 
@@ -766,6 +769,7 @@ what a later file proves.
 | `KeplerSample/EdgePem.lean` | `gamma3_x_gamma3f` (`nonlinear/merge_ineq.hl`); `real_model_pema`, `real_model_pemb`, `real_model_tew` (`packing/OXLZLEZ3.hl`) | First half, stage 43. `dih_x_s1`, `dih_x_s2`, `rad2_x_s1`, `gamma3_x_gamma3f`, `keep135_unfold`, `full8_unfold`, `block_pema`, `block_pemb`, `block_tew`, **`LeafEnum.cc_pema`**, **`LeafEnum.cc_pemb`**, **`LeafEnum.cc_tew`** (three clauses of `Oxl.RealModel`, from the inequalities `PEMKWKU` and `TEWNSCJ`). |
 | `KeplerSample/EdgeTxq.lean` | `IXPOTPA_MERGED`, `TXQTPVC_MERGED`, `real_model_txq` (`packing/OXLZLEZ3.hl`); the bounds of the tangent by bounds of the arctangent | First half, stage 44. `delta_tetra`, `dih_tan_bounds`, `block_txq`, **`LeafEnum.cc_txq`** (the clause `txq` of `Oxl.RealModel`, from the inequalities `TXQTPVC` and `IXPOTPA`). |
 | `KeplerSample/FourCell.lean` | `CC_4_BETA_BUMP_EXPLICIT`, `CC_4_BETA_BUMP_0`, `c_4_azim_mcell_dih_y`, `MCELL4_DOMAIN`, `GG_MCELL_GENERAL`, `real_model_azim_c4`, `real_model_gckb` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 45. `subcritEdge_iff`, `beta6`, `four_cell_hull`, **`four_cell_beta`** (the bump of a 4-cell as a function of the distances), **`four_cell_domain`**, `LeafEnum.four_data`, **`LeafEnum.four_sum`** (the sum of a block with a 4-cell is `gamma4fgcy / wt6 + beta6` of the six distances), **`LeafEnum.four_angle`**, **`LeafEnum.cc_azim_c4`**, **`LeafEnum.cc_gckb`** (two clauses of `Oxl.RealModel`). |
+| `KeplerSample/Quarter.lean` | `GG_MCELL_QUARTER`, `real_model_gamma_qu`, `real_model_fhbv2`, `real_model_fhbv2_sym`, `real_model_azim1`, `real_model_gaz4`, `real_model_gaz6` (`packing/OXLZLEZ3.hl`); the symmetry of `gamma4fgcy` replaced by the cell with its points in the other order | First half, stage 46. `wt3_zero`, `quarter_eval`, `LeafEnum.four_swap`, `qu_unpack`, `qu_data`, **`LeafEnum.cc_gamma_qu`**, **`cc_azim1`**, **`cc_gaz4`**, **`cc_gaz6`**, **`cc_fhbv2`**, **`cc_fhbv2'`** (six clauses of `Oxl.RealModel`, from the inequalities `BIXPCGW 9455898160`, `QITNPEA 5653753305`, `QITNPEA 6206775865`, `QITNPEA 3848804089`, `FHBVYXZv2 a`). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
