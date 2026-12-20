@@ -98,6 +98,14 @@ What is not in Lean yet:
    nonlinear inequalities `QZECFIC` (`gamma3f_factor`), and so a 3-cell that is not null has
    `gammaX ≥ 0` (`gammaX_three_nonneg`). `TSKAJXY_concl` now follows from the statement for
    the 2-cells alone (`TSKAJXY_2`, not proved; `TSKAJXY_of_2`).
+   Stage 24: measure theory for the 2-cells, which are wedges of two opposite circular cones.
+   A wedge cuts from a solid of revolution about its axis the part `θ / (2π)` of the volume
+   (`vol_wedge_rev`); the volume of a solid of revolution by slices (`vol_rev`), and with it
+   the volumes of the two cones and of a spherical sector (`vol_dcone_std`, `vol_sector_std`).
+   Stage 25: the 2-cells. A 2-cell is a wedge of two opposite circular cones (`dcw_facts`),
+   so `gammaX` of it is its angle times the function of the inequalities `GRKIBMP`
+   (`gammaX_two_cell`), which is not negative when the edge is not critical. With the stages
+   20 to 23 this proves `TSKAJXY` (`TSKAJXY : TSKAJXY_concl`) from the nonlinear inequalities.
 
 ## The skeleton
 
@@ -613,6 +621,10 @@ what a later file proves.
 | `KeplerSample/Tskajxy3.lean` | `packing/TSKAJXY1.hl` (`gammaX_gamma3f`) | First half, stage 23. **`gammaX_three_cell`**: a 3-cell of `[u0, u1, u2, u3]` that is not null is the convex hull of `u0`, `u1`, `u2` and the point `mxi`, and `gammaX V X lmfun = gamma3f y4 y5 y6 sqrt2 lmfun` for the edges of the triangle; also `hl [u0, u1, u2] < √2 ≤ hl [u0, u1, u2, u3]` and `0 < Δ` for the simplex of the cell. |
 | `KeplerSample/Gamma3A.lean` | `nonlinear/merge_ineq.hl` (`gamma3f_gamma3f_x_div_sqrtdelta`, `gamma3f_x_dif_sqrtdelta_sym`, `REAL_WLOG_SIMPLEX_3d`, `cell3_from_ineq_thm`) | First half, stage 23. `D3`, `G3`, their symmetries, `sol3_eq`, `dih3_eq`, **`gamma3f_factor`** (`gamma3f = √Δ · gamma3f_x_div_sqrtdelta`), `G3_sorted` (the cases of `y6 ≤ y5 ≤ y4`, from the records `QZECFIC wt0`, `wt0 corner`, `wt0 sqrt8`, `wt1`, `wt2 A`, `CIHTIUM`, `CJFZZDW`), **`gamma3_nonneg`** (`cell3_from_ineq`: `0 ≤ gamma3f y4 y5 y6 sqrt2 lmfun` for edges in `[2, √8]` with `0 < Δ`). |
 | `KeplerSample/Tskajxy3b.lean` | `packing/TSKAJXY2.hl` (the 3-cells in `TSKAJXY_034`) | First half, stage 23. **`gammaX_three_nonneg`** (`TSKAJXY` for the 3-cells), the statement `TSKAJXY_2` for the 2-cells (**not proved**), and `TSKAJXY_of_2 : (P_pack_nonlinear_non_ox3q1h → TSKAJXY_2) → TSKAJXY_concl`. |
+| `KeplerSample/Revolve.lean` | (not Flyspeck's proof; Flyspeck: `VOLUME_FRUSTT`, `MCELL2_VOL_SPLIT_EXPLICIT`, `packing/TSKAJXY3.hl`) | First half, stage 24. `AxialInv`, `muB`, `muB_stdLune` (the volume of the part of a set of revolution in a standard wedge, by additivity in the angle), `wedge_frame`, **`vol_wedge_rev`**: the part of `{y \| (inner y a, ‖y‖) ∈ Q}` in the wedge `wedgeT a b c` has `dihV 0 a b c / (2π)` of its volume. |
+| `KeplerSample/RevolveVol.lean` | (not Flyspeck's proof) | First half, stage 24. `disc_vol`, **`vol_rev`** (the volume of a solid of revolution as the integral of the areas of its slices), `cubic_deriv`, `lint_Ioc`, `rcone_iff`, **`vol_dcone_std`** (two opposite circular cones), **`vol_sector_std`** (a circular cone in a ball at its apex), `vol_axis`. |
+| `KeplerSample/DCone.lean` | `MCELL2_VOL`, `MCELL2_SOL` (`packing/TSKAJXY3.hl`; not Flyspeck's proofs) | First half, stage 25. `dcw` (the wedge of two opposite circular cones), `mem_rconeGe_opp`, `vol_BD`, `vol_BS`, **`dcw_facts`**: its volume `θ (1 - c²) / c² (d/2)³ / 3`, its part in a small ball at an apex `θ ε³ (1 - c) / 3`, and at the midpoint of the axis `2/3 θ ε³`. |
+| `KeplerSample/Tskajxy2.lean` | `GAMMAX_GAMMA2_X`, `TSKAJXY_2`, `TSKAJXY` (`packing/TSKAJXY3.hl`) | First half, stage 25. **`gammaX_two_cell`** (`gammaX` of a 2-cell that is not null), `gamma2_form`, `gamma2_nonneg` (from `GRKIBMP A V2`, `GRKIBMP B V2`), `gammaX_two_nonneg`, `TSKAJXY_2_of`, and **`TSKAJXY : TSKAJXY_concl`**. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 

@@ -278,3 +278,7 @@ import KeplerSample.Tskajxy4b
 import KeplerSample.Tskajxy3
 import KeplerSample.Gamma3A
 import KeplerSample.Tskajxy3b
+import KeplerSample.Revolve
+import KeplerSample.RevolveVol
+import KeplerSample.DCone
+import KeplerSample.Tskajxy2

@@ -77,7 +77,7 @@ def OXLZLEZ_concl : Prop :=
   Flyspeck.P_pack_nonlinear_non_ox3q1h → Flyspeck.P_ox3q1h →
     ∀ V : Set Space, Packing V → Saturated V → CellClusterInequality V
 
-/-- `Tskajxy.TSKAJXY`.  **Not proved.** -/
+/-- `Tskajxy.TSKAJXY`.  Proved in `Tskajxy2.lean` (`TSKAJXY`). -/
 def TSKAJXY_concl : Prop := Flyspeck.P_pack_nonlinear_non_ox3q1h → TSKAJXY_statement
 
 /-- `ZERO_LE_MM2_LEMMA` and `m1_minus_12m2`: `0 ≤ mm2` and `8 (mm1 - 12 mm2) = √32`. -/
