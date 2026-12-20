@@ -46,9 +46,10 @@ What is not in Lean yet:
    inequality of `lmfun` holds at every point has a negligible FCC-compatible function.
    `KeplerSample/Upfzbzm.lean` (with the definitions of Marchal's cells in
    `KeplerSample/PackDefs.lean`) reduces that to seven statements of the packing chapter.
-   One, `FiniteMcellSet_concl`, is proved (`KeplerSample/CellFinite.lean`). Six are not:
-   `KIZHLTL1_concl`, `KIZHLTL2_concl`, `KIZHLTL4_concl`, `SumGammaX_concl`, `OXLZLEZ_concl`
-   (the cell cluster inequality) and `TSKAJXY_concl`. `kepler_conjecture_of_six` has them as
+   Two are proved: `FiniteMcellSet_concl` (`KeplerSample/CellFinite.lean`) and `KIZHLTL1_concl`
+   (`KeplerSample/Kizhltl1.lean`). Five are not:
+   `KIZHLTL2_concl`, `KIZHLTL4_concl`, `SumGammaX_concl`, `OXLZLEZ_concl`
+   (the cell cluster inequality) and `TSKAJXY_concl`. `kepler_conjecture_of_five` has them as
    its only hypotheses beside the nonlinear inequalities and the classification.
    Towards them, the Rogers simplices are shown to cover each Voronoi cell (`GLTVHUM`,
    `KeplerSample/Gltvhum.lean`) and to overlap in null sets (`DUUNHOR`, `rogers_inter_null`,
@@ -63,6 +64,8 @@ What is not in Lean yet:
    `KeplerSample/Rvfxzbu.lean`, `KeplerSample/Ajripqn1.lean`, `KeplerSample/Ajripqn.lean`). The
    statements `RVFXZBU1`, `RVFXZBU2` of Flyspeck's `pack_concl.hl` are not proved in that form,
    here or in Flyspeck.
+   Stage 16: `KIZHLTL1`, the volumes of the cells in a ball against the volumes of the Voronoi
+   cells of the points in the ball (`KeplerSample/Kizhltl1.lean`).
 
 ## The skeleton
 
@@ -558,6 +561,7 @@ what a later file proves.
 | `KeplerSample/Rvfxzbu.lean` | `packing/RVFXZBU.hl`, by another proof | First half, stage 15. **`RVFXZBU`**: for a list `ul` of `barV V 3` and a list `vl` with `(vl.take i).Perm (ul.take i)` and `vl.drop i = ul.drop i`, `mcell i V vl = mcell i V ul`. With explicit forms of `mxi`, `mcell2`, `mcell3` (`mxi_explicit`, `mcell2_explicit`, `mcell3_explicit`) and `mcell2_swap`, `mcell3_perm`, `om2_perm`. |
 | `KeplerSample/Ajripqn1.lean` | towards `packing/AJRIPQN.hl`, by another proof | First half, stage 15. **`mcell_sub_rogers`**: a point of `mcell i V ul`, `i ≤ 4`, is in the Rogers simplex of a rearrangement `vl` of `ul` in `barV V 3` with `mcell i V vl = mcell i V ul`. With `mcell2_sub_rogers` (a point of `mcell2 V ul` that is not nearer to the second point than to the first is in `rogers V ul`), `barV_rearr`, `om1_mid`, `closestPoint_inner`, `mem_affGe_four`. |
 | `KeplerSample/Ajripqn.lean` | `packing/AJRIPQN.hl`, by another proof | First half, stage 15. **`AJRIPQN`**: for `ul`, `vl` in `barV V 3` and `i, j ≤ 4`, if `mcell i V ul ∩ mcell j V vl` is not a null set then `i = j` and `mcell i V ul = mcell j V vl`. With `mcell_eq_of_faces` (two lists of `barV V 3` with the same first point and the same Voronoi faces have the same cells), `plane_eq`, `last_eq`; uses `DUUNHOR_faces` of `KeplerSample/Duunhor.lean`. |
+| `KeplerSample/Kizhltl1.lean` | `packing/KIZHLTL.hl` (`KIZHLTL1`), by another proof | First half, stage 16. **`KIZHLTL1 : KIZHLTL1_concl`**, with the constant `- 8 π`: the cells in the ball of radius `r` meet in null sets (`mcell_aedisjoint`, from `AJRIPQN`) and are null measurable (`nullMeasurableSet_mcell`), so the sum of their volumes is at most the volume of the ball (`cells_vol_le`); the Voronoi cells of the points in the ball cover the ball of radius `r - 2` off finitely many planes (`voronoi_vol_ge`). **`kepler_conjecture_of_five`**: the Kepler conjecture from the nonlinear inequalities, the classification and the five statements that are left. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
