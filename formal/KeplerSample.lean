@@ -239,3 +239,8 @@ import KeplerSample.ScriptLMax
 import KeplerSample.Perturb
 import KeplerSample.Fnjlbxs
 import KeplerSample.CountSum
+import KeplerSample.CellArea
+import KeplerSample.CellGraph
+import KeplerSample.FanCount
+import KeplerSample.CellFan
+import KeplerSample.CellProof

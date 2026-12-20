@@ -20,8 +20,8 @@ each of the 19,715 tame graphs. They are generated inside Lean from the graph,
 their rows are proved to hold for a contravening packing, and 40,265
 certificates of infeasibility are checked by compiled code in under three
 minutes. No certificate of Flyspeck is used. A build of it from clean sources takes ten minutes on one
-workstation; the classification is a separate run of five hours. The first half of the
-proof is not in Lean. The definitions were translated by hand or by script and
+workstation; the classification is a separate run of five hours. Of the first half of the
+proof, only the last step is in Lean. The definitions were translated by hand or by script and
 are not proved equivalent to those of HOL Light. We state what is proved, what
 is trusted, and what remains.
 
@@ -86,7 +86,7 @@ Table 1 gives the state of each part.
 | Part | State in Lean | Computation |
 |---|---|---|
 | Statement of the Kepler conjecture | stated | |
-| First half: a counterexample gives a contravening packing | started | |
+| First half: a counterexample gives a contravening packing | last step proved (`fcdjdot`); the packing chapter is not | |
 | Second half: no contravening packing | proved | 3 min |
 | of which, the linear programs | proved | 3 min |
 | Classification of tame graphs | proved | 5 h |
@@ -277,7 +277,10 @@ trusted.
   nonexistence of a contravening packing: the packing chapter of the proof, with
   Marchal's cells and the cell cluster inequality. It uses the other parts of
   the nonlinear inequalities (`pack_nonlinear_non_ox3q1h`,
-  `ox3q1h`, `pack_ineq_def_a`). Only a few lemmas of it are ported.
+  `ox3q1h`, `pack_ineq_def_a`). Its last step is proved (`fcdjdot`: a packing in
+  the annulus with `scriptL > 12` gives a contravening packing, with the count of
+  the points by the cells of a polyhedron); the packing chapter itself
+  (`PackingChapterMainConclusion`) is not ported.
 3. *Regeneration.* The certificates are stored. The search is fast
   enough that they could be made during the build.
 

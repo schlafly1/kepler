@@ -3,7 +3,7 @@ The first half of the main statement, stage 6: counting spheres, first part
 (`packing/counting_spheres.hl`: `DLWCHEM`, `XULJEPR`).
 
 `dlwchem_of : CellBound → DLWCHEM_concl` and `xuljepr_of : CellBound → XULJEPR_concl`, where
-`CellBound` is the geometric statement that is left (**not proved** here): for points `v` with
+`CellBound` is the geometric statement proved in `CellProof.lean` (`cellBound`): for points `v` with
 disjoint caps of angular radius `θ v` on the unit sphere, such that every direction has a
 positive inner product with some point, there are numbers `k v ≥ 3` with sum at most `6 n - 12`
 such that the areas `regArea (cos (θ v)) (k v)` of the regular spherical polygons with `k v`
@@ -33,7 +33,8 @@ open Metric Set Real
 /-- `regular_spherical_polygon_area t k`. -/
 noncomputable def regArea (t k : ℝ) : ℝ := 2 * π - 2 * k * arcsin (t * sin (π / k))
 
-/-- The estimate on the cells of the points of a saturated packing.  **Not proved.** -/
+/-- The estimate on the cells of the points of a saturated packing.  Proved in `CellProof.lean`
+(`cellBound`). -/
 def CellBound : Prop :=
   ∀ (F : Finset Space) (θ : Space → ℝ), (∀ v ∈ F, v ≠ 0) →
     (∀ v ∈ F, 0 < θ v ∧ θ v < π / 2) →

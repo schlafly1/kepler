@@ -168,15 +168,16 @@ def PackingChapterMainConclusion : Prop :=
     ∃ V : Set Space, Packing V ∧ V ⊆ ballAnnulus ∧ 12 < scriptL V
 
 /-- `Fnjlbxs.FCDJDOT`: a packing in the annulus that violates the local annulus inequality
-gives a contravening packing.  **Not proved.** -/
+gives a contravening packing.  Proved in `CellProof.lean` (`fcdjdot`). -/
 def FCDJDOT_concl : Prop :=
   Flyspeck.P_pack_ineq_def_a →
     (∃ W : Set Space, Packing W ∧ W ⊆ ballAnnulus ∧ 12 < scriptL W) →
     ∃ V : Set Space, contravening V
 
 /-- `kepler_conjecture_with_assumptions`: the Kepler conjecture, from the nonlinear
-inequalities, the classification of tame graphs, and the two statements of the first half
-that are not proved yet. -/
+inequalities, the classification of tame graphs, and the two statements of the first half.
+The second is proved (`fcdjdot`, and `kepler_conjecture_of_packing` in `CellProof.lean`); the
+first is not proved yet. -/
 theorem kepler_conjecture_of_parts (h : Flyspeck.TheNonlinearInequalities)
     (hclass : Tame.TameClassification) (hpack : PackingChapterMainConclusion)
     (hfcd : FCDJDOT_concl) : KeplerConjecture := by
