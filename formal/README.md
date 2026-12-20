@@ -106,6 +106,11 @@ What is not in Lean yet:
    so `gammaX` of it is its angle times the function of the inequalities `GRKIBMP`
    (`gammaX_two_cell`), which is not negative when the edge is not critical. With the stages
    20 to 23 this proves `TSKAJXY` (`TSKAJXY : TSKAJXY_concl`) from the nonlinear inequalities.
+   Stage 26: the cell cluster inequality `OXLZLEZ`, the last statement of the first half
+   that is not proved, begins.  Its combinatorial part is done: for periodic data with the
+   properties `BoolModel`, `BoolPrep`, `RealModel` the sum of `gg` over a period is not
+   negative (`Oxl.GRHIDFA`).  Not proved yet: that the cells around a critical edge give
+   such data (`packing/OXLZLEZ3.hl`, with `leaf_cell.hl`, `REUHADY.hl`, `GRUTOTI.hl`).
 
 ## The skeleton
 
@@ -625,6 +630,7 @@ what a later file proves.
 | `KeplerSample/RevolveVol.lean` | (not Flyspeck's proof) | First half, stage 24. `disc_vol`, **`vol_rev`** (the volume of a solid of revolution as the integral of the areas of its slices), `cubic_deriv`, `lint_Ioc`, `rcone_iff`, **`vol_dcone_std`** (two opposite circular cones), **`vol_sector_std`** (a circular cone in a ball at its apex), `vol_axis`. |
 | `KeplerSample/DCone.lean` | `MCELL2_VOL`, `MCELL2_SOL` (`packing/TSKAJXY3.hl`; not Flyspeck's proofs) | First half, stage 25. `dcw` (the wedge of two opposite circular cones), `mem_rconeGe_opp`, `vol_BD`, `vol_BS`, **`dcw_facts`**: its volume `θ (1 - c²) / c² (d/2)³ / 3`, its part in a small ball at an apex `θ ε³ (1 - c) / 3`, and at the midpoint of the axis `2/3 θ ε³`. |
 | `KeplerSample/Tskajxy2.lean` | `GAMMAX_GAMMA2_X`, `TSKAJXY_2`, `TSKAJXY` (`packing/TSKAJXY3.hl`) | First half, stage 25. **`gammaX_two_cell`** (`gammaX` of a 2-cell that is not null), `gamma2_form`, `gamma2_nonneg` (from `GRKIBMP A V2`, `GRKIBMP B V2`), `gammaX_two_nonneg`, `TSKAJXY_2_of`, and **`TSKAJXY : TSKAJXY_concl`**. |
+| `KeplerSample/Oxl.lean` | `cc_v11`, `cc_bool_model_v11`, `cc_bool_prep_v11`, `cc_real_model_v11`, `GRHIDFA` (`packing/OXLZLEZ1.hl`, `packing/OXLZLEZ2.hl`; not Flyspeck's proof) | First half, stage 26. `CC`, `BoolModel`, `BoolPrep`, `RealModel` (the data of the cells around a critical edge and their properties), `shift`, `sum_shift`, `gen` (two linear estimates), `tri`, `quad`, `case34`, `case45`, `cov5a`, `cov5b`, `cov6` (the seven cyclic orders that are left), and **`GRHIDFA`**: the sum of `gg` over a period is not negative. |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 
