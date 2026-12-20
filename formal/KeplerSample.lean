@@ -299,3 +299,5 @@ import KeplerSample.CritWeight
 import KeplerSample.Cell3Real
 import KeplerSample.Cell3Edge
 import KeplerSample.Cell23
+import KeplerSample.BlockAngle
+import KeplerSample.TetraBar
