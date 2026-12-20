@@ -217,6 +217,9 @@ What is not in Lean yet:
    the fourth length of a block (`block_y4`).  12 of the 33 clauses of `Oxl.RealModel`
    are proved for `LeafEnum.cc`; the other 21 are not, so `EdgeModel_concl` is still
    open.
+   Stage 44: the clause `txq` (`cc_txq`).  This ends the clauses for blocks without a
+   4-cell: 13 of the 33 clauses of `Oxl.RealModel` are proved for `LeafEnum.cc`; the
+   other 20, all for blocks with a 4-cell, are not, so `EdgeModel_concl` is still open.
 
 ## The skeleton
 
@@ -757,6 +760,7 @@ what a later file proves.
 | `KeplerSample/TetraBar.lean` | `HL_IMP_BARV`, part of `CC_3_PROPS` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 42. `exists_equidist`, **`tetra_barV`** (a leaf and a fourth point of `V`, not in a plane, with `rad2_x < 2`, make a list of `BarV V 3` with `hl < √2`), **`LeafEnum.block_rad`** (in a block without a 4-cell, `rad2_x` of the six distances is at least `2`). |
 | `KeplerSample/BlockY4.lean` | `EDGE_LE_2RAD`, `RAD2_Y_SQRT8`, `DIH_Y_LT_PI`, `WEDGE3_Y4` (`packing/OXLZLEZ3.hl`), with other proofs | First half, stage 43. `rad2_sqrt8`, `dih_y_lt_pi`, **`LeafEnum.block_y4`** (for a block without a 4-cell, a length `y4` in `[2, √8]` with `dih_y` at most the angle of the block and `rad2_x` at least `2`; uses the inequality `FWGKMBZ`). |
 | `KeplerSample/EdgePem.lean` | `gamma3_x_gamma3f` (`nonlinear/merge_ineq.hl`); `real_model_pema`, `real_model_pemb`, `real_model_tew` (`packing/OXLZLEZ3.hl`) | First half, stage 43. `dih_x_s1`, `dih_x_s2`, `rad2_x_s1`, `gamma3_x_gamma3f`, `keep135_unfold`, `full8_unfold`, `block_pema`, `block_pemb`, `block_tew`, **`LeafEnum.cc_pema`**, **`LeafEnum.cc_pemb`**, **`LeafEnum.cc_tew`** (three clauses of `Oxl.RealModel`, from the inequalities `PEMKWKU` and `TEWNSCJ`). |
+| `KeplerSample/EdgeTxq.lean` | `IXPOTPA_MERGED`, `TXQTPVC_MERGED`, `real_model_txq` (`packing/OXLZLEZ3.hl`); the bounds of the tangent by bounds of the arctangent | First half, stage 44. `delta_tetra`, `dih_tan_bounds`, `block_txq`, **`LeafEnum.cc_txq`** (the clause `txq` of `Oxl.RealModel`, from the inequalities `TXQTPVC` and `IXPOTPA`). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 

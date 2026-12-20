@@ -303,3 +303,4 @@ import KeplerSample.BlockAngle
 import KeplerSample.TetraBar
 import KeplerSample.BlockY4
 import KeplerSample.EdgePem
+import KeplerSample.EdgeTxq
