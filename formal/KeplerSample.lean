@@ -284,3 +284,4 @@ import KeplerSample.DCone
 import KeplerSample.Tskajxy2
 import KeplerSample.Oxl
 import KeplerSample.EdgeCells
+import KeplerSample.EdgeForm

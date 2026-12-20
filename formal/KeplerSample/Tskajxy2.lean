@@ -29,7 +29,8 @@ theorem gammaX_two_cell {V : Set Space} (hP : Packing V) {u0 u1 u2 u3 : Space}
           2 * Flyspeck.mm1 / π * (2 * (1 - dist u0 u1 / 2 / √2)) +
           8 * Flyspeck.mm2 / π * lmfun (dist u0 u1 / 2)) ∧
       2 ≤ dist u0 u1 ∧ dist u0 u1 / 2 < √2 ∧
-      ({u0, u1} : Set Space) ∈ edgeX V (mcell 2 V [u0, u1, u2, u3]) := by
+      ({u0, u1} : Set Space) ∈ edgeX V (mcell 2 V [u0, u1, u2, u3]) ∧
+      θ = dihX V (mcell 2 V [u0, u1, u2, u3]) u0 u1 := by
   have huv : u0 ≠ u1 := barV_ne hP hb
   have hne : (mcell 2 V [u0, u1, u2, u3]).Nonempty := by
     by_contra h
@@ -173,7 +174,7 @@ theorem gammaX_two_cell {V : Set Space} (hP : Packing V) {u0 u1 u2 u3 : Space}
     unfold tX
     rw [if_pos hedge, hdih, hhl]
   have hvol : vol X = θ * ((2 - h ^ 2) * h / 3) := A1
-  refine ⟨θ, hθ0, ?_, hd2, by rw [← hh]; exact hc.1, hedge⟩
+  refine ⟨θ, hθ0, ?_, hd2, by rw [← hh]; exact hc.1, hedge, hdih.symm⟩
   unfold gammaX
   rw [hsolid, hes, ht, hvol, S0, S1, hcd, ← hh]
   ring
@@ -221,7 +222,7 @@ theorem gammaX_two_nonneg (H : Flyspeck.P_pack_nonlinear_non_ox3q1h) {V : Set Sp
     (hP : Packing V) {ul : List Space} (hb : BarV V 3 ul) (hn : ¬ NullSet (mcell 2 V ul))
     (hcrit : criticalEdgeX V (mcell 2 V ul) = ∅) : 0 ≤ gammaX V (mcell 2 V ul) lmfun := by
   obtain ⟨u0, u1, u2, u3, rfl⟩ := Marchal1.BARV_3_EXPLICIT V ul hb
-  obtain ⟨θ, hθ, hg, hd2, hlt, hedge⟩ := gammaX_two_cell hP hb hn
+  obtain ⟨θ, hθ, hg, hd2, hlt, hedge, -⟩ := gammaX_two_cell hP hb hn
   have hs2 : √2 * √2 = 2 := mul_self_sqrt (by norm_num)
   have h8 : Flyspeck.sqrt8 = 2 * √2 := by
     rw [Flyspeck.Derive.sqrt8_eq, Flyspeck.Derive.sqrt8_two]
