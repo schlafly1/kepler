@@ -26,17 +26,19 @@ The work is divided into several projects, each in its own folder. Papers and no
 |---|---|
 | [`inequalities`](inequalities) | the nonlinear inequalities, proved in Lean 4 |
 | [`linear_programs`](linear_programs) | a first version of the linear programs: Flyspeck's model, with infeasibility certificates checked in Lean 4 |
-| [`formal`](formal) | the Lean 4 project: the statement and skeleton of the whole proof, the classification of tame graphs, the derivation of the nonlinear inequalities, and the proof that there is no contravening packing, with the linear programs |
+| [`formal`](formal) | the Lean 4 project: the statement of the conjecture, the classification of tame graphs, the derivation of the nonlinear inequalities, and the proof of the conjecture from the classification and the nonlinear inequalities, with the linear programs |
 | [`doc`](doc) | manuscripts: [`summary`](doc/summary.md), [`inequalities`](doc/inequalities.pdf), [`linear_programs`](doc/linear_programs.pdf), [`tame_graphs`](doc/tame_graphs.pdf) |
 
 ## Status
 
-Flyspeck's main statement has two halves: if the Kepler conjecture fails there is a contravening packing, and there is no contravening packing.
+Flyspeck's final theorem says that the Kepler conjecture follows from two computations: the classification of tame graphs and the nonlinear inequalities. That implication is proved in Lean (`Kepler.Sample.kepler_conjecture_of_nonlinear`), and so is the classification. One gap remains: the nonlinear inequalities are proved in Lean file by file, but not yet as one library, so the final theorem `Kepler.kepler_conjecture` still depends on one `sorry`.
+
+The implication has two halves: if the Kepler conjecture fails there is a contravening packing, and there is no contravening packing.
 
 | Part | State in Lean |
 |---|---|
 | Statement of the Kepler conjecture | stated |
-| First half: a counterexample gives a contravening packing | in part: a packing in the annulus with `scriptL > 12` gives a contravening packing (`fcdjdot`, proved); that a counterexample gives such a packing (`PackingChapterMainConclusion`, the packing chapter) is not proved |
+| First half: a counterexample gives a contravening packing (the packing chapter) | proved |
 | Second half: no contravening packing, from the nonlinear inequalities and the classification | proved (`no_contravening_of_nonlinear`), with the linear programs of the 19,715 graphs |
 | Classification of tame graphs | proved; a 5-hour computation |
 | Nonlinear inequalities (541 records) | derived in Lean from 813 statements |

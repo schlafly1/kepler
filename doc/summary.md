@@ -1,29 +1,29 @@
-# The Kepler conjecture in Lean 4: there is no contravening packing
+# The Kepler conjecture in Lean 4: the proof from the two computations
 
 Roger Schlafly
 
-Draft of 19 December 2026
+Draft of 20 December 2026
 
 ## Abstract
 
-The formal proof of the Kepler conjecture (Flyspeck) has two halves. The first
-reduces the conjecture to the statement that a certain kind of finite packing,
-a contravening packing, does not exist. The second proves that statement from
-two computations: the classification of tame graphs and a list of nonlinear
-inequalities. We have the second half in Lean 4. The theorem says that there is
-no contravening packing, given the nonlinear inequalities and the
-classification, and it has no `sorry`. The classification is also proved
-in Lean. The nonlinear inequalities are derived in Lean from 813 statements
-whose proofs we have checked in Lean one file at a time, but have not yet
-rebuilt as one library. The proof includes the linear programs that exclude
-each of the 19,715 tame graphs. They are generated inside Lean from the graph,
-their rows are proved to hold for a contravening packing, and 40,265
-certificates of infeasibility are checked by compiled code in under three
-minutes. No certificate of Flyspeck is used. A build of it from clean sources takes ten minutes on one
-workstation; the classification is a separate run of five hours. Of the first half of the
-proof, only the last step is in Lean. The definitions were translated by hand or by script and
-are not proved equivalent to those of HOL Light. We state what is proved, what
-is trusted, and what remains.
+The final theorem of the formal proof of the Kepler conjecture (Flyspeck) says
+that the conjecture follows from two computations: the classification of tame
+graphs and a list of nonlinear inequalities. We have this implication in Lean 4,
+with no `sorry`. It has two halves. The first reduces the conjecture to the
+statement that a certain kind of finite packing, a contravening packing, does
+not exist; this is the packing chapter of the proof, with Marchal's cells and
+the cell cluster inequality. The second proves that there is no contravening
+packing. It includes the linear programs that exclude each of the 19,715 tame
+graphs. They are generated inside Lean from the graph, their rows are proved to
+hold for a contravening packing, and 40,265 certificates of infeasibility are
+checked by compiled code in under three minutes. No certificate of Flyspeck is
+used. The classification is also proved in Lean, by a run of five hours. The
+nonlinear inequalities are derived in Lean from 813 statements whose proofs we
+have checked in Lean one file at a time, but have not yet rebuilt as one
+library; this is the one gap between the project and a theorem without
+hypotheses. The definitions were translated by hand or by script and are not
+proved equivalent to those of HOL Light. We state what is proved, what is
+trusted, and what remains.
 
 ## Background
 
@@ -57,10 +57,24 @@ main statement (`kepler_conjecture_with_assumptions` in the file
 This paper is a summary of the state of a Lean 4 project that aims at the whole
 theorem. Three earlier papers of the project describe the nonlinear
 inequalities [3], the classification [4], and a first version
-of the linear programs [5]. The new result is the second half of the main
-statement.
+of the linear programs [5]. The new result is the implication: both halves of
+the main statement.
 
 ## The result
+
+```
+theorem Kepler.Sample.kepler_conjecture_of_nonlinear
+    (h : Flyspeck.TheNonlinearInequalities)
+    (hclass : Tame.TameClassification) : KeplerConjecture
+```
+
+`KeplerConjecture` says that for every packing `V` (a set of points of ℝ³ at
+mutual distance at least 2) there is a constant `c` such that the ball of radius
+`r ≥ 1` about the origin has at most π r³/√18 + c r² points of `V`.
+`Flyspeck.TheNonlinearInequalities` is the conjunction of the 541 records of
+Flyspeck's `the_nonlinear_inequalities`, translated by a script.
+`Tame.TameClassification` is the classification, with the definitions of Bauer
+and Nipkow translated by hand. The theorem is put together from the two halves:
 
 ```
 theorem Kepler.Sample.no_contravening_of_nonlinear
@@ -69,24 +83,32 @@ theorem Kepler.Sample.no_contravening_of_nonlinear
     (V : Set Space) : ¬ contravening V
 ```
 
-Here `Space` is ℝ³ (`EuclideanSpace` of Mathlib), and
-`contravening` is the definition of Flyspeck (`tame/tame_defs.hl`),
-translated by hand. `Flyspeck.TheNonlinearInequalities` is the conjunction
-of the 541 records of Flyspeck's `the_nonlinear_inequalities`, translated
-by a script. `Tame.TameClassification` is the classification, with the
-definitions of Bauer and Nipkow translated by hand.
+and the packing chapter, which gives a contravening packing if the conjecture
+fails. Here `Space` is ℝ³ (`EuclideanSpace` of Mathlib), and `contravening` is
+the definition of Flyspeck (`tame/tame_defs.hl`), translated by hand.
 
-The theorem depends on the three standard axioms of Lean and on 21 uses of
+Both theorems depend on the three standard axioms of Lean and on 21 uses of
 `native_decide`: two checks that the archive graphs are well formed, the
 length of the archive, and the 18 batches of linear programming certificates.
-It does not depend on `sorryAx`.
+They do not depend on `sorryAx`.
+
+The skeleton of the project (`Kepler/Skeleton.lean`) has the shape of
+Flyspeck's final theorem:
+
+```
+theorem kepler_conjecture : KeplerConjecture :=
+  kepler_of_tame_and_nonlinear tame_classification nonlinear_inequalities
+```
+
+Of the three names on the right, the first two are proved. The third,
+`nonlinear_inequalities`, is the only `sorry` of the project.
 
 Table 1 gives the state of each part.
 
 | Part | State in Lean | Computation |
 |---|---|---|
 | Statement of the Kepler conjecture | stated | |
-| First half: a counterexample gives a contravening packing | last step proved (`fcdjdot`); the packing chapter is not | |
+| First half: a counterexample gives a contravening packing | proved | |
 | Second half: no contravening packing | proved | 3 min |
 | of which, the linear programs | proved | 3 min |
 | Classification of tame graphs | proved | 5 h |
@@ -94,6 +116,48 @@ Table 1 gives the state of each part.
 | The 813 statements | proved file by file, not yet as one library | 76 CPU-hours |
 
 Table 1: State of the parts of the proof. Times are for one 20-core workstation.
+
+## From a counterexample to a contravening packing
+
+This is the packing chapter of the proof. It uses three parts of the nonlinear
+inequalities (`pack_nonlinear_non_ox3q1h`, `ox3q1h`, `pack_ineq_def_a`) and no
+other computation. We give the Flyspeck names of the main steps.
+
+* *Saturated packings.* A packing is contained in a saturated one, and the
+  count of points in a ball is compared with volumes, so the conjecture follows
+  if every saturated packing has a negligible FCC-compatible function
+  (`kc_imp_the_kc`, `exists_saturated`).
+* *The cells.* The Rogers simplices cover each Voronoi cell and overlap in
+  null sets (`GLTVHUM`, `DUUNHOR`). Each Rogers simplex is cut into Marchal's
+  cells, of five kinds (`SLTSTLO`), and two cells that meet in a set that is
+  not null are the same cell (`RVFXZBU`, `AJRIPQN`). So the cells partition
+  space, off a null set, and finitely many meet a ball.
+* *The counts in a ball.* Three estimates compare sums over the cells in a
+  ball with sums over the points of the packing in the ball: the volumes
+  (`KIZHLTL1`), the solid angles (`KIZHLTL2`), and the angles of the cells at
+  their edges against the function `lmfun` of the heights (`KIZHLTL4`). The
+  error in each is of the order of the square of the radius.
+* *The cells without a critical edge.* Such a cell has `gammaX ≥ 0`
+  (`TSKAJXY`). The volume, the solid angles and the dihedral angles of a cell
+  are computed from the lengths of its edges, for each kind of cell, and the
+  sign is then a record of the nonlinear inequalities.
+* *The cell cluster inequality.* The cells at a critical edge have terms
+  that add up to at least zero (`OXLZLEZ`). The leaves at the edge are put in
+  cyclic order by their angle, and the cells between two consecutive leaves form
+  a block, whose term and angle are functions of six edge lengths. For these
+  blocks 33 estimates are proved from the records; the last is the merged
+  inequality `ox3q1h` for three quarters and one more cell, from 230 records.
+  The inequality then follows by an argument on cyclic sequences of numbers that
+  satisfy the 33 estimates (`GRHIDFA`).
+* *The conclusion.* From these, if the inequality of `lmfun` holds at every
+  point of a saturated packing, the packing has a negligible FCC-compatible
+  function (`UPFZBZM`, with `SUM_GAMMAX_LMFUN_ESTIMATE`). So a counterexample
+  has a point where it fails, and the points near it, moved to the origin, are a
+  packing in the shell with `scriptL > 12`.
+* *The last step.* Such a packing gives a contravening packing (`FCDJDOT`):
+  `scriptL` has a maximum over the packings in the shell, a maximizing packing
+  can be perturbed so that no point is at distance exactly 2.52 from another,
+  and the count of its points uses the cells of a polyhedron.
 
 ## From a contravening packing to a tame graph
 
@@ -133,9 +197,13 @@ that a fully surrounded fan is conforming is proved by cutting each face into
 triangles from one node, in place of Flyspeck's induction on the edges of the
 fan; the standard fan is shown to be a fan from one identity, in place of 5,700
 lines of HOL Light; the correspondence between a restricted hypermap and a list
-of faces is built in one step from a numbering of the nodes. The library
-`KeplerSample` has 64,000 lines in 235 files. The name is historical: it
-began as sample ports made to estimate the work.
+of faces is built in one step from a numbering of the nodes. In the first
+half, the sign of the term of a 3-cell next to a quarter is taken from the
+cell, where Flyspeck derives it from a further merged inequality. The library
+`KeplerSample` has 90,000 lines in 316 files, both halves together; 3,600 of
+the lines, the cover of the domain of `ox3q1h` by its 46 cases, are written by
+a script. The name is historical: it began as sample ports made to estimate the
+work.
 
 ## The linear programs
 
@@ -251,7 +319,8 @@ library on top of the shared definitions.
 
 * *Compiled code.* `native_decide` trusts the Lean compiler and
   the C compiler. The classification uses it four times; the theorem of this
-  paper uses it 21 times. The kernel does not replay these computations.
+  paper uses it 21 times, all in the second half. The kernel does not replay
+  these computations.
 * *The definitions.* The statement of the Kepler conjecture, the
   definition of a contravening packing, and the definitions of the
   classification were translated by hand. The functions and records of the
@@ -272,15 +341,11 @@ trusted.
 1. *The nonlinear inequalities as one library.* The 813 proofs have to
   be rebuilt on the shared definitions, so that
   `Flyspeck.TheNonlinearInequalities` is a theorem without hypotheses. This
-  is a rerun of about 76 CPU-hours with the present methods.
-2. *The first half.* The reduction of the Kepler conjecture to the
-  nonexistence of a contravening packing: the packing chapter of the proof, with
-  Marchal's cells and the cell cluster inequality. It uses the other parts of
-  the nonlinear inequalities (`pack_nonlinear_non_ox3q1h`,
-  `ox3q1h`, `pack_ineq_def_a`). Its last step is proved (`fcdjdot`: a packing in
-  the annulus with `scriptL > 12` gives a contravening packing, with the count of
-  the points by the cells of a polyhedron); the packing chapter itself
-  (`PackingChapterMainConclusion`) is not ported.
+  is a rerun of about 76 CPU-hours with the present methods. It is the only
+  `sorry` of the project.
+2. *A build from a fresh clone.* The second half was built from clean
+  sources. The first half and the skeleton were built in a working tree, and
+  the whole has not yet been rebuilt from a fresh clone.
 3. *Regeneration.* The certificates are stored. The search is fast
   enough that they could be made during the build.
 
@@ -296,11 +361,13 @@ lake build KeplerSample                 # the theorem of this paper
 lake build                              # the rest, with the classification
 ```
 
-From clean sources on a 20-core workstation the third command took 9 min 24 s
-of elapsed time and 46 CPU-minutes, with a peak of 8.7 GB of memory, and ended
-with no error. It does not run the classification: the four runs of the
-enumeration are in a library of their own, `KeplerTameCheck`, which the
-fourth command builds in about five hours.
+Before the first half was added, the third command took 9 min 24 s of elapsed
+time and 46 CPU-minutes from clean sources on a 20-core workstation, with a
+peak of 8.7 GB of memory. It has not been timed again; the first half adds
+about a third to the size of the library and no computation. The third command
+does not run the classification: the four runs of the enumeration are in a
+library of their own, `KeplerTameCheck`, which the fourth command builds in
+about five hours.
 
 ## References
 

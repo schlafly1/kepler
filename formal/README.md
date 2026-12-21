@@ -840,6 +840,7 @@ The files other than `Marchal1.lean`, `Dih2k.lean`, `LocalFan.lean`, `FanHyperma
 
     cd formal
     lake exe cache get          # Mathlib binaries
+    tar -xJf data/lp_trees.tar.xz -C data   # the case trees of the linear programs
     lake build                  # about 5 hours, mostly KeplerTameCheck/Pent.lean
     lake build tame_stats
     .lake/build/bin/tame_stats 0   # counts for p = 0; likewise 1, 2, 3
