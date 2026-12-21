@@ -15,7 +15,7 @@ reduced to two computations, the classification of tame graphs and a list of
 nonlinear inequalities, by an argument that includes linear programs for each
 of the 19,715 tame graphs. The three computations are done again, by new
 methods. The classification is an enumeration that is proved complete and runs
-as compiled code in five hours. The inequalities are proved by checking 1,113
+as compiled code in 13 CPU-hours. The inequalities are proved by checking 1,113
 certificates, subdivisions of the domains into boxes, in one hour with a GPU.
 The linear programs are generated inside Lean, and 40,265 certificates of
 infeasibility are checked in under three minutes. No certificate of Flyspeck
@@ -101,7 +101,7 @@ conjecture fails. Here `Space` is ℝ³ (`EuclideanSpace` of Mathlib), and
 by hand.
 
 `Kepler.kepler_conjecture` depends on the three standard axioms of Lean and on
-1,110 uses of `native_decide`: the four runs of the enumeration of tame graphs,
+1,163 uses of `native_decide`: the 57 runs of the pieces of the enumeration of tame graphs,
 two checks that the archive graphs are well formed, the length of the archive,
 the 18 batches of linear programming certificates, and 1,085 checks of
 certificates of the nonlinear inequalities. When those certificates are checked
@@ -313,7 +313,8 @@ by `native_decide`.
 *The classification* [4]. The enumeration of Bauer and Nipkow was
 ported to Lean and proved complete. It generates 2,122,001,239 graphs and
 checks that each of the 361,969 final ones is isomorphic to a graph of the
-archive. It runs as compiled code in about five hours.
+archive. It runs as compiled code, in 57 pieces that Lean runs in parallel
+(13 CPU-hours; as one run for each of the four seeds, the longest took five and a half hours).
 
 *The nonlinear inequalities* [3]. Flyspeck derives its 541 records from the
 812 inequalities of its file `prep.hl`. We prove those 812, and one enclosure
@@ -337,15 +338,15 @@ only. It takes about two hours to compile.
 ## What is trusted
 
 * *Compiled code.* `native_decide` trusts the Lean compiler and
-  the C compiler. The theorem uses it 1,110 times: 4 for the classification, 21
+  the C compiler. The theorem uses it 1,163 times: 57 for the classification, 21
   in the implication (all in its second half), and 1,085 for the nonlinear
   inequalities. The kernel does not replay these computations.
 * *The GPU.* With the checker `iv-gpu` the interval evaluations on the
   boxes are done on a GPU, and one axiom says that their results are right. With
   the checker `iv-tape` they are done by C code on the CPU, and there is no such
-  axiom. The time of one hour is for the GPU. The check on the CPU has not been
-  timed for the library; an earlier CPU check of the separate files took 4.5
-  hours.
+  axiom. The time of one hour is for the GPU. The check on the CPU took 5 hours 10
+  minutes for the library (85 CPU-hours on 20 cores), and the theorem then
+  depends on 1,166 axioms: the three standard ones and 1,163 of `native_decide`.
 * *The definitions.* The statement of the Kepler conjecture, the
   definition of a contravening packing, and the definitions of the
   classification were translated by hand. The functions and records of the
@@ -366,14 +367,12 @@ trusted.
 1. *Other machines.* The complete proof has been built on one workstation.
   The procedure for checking it (`formal/VERIFY.md`) has to be run elsewhere, from
   a fresh copy of the sources.
-2. *The CPU check of the inequalities.* It has not been timed for the
-  library. It gives the theorem without the axiom about the GPU.
-3. *The definitions.* They are not proved equivalent to those of HOL Light.
+2. *The definitions.* They are not proved equivalent to those of HOL Light.
   A reader can compare them, since each carries its source.
-4. *Regeneration.* The certificates of the linear programs and of the
+3. *Regeneration.* The certificates of the linear programs and of the
   inequalities are stored. The search for the first is fast enough to run during
   the build; the search for the second takes about 13 hours.
-5. *Names.* The library `KeplerSample` holds the implication and has the name
+4. *Names.* The library `KeplerSample` holds the implication and has the name
   of the sample ports with which it began.
 
 ## Reproduction
@@ -396,11 +395,11 @@ enumeration of tame graphs, and the steps that make the stored data and the
 generated files again.
 
 The parts were timed one at a time on a workstation with 20 cores and one GPU
-with 24 GB: the classification about five hours; the 813 modules of the
-inequalities one hour; the derivation of the 541 records about 1 hour 50
-minutes; the implication with the linear programs, before the first half was
-added, 9 min 24 s. They are built side by side, so the whole takes about as
-long as the classification.
+with 24 GB: the classification 13 CPU-hours in 57 modules; the 813 modules of the
+inequalities one hour; the derivation of the 541 records 10 CPU-hours; the
+implication with the linear programs, before the first half was added, 9 min
+24 s. They are built side by side: on the 20 cores the classification and the
+derivation together took 1 hour 49 minutes.
 
 ## References
 

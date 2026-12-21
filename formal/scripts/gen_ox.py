@@ -1,6 +1,7 @@
-import re, sys
+import os, re, sys
+FORMAL=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')   # the folder `formal`
 from fractions import Fraction as F
-src=open('/mnt/c/sd/flyspeck/kepler/formal/KeplerIneq/Records.lean',encoding='utf-8').read()
+src=open(os.path.join(FORMAL,'KeplerIneq','Records.lean'),encoding='utf-8').read()
 HM=1.2317544220903216
 ATOM={'&2':(F(2),F(0)),'&2 * hminus':(F(0),F(2)),'&2 * h0':(F(63,25),F(0)),'&2 * hplus':(F(6627,2500),F(0))}
 def mid(a,b): return ((a[0]+b[0])/2,(a[1]+b[1])/2)
@@ -181,4 +182,4 @@ theorem ox3q1h_merge (Hox : Flyspeck.P_ox3q1h)
   exact {top} Hox """+LEAFARGS.format(ind="  ")+"""
 """
 out+="end Kepler.Sample\n"
-open('/mnt/c/sd/flyspeck/kepler/formal/KeplerSample/Ox3q1h.lean','w',encoding='utf-8',newline='\n').write(out)
+open(os.path.join(FORMAL,'KeplerSample','Ox3q1h.lean'),'w',encoding='utf-8',newline='\n').write(out)

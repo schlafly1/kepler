@@ -1,6 +1,6 @@
 # Finishing the nonlinear inequalities
 
-**Carried out on 20 December 2026; kept as a record.** The current procedure is in `VERIFY.md`.
+**Carried out on 20 December 2026; kept as a record.** The current procedure is in `formal/VERIFY.md`.
 What was done differs from this note in three points. The options (`set_option`) are in every
 generated module, because Lean does not pass them from an imported module. `Shared.lean` imports
 `KeplerIneq.PrepDefs` and has no copy of the definitions, which would clash with it. And the
@@ -33,14 +33,14 @@ with them.
 ## 1. The certificate archive on aegis
 
 The full run on aegis (Dec 17–18, finished with `passC_proved=812`) left its certificates in
-`/home/roger/kepler-verify/fullrun/work/cache/all/`. That directory is `cache/main` (764 certificates
+`~/kepler-verify/fullrun/work/cache/all/`. That directory is `cache/main` (764 certificates
 from passes A, B and `fix`) plus `cache/sharp` (218 certificates of the five sharp records).
 `c_const1_le` uses the `realfp` tactic, not `interval_grid`, so it has no grid certificate.
 
 | | |
 |---|---|
-| Archive | `/home/roger/kepler-verify/kepler-ineq-certs-812.tar.gz` (gzip; `zstd` is not installed on aegis) |
-| Checksum file | `/home/roger/kepler-verify/kepler-ineq-certs-812.tar.gz.sha256` |
+| Archive | `~/kepler-verify/kepler-ineq-certs-812.tar.gz` (gzip; `zstd` is not installed on aegis) |
+| Checksum file | `~/kepler-verify/kepler-ineq-certs-812.tar.gz.sha256` |
 | SHA-256 | `74899b9d01522d7e98ffe8e8dbbfd777325a0954e88e5de7124b5a067036ace7` |
 | Contents | `all/`: 982 `<key>.cert` files (format 4c) and their 982 `<key>.cert.sha256` sidecars, 1964 files |
 | Size | 3,526,328,938 bytes unpacked (3.3 GiB on disk); 286,241,659 bytes compressed (about 273 MiB) |
@@ -53,7 +53,7 @@ they take about 3.5 GB. The compressed archive is far below the 2 GiB limit for 
 `fullrun/` was only read. The archive and its checksum file are outside it.
 
 Upload, once approved (run where `gh` is logged in as `schlafly1`; if that is not aegis, copy the
-two files over first with `scp aegis:/home/roger/kepler-verify/kepler-ineq-certs-812.tar.gz*`.)
+two files over first with `scp aegis:~/kepler-verify/kepler-ineq-certs-812.tar.gz*`.)
 
     gh release create ineq-certs-812 \
       kepler-ineq-certs-812.tar.gz kepler-ineq-certs-812.tar.gz.sha256 \

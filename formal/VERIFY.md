@@ -5,15 +5,23 @@ with 24 GB, Ubuntu under WSL 2). The procedure has not yet been run on another m
 
 The fast level was run there once from a fresh clone, with `REALFP_GRID_CHECK=iv-gpu JOBS=12`:
 5 h 54 min in all (17 min for the Mathlib binaries, 5 h 36 min for the build), 33 CPU-hours,
-at most 47 GB of memory in one process, no error, no certificate searched for again, and the
-axioms listed below.
+at most 47 GB of memory in one process, no error, no certificate searched for again.
+
+Since that run the two slowest parts were divided so that Lean runs them in parallel: the
+enumeration of tame graphs (4 modules then, 57 now) and the derivation of the 541 records
+(`Gamma4` and `Gamma8`, an hour each then, now 12 and 8 files). With the inequalities already
+built, the rest of the proof (the enumeration, the derivation, the implication) then took
+1 h 49 min on the 20 cores (24 CPU-hours, at most 11 GB in one process); the slowest modules
+were a slice of the enumeration and a part of `Gamma4`, 68 min each with 20 processes at
+once. The fast level has not been run again as one run from a fresh clone; with a GPU it
+should take between two and three hours.
 
 There are three levels.
 
 | Level | What it does | Time |
 |---|---|---|
-| Quick | Lean checks the whole proof except the enumeration of tame graphs, from the stored data | about 2 hours (not measured as one run) |
-| Fast | Lean checks the whole proof, from the stored data | 6 hours (measured) |
+| Quick | Lean checks the whole proof except the enumeration of tame graphs, from the stored data | 1 to 2 hours with a GPU (not measured as one run) |
+| Fast | Lean checks the whole proof, from the stored data | 2 to 3 hours with a GPU (not measured as one run since the parts were divided; 6 hours before); about 6 hours without a GPU |
 | Slow | the stored data and the generated files are made again, then Lean checks the whole proof | about a day, with a GPU |
 
 In all three, Lean compiles and checks every proof. "Stored data" means the outputs of two
@@ -31,7 +39,7 @@ Flyspeck's records from the prepared inequalities (about an hour each, on one co
 | | |
 |---|---|
 | System | Linux (also WSL 2). Not tested on macOS or Windows |
-| CPU, memory | any 64-bit CPU; 48 to 64 GB, or 32 GB with at least 16 GB of swap. One process reached 47 GB, and `KeplerIneq.Derive.Gamma4` alone peaks at about 39 to 42 GiB. More cores help up to about 20 |
+| CPU, memory | any 64-bit CPU; 48 to 64 GB, or 32 GB with at least 16 GB of swap. These figures are from before `KeplerIneq.Derive.Gamma4` was divided into 12 files: as one file it peaked at about 39 to 42 GiB. Since then the largest process outside the inequality modules reached 11 GB in one run; the memory needed has not been measured again. More cores help up to about 20 |
 | Disk | 25 GB: Mathlib (8 GB), the build (6 GB), the certificates (3.4 GB unpacked) |
 | Software | `git`, `curl`, `tar` with `xz`, a C compiler, `python3`, and Lean's installer `elan` |
 | GPU | optional: an NVIDIA GPU with CUDA, for the checker `iv-gpu` |
@@ -66,12 +74,12 @@ or with an error. The parts and their times, measured separately:
 
 | Part | Time | Notes |
 |---|---|---|
-| Classification of tame graphs (`KeplerTameCheck`) | about 5 h | four runs; in the full build `Pent.lean` took 5 h 35 min, `Hex.lean` 2 h 43 min, `Quad.lean` 1 h 8 min |
+| Classification of tame graphs (`KeplerTameCheck`) | 13 CPU-hours in 57 modules; the slowest 68 min | 32 slices of the pentagon run, 16 of the hexagon run, 8 of the quadrilateral run; as 4 modules, the pentagon run took 5 h 35 min |
 | Nonlinear inequalities, 813 modules (`KeplerIneq/PrepLib`) | 1 h with `iv-gpu` (measured, 12 processes) | see "The checker" |
-| Derivation of Flyspeck's 541 records (`KeplerIneq/Derive`) | about 1 h 50 min | two files take about an hour each alone, and 1 h 42 min and 1 h 52 min in the full build |
+| Derivation of Flyspeck's 541 records (`KeplerIneq/Derive`) | 10 CPU-hours; the slowest file 67 min | `Gamma4` in 12 files, `Gamma8` in 8, with 20 processes at once |
 | The implication (`KeplerSample`), with the linear programs | about 10 to 15 min | the linear programs take 3 min |
 
-They run side by side, so the whole takes about as long as the classification.
+They run side by side. On 20 cores the classification and the derivation together took 1 h 49 min.
 
 ### The checker of the inequalities
 
@@ -81,7 +89,7 @@ checker; the script sets `iv-tape` if you set nothing.
 
 | `REALFP_GRID_CHECK` | Runs on | Adds to the axioms | Time for the 813 modules |
 |---|---|---|---|
-| `iv-tape` | CPU | nothing | the full fast build took 7 h 52 min (measured, 20-core ARM workstation, `JOBS=6`) |
+| `iv-tape` | CPU | nothing | 5 h 10 min for the 813 modules alone (measured: 10 Lean processes on 20 cores, 85 CPU-hours, 17 GB; other builds were running, so it is an upper bound). On another machine the full fast build took 7 h 52 min (20-core ARM workstation, `JOBS=6`, before the slow parts were divided) |
 | `iv-gpu` | CUDA GPU | `RealFP.Grid.VPure.gpu_tape_batch_trusted` | 1 h (measured) |
 | `cpu` | CPU, a C checker | nothing | 4.5 h in an earlier run of the separate files |
 
@@ -196,6 +204,9 @@ passes A and B and the sharp records).
     python3 scripts/mk_derive.py KeplerIneq                 # the generated part of KeplerIneq/Derive
     python3 scripts/mk_all.py .                             # KeplerIneq/Derive/All.lean
 
+`bash scripts/check_generated.sh` runs the last four and reports whether any generated file
+differs from the one in the repository (a minute; needs python3 and git, not Lean).
+
 The 812 files of `../inequalities/lean` are themselves translated from Flyspeck's `prep.hl`
 (`../inequalities/REPRODUCE.md`, step 6); five of them, the sharp records, have proofs written
 by hand.
@@ -208,7 +219,7 @@ by hand.
 ### 5. The cases of the inequality `ox3q1h`
 
 `scripts/gen_ox.py` wrote `KeplerSample/Ox3q1h.lean` (the cover of a domain by 46 cases).
-It has the paths of the machine on which it was written and must be edited before use.
+Run it as `python3 scripts/gen_ox.py`; it finds the files from its own place. Not run again since.
 
 ### What is not made again
 
@@ -220,9 +231,9 @@ binaries; `lake build` without `lake exe cache get` compiles it (several hours).
 
 * `lake build` can use much memory when many inequality modules run at once; the largest
   certificate needs about 22 GB in one process. Lower `JOBS` if the machine runs out.
-* `KeplerIneq.Derive.Gamma4` peaks at about 39 to 42 GiB of memory in one process, and a full
+* Before it was divided into 12 files, `KeplerIneq.Derive.Gamma4` peaked at about 39 to 42 GiB of memory in one process, and a full
   `iv-tape` fast build on a 128 GB ARM workstation peaked at 46.2 GiB. A WSL 2 VM with 31 GiB
-  of RAM and 8 GiB of swap killed `Gamma4` for lack of memory. Use 48 to 64 GB of RAM, or
-  32 GB with at least 16 GB of swap.
+  of RAM and 8 GiB of swap killed `Gamma4` for lack of memory. Until the divided build is
+  measured on such a machine, use 48 to 64 GB of RAM, or 32 GB with at least 16 GB of swap.
 * With `iv-gpu`, too many processes for the GPU memory make a check fail. Run the script
   again with a smaller `JOBS`: what was built is kept.

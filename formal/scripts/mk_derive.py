@@ -321,7 +321,7 @@ def lin_proof(r, prep_src):
     L.append('  try simp only [FS.unit6, FS.proj_x1, FS.proj_x2, FS.proj_x3, FS.proj_x4, FS.proj_x5, FS.proj_x6] at hp')
     return finish(L, ndisj)
 
-def gamma_proof(r, prep_src, rec_src=None):
+def gamma_proof(r, prep_src, rec_src=None, cut=None, body_src=None):
     """a record in y1 .. y6 with gamma4fgcy .. lmfun, on boxes where delta > 0 at the vertices.
     Several prepared inequalities: one for each choice of y_i <= 2 h0 or y_i >= 2 h0 for the split variables."""
     from fractions import Fraction
@@ -353,8 +353,13 @@ def gamma_proof(r, prep_src, rec_src=None):
     table = {tuple(p[2][i] for i in split): p for p in preps}
     if len(table) != 2 ** len(split) or len(preps) != len(table): return None
     ys = ['y%d' % i for i in range(1, 7)]
-    L = start(r)
-    for v in ys: L.append('  have hn_%s : 0 < %s := by linarith [h_%s.1, sqrt8_nonneg, sqrt8_gt, hminus_lo]' % (v, v, v))
+    hn = ['  have hn_%s : 0 < %s := by linarith [h_%s.1, sqrt8_nonneg, sqrt8_gt, hminus_lo]' % (v, v, v) for v in ys]
+    if cut is not None and cut < len(split):
+        assert r['vars'] == ys, r['vars']
+        L = start(r)[:2]             # the main theorem only splits into cases
+    else:
+        cut = None
+        L = start(r) + hn
     def leaf(pat, ind):
         pname, icc, side, ndisj, hm = table[pat]
         def bs(i):
@@ -456,7 +461,26 @@ def gamma_proof(r, prep_src, rec_src=None):
             A.append('rcases hp with %s <;>' % ' | '.join(['hp'] * ndisj))
         A += fin
         return [ind + a for a in A]
+    lemmas = []
     def tree(k, pat, ind):
+        if k == len(split): return leaf(pat, ind)
+        if cut is not None and k == cut:
+            # the cases below this point are a lemma of their own, so that Lean can check them in
+            # parallel, in another file
+            m = re.search(r'^def %s : Prop :=\n\s*\(∀ y1 y2 y3 y4 y5 y6 : ℝ, (.*?)\)\n\n' % re.escape(r['name']),
+                          body_src, re.S | re.M)
+            if m is None: raise ValueError
+            name = 'd_%s_%s' % (r['name'][2:], ''.join(pat))
+            conds = ['%s ≤ (63/25 : ℝ)' % ys[split[i]] if sd == 'L' else '(63/25 : ℝ) ≤ %s' % ys[split[i]]
+                     for i, sd in enumerate(pat)]
+            S = start(r)
+            M = ['theorem %s (P : PreparedNonlinear) : ∀ y1 y2 y3 y4 y5 y6 : ℝ, %s →' % (name, ' → '.join(conds)),
+                 '    %s := by' % m.group(1),
+                 S[1] + ' ' + ' '.join('s_' + ys[split[i]] for i in range(k))] + S[2:] + hn
+            lemmas.append('\n'.join(M + tree_at(k, pat, '  ')) + '\n')
+            return [ind + 'exact %s P %s %s' % (name, ' '.join(ys), ' '.join('s_' + ys[split[i]] for i in range(k)))]
+        return tree_at(k, pat, ind)
+    def tree_at(k, pat, ind):
         if k == len(split): return leaf(pat, ind)
         v = ys[split[k]]
         out = [ind + 'rcases le_total %s (63/25) with s_%s | s_%s' % (v, v, v)]
@@ -469,7 +493,7 @@ def gamma_proof(r, prep_src, rec_src=None):
         L += tree(0, (), '  ')
     except ValueError:
         return None
-    out = '\n'.join(L) + '\n'
+    out = ''.join(l + '\n' for l in lemmas) + '\n'.join(L) + '\n'
     if rec_src is not None: out = out.replace('mm1_shape, mm1_shape2, div_pi] at hp', 'mm1_shape, mm1_shape2, div_pi, FS.eta2_126, FS.eta2_135, FS.eta2_456] at hp')
     return out
 
@@ -520,6 +544,12 @@ def hex_proof(r, prep_src):
                 ', '.join('Real.sqrt_mul_self hn_%s.le' % v for v in ys), 'h0'))
     return finish(L, ndisj)
 
+# The slow classes are written as several files, which Lean checks in parallel: <Class>_<k>.lean, and
+# <Class>.lean imports them.  The one record of Gamma8 has 64 cases: the cases below the first CUT
+# splits are lemmas, spread over the files, and <Class>.lean has the theorem that puts them together.
+PARTS = {'Gamma4': 12, 'Gamma8': 8, 'Angle': 4, 'Gamma5': 3, 'Gamma6': 2, 'Gamma7': 2, 'Hex': 2, 'Main1': 2}
+CUT = 4
+
 def main():
     out = sys.argv[1]
     only = sys.argv[2:]          # optional: write only these classes (faster when working on one)
@@ -554,7 +584,7 @@ def main():
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F): t, c = gamma_proof(r, prep_src), 'Gamma4'
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F) | {'eta_y'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma5'
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F) | {'eta_y', 'gamma3f', 'sqrt2'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma6'
-        elif 'norm2hh' in fs and fs <= set(GAMMA_F) | {'norm2hh'}: t, c = gamma_proof(r, prep_src), 'Gamma8'
+        elif 'norm2hh' in fs and fs <= set(GAMMA_F) | {'norm2hh'}: t, c = gamma_proof(r, prep_src, cut=CUT, body_src=rec_src), 'Gamma8'
         elif fs & {'gamma23_full8_x', 'gamma23_keep135_x'} and fs <= set(GAMMA_F) | {'eta_y', 'gamma23_full8_x', 'gamma23_keep135_x', 'h0cut'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma7'
         elif len(r['prep']) == 1:
             if not fs and len(r['box']) == 5: t, c = lin_proof(r, prep_src), 'Lin'
@@ -568,10 +598,33 @@ def main():
         else: todo.append(r['id'])
     for c, (doc, rs) in classes.items():
         if only and c not in only: print(c, len(rs)); continue
-        with open(os.path.join(out, 'Derive', c + '.lean'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write((HEADER % doc).replace('KeplerIneq.Derive.Hminus', 'KeplerIneq.Derive.Gamma23' if c == 'Gamma7' else 'KeplerIneq.Derive.Taud' if c == 'Main2' else 'KeplerIneq.Derive.Gamma3' if c == 'Gamma6' else 'KeplerIneq.Derive.Escape' if c in ('Main1', 'Misc', 'Gamma5') else 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'))
-            for r, t in rs: f.write('/-- Record `%s`. -/\n%s\n' % (r['id'], t))
-            f.write('end Flyspeck.Derive\n')
+        base = 'KeplerIneq.Derive.Gamma23' if c == 'Gamma7' else 'KeplerIneq.Derive.Taud' if c == 'Main2' else 'KeplerIneq.Derive.Gamma3' if c == 'Gamma6' else 'KeplerIneq.Derive.Escape' if c in ('Main1', 'Misc', 'Gamma5') else 'KeplerIneq.Derive.MainEst' if c == 'Hex' else 'KeplerIneq.Derive.Gamma'
+        def write(name, imports, doc, units):
+            with open(os.path.join(out, 'Derive', name + '.lean'), 'w', encoding='utf-8', newline='\n') as f:
+                f.write((HEADER % doc).replace('import KeplerIneq.Derive.Hminus', '\n'.join('import ' + i for i in imports)))
+                for u in units: f.write(u)
+                f.write('end Flyspeck.Derive\n')
+        for fn in os.listdir(os.path.join(out, 'Derive')):
+            if re.fullmatch(re.escape(c) + r'_\d+\.lean', fn): os.remove(os.path.join(out, 'Derive', fn))
+        units, tops = [], []         # theorems for the part files, and for <Class>.lean
+        for r, t in rs:
+            us = re.split(r'(?m)^(?=theorem )', t)
+            assert us[0] == '' and len(us) >= 2
+            us = us[1:]
+            for u in us[:-1]: units.append('/-- Cases of the record `%s`. -/\n%s\n' % (r['id'], u))
+            (tops if len(us) > 1 else units).append('/-- Record `%s`. -/\n%s\n' % (r['id'], us[-1]))
+        n = min(PARTS.get(c, 1), len(units))
+        if n <= 1:
+            write(c, [base], doc, units + tops)
+        else:
+            # the longest first, each to the part that is shortest so far; then in the order of the records
+            parts = [[] for _ in range(n)]
+            for k in sorted(range(len(units)), key=lambda k: -len(units[k])):
+                min(parts, key=lambda q: sum(len(units[x]) for x in q)).append(k)
+            names = ['%s_%d' % (c, k + 1) for k in range(n)]
+            for nm, q in zip(names, parts):
+                write(nm, [base], '%s (part %s of %d)' % (doc, nm.split('_')[1], n), [units[k] for k in sorted(q)])
+            write(c, ['KeplerIneq.Derive.' + nm for nm in names], doc, tops)
         print(c, len(rs))
     json.dump({'done': done, 'todo': todo}, open(os.path.join(out, 'Derive', 'status.json'), 'w'), indent=1)
     print('derived:', len(done), '(of which by hand: %d)' % len(hand), ' not yet:', len(todo))

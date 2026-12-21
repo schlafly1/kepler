@@ -12,6 +12,6 @@ graphs 19715  solves 61724  leaves 42501  stuck 0  own-solve 195  deduction leav
 elapsed 1884 s  cpu-sum 8175 s  (exact eval 4603 s, certificate check 1105 s)  data 4.69 GB  interval tokens 10028828
 wall=1885.26 user=11.68 sys=4.02 maxrss_kb=154356
 end 2026-12-11 16:27:00
-5.7G	/home/rschl/flyspeck/lpx/graphs
+5.7G	~/flyspeck/lpx/graphs
 
 [exited with code 0]

@@ -5,6 +5,7 @@ import KeplerTame.Tame
 import KeplerTame.Generator
 import KeplerTame.Iso
 import KeplerTame.Check
+import KeplerTame.Split
 import KeplerTame.Archive
 import KeplerTame.Classification
 import KeplerTame.MaxGon

@@ -40,7 +40,7 @@ Flyspeck's final theorem says that the conjecture follows from two computations,
 | Statement of the Kepler conjecture | stated |
 | The implication, first half: a counterexample gives a contravening packing (the packing chapter) | proved |
 | The implication, second half: no contravening packing | proved, with the linear programs of the 19,715 graphs |
-| Classification of tame graphs | proved; a 5-hour computation |
+| Classification of tame graphs | proved; a computation of 13 CPU-hours, in 57 pieces |
 | Nonlinear inequalities (541 records) | proved: derived from 813 statements |
 | The 813 statements | proved, by checking certificates (1 hour on a GPU) |
 
@@ -52,6 +52,10 @@ Flyspeck's final theorem says that the conjecture follows from two computations,
     cd kepler/formal
     bash scripts/verify_fast.sh
 
-This builds the whole proof in Lean from the sources and the stored search results (about 5 hours, most of it the classification; about 2 hours without it), and prints the axioms of the final theorem. The slow verification makes the stored results and the generated files again.
+This builds the whole proof in Lean from the sources and the stored search results (a few hours on a 20-core machine; see `formal/VERIFY.md` for what was measured), and prints the axioms of the final theorem. The slow verification makes the stored results and the generated files again.
 
 The proofs by computation use `native_decide`, which trusts compiled code. If the certificates of the inequalities are checked on a GPU, one more axiom says that the GPU's results are trusted. The definitions were translated from HOL Light and Isabelle by hand or by script and are not proved equivalent to the originals. See [`doc/summary.md`](doc/summary.md) and [`formal/README.md`](formal/README.md).
+
+## Licence
+
+MIT ([`LICENSE`](LICENSE)). [`NOTICE.md`](NOTICE.md) lists the work this is translated or derived from: Flyspeck, and the Isabelle development of Bauer and Nipkow.

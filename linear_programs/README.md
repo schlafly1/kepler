@@ -1,5 +1,7 @@
 # The linear programs
 
+**This folder is an earlier, separate check.** The theorem `Kepler.kepler_conjecture` of the folder `formal` does not use it: there the linear programs are checked inside the Lean library, from the case trees of `formal/data/lp_trees.tar.xz` (see `formal/VERIFY.md`). This folder is kept as an independent check of the same linear programs with Flyspeck's own model.
+
 The Hales proof of the Kepler conjecture reduces to a finite list of planar graphs, the tame graphs. Flyspeck's archive holds 19,715 of them. Each one is ruled out by linear programming: a linear relaxation of the packing problem on that graph, together with the condition that would make it a counterexample, has no solution. When one linear program is not enough, the case is split and each part is ruled out separately.
 
 This folder generates those linear programs from Flyspeck's own model and checks in Lean 4 that all of them are infeasible, using the certificate checker of [realfp](https://github.com/schlafly1/realfp). There are 42,501 linear programs. The search takes 31 minutes and the Lean check 3 minutes 18 seconds on one workstation.
