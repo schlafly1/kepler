@@ -241,6 +241,12 @@ What is not in Lean yet:
    the other 2 (`ztg4`, `ox3q1h`) are not, so `EdgeModel_concl` is still open.
    Stage 51: the clause `ztg4`.  32 of the 33 clauses of `Oxl.RealModel` are proved
    for `LeafEnum.cc`; `ox3q1h` is not, so `EdgeModel_concl` is still open.
+   Stage 52: the clause `ox3q1h`, from the merged inequality `ox3q1h_merge`.  All 33
+   clauses of `Oxl.RealModel` are proved for `LeafEnum.cc`, so `EdgeModel_concl` and
+   `OXLZLEZ_concl` are proved (`edgeModel`, `OXLZLEZ` in `EdgeModelProof.lean`), and with
+   them every statement of the packing chapter: `kepler_conjecture_of_nonlinear` proves
+   `KeplerConjecture` from `Flyspeck.TheNonlinearInequalities` and
+   `Tame.TameClassification`.
 
 ## The skeleton
 
@@ -789,6 +795,9 @@ what a later file proves.
 | `KeplerSample/FourQx3.lean` | `QITNPEA_9063653052_weak` (`nonlinear/merge_ineq.hl`); `leaf_CIHTIUM`, `real_model_gamma8`, `real_model_gamma8b` (`packing/OXLZLEZ3.hl`) | First half, stage 49. **`qitnpea_weak`** (from the six records `QITNPEA1 i j 9063653052 A`), `rad2_x_s2`, `wt6_s1`, `wt6_s2`, `g8_core`, `g8b_core`, **`leaf_cihtium`** (a leaf at a critical edge has a short edge; record `CIHTIUM`), `LeafEnum.four_delta`, **`LeafEnum.cc_gamma8`**, **`LeafEnum.cc_gamma8b`** (two clauses of `Oxl.RealModel`). |
 | `KeplerSample/FourQy.lean` | `g_quqya_g_quqyb`, `gamma10_gamma11` (`nonlinear/merge_ineq.hl`); `real_model_quqy`, `real_model_quqy_sym`, `real_model_gamma10`, `real_model_gamma11` (`packing/OXLZLEZ3.hl`) | First half, stage 50. **`quqy_real`**, `quqy_real'`, `gamma10_step`, `four_lb`, **`gamma10_real`**, `gamma10_real'` (from `FHBVYXZ a`, `FHBVYXZ b`, `QITNPEA 5400790175 a`, `QITNPEA 5400790175 b`, `GLFVCVK4 2477216213`), `LeafEnum.g3a_small`, `g3b_small`, **`LeafEnum.cc_quqy`**, **`cc_quqy'`**, **`cc_gamma10`**, **`cc_gamma11`** (four clauses of `Oxl.RealModel`). The sign of the term of the 3-cell is taken from `cellA_term`, `cellB_term`, not from Flyspeck's `cell3_from_ineq`. |
 | `KeplerSample/FourZtg.lean` | `REAL_WLOG_SIMPLEX_LEMMA2_LE`, `ineq_approxA_ztg4`, `beta_bumpA_lb0`, `gamma_wt`, `gamma_wte`, `ztg4` (`nonlinear/merge_ineq.hl`); `real_model_ztg4` (`packing/OXLZLEZ3.hl`) | First half, stage 51. `ztgP`, `beta6_s1`, `beta6_s2`, `ztgP_s1`, `ztgP_s2`, `wt6_le`, `ztg_case`, `ztg4_core`, **`ztg4_real`** (from `MKFKQWU`, `GLFVCVK4 2477216213` and the 16 records `ZTGIJCF4 a b c d 1821661595`), **`LeafEnum.cc_ztg4`** (the clause `ztg4` of `Oxl.RealModel`). The record `MKFKQWU halfwt` of Flyspeck's list is not needed. |
+| `KeplerSample/Ox3q1h.lean` | `combinator_lemma`, `mk13ner`, `ox3q1h_merge` (`nonlinear/merge_ineq.hl`) | First half, stage 52. Written by the script `scripts/gen_ox.py` from the domains of the 230 records of `ox3q1h`: `ox_case_0` … `ox_case_45` (the inequality in 13 variables on the domain of each case), `ox_cell_0` … `ox_cell_27` (the 46 domains cover the whole domain, 112 cells), **`ox3q1h_merge`**. |
+| `KeplerSample/Ox3q1hEdge.lean` | `real_model_ox3q1h_merge` (`packing/OXLZLEZ3.hl`) | First half, stage 52. **`LeafEnum.cc_ox3q1h`** (the clause `ox3q1h` of `Oxl.RealModel`). |
+| `KeplerSample/EdgeModelProof.lean` | `real_model_v11`, `OXLZLEZ` (`packing/OXLZLEZ3.hl`) | First half, stage 52. **`LeafEnum.cc_realModel`** (the 33 clauses), **`edgeModel`** (`EdgeModel_concl`), **`OXLZLEZ`** (`OXLZLEZ_concl`, the cell cluster inequality), **`kepler_conjecture_of_nonlinear`** (the Kepler conjecture from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`). |
 | `KeplerSample/NoContraveningFinal.lean` | `general/the_main_statement.hl` (second half of `kepler_conjecture_with_assumptions`) | **`no_contravening_of_nonlinear`**: there is no contravening packing, from `Flyspeck.TheNonlinearInequalities` and `Tame.TameClassification`, with no other hypothesis. |
 | `KeplerSample/Yobimpp.lean` | `local/MIQMCSN.hl` (`YOBIMPP`, `MIN_NOT_STAND_4M7`) | **`YOBIMPP`**, from `main_nonlinear_terminal_v11`. A configuration of `scs_4M7` with a diagonal `3.01` is cut into two triangles; otherwise an edge `(0, 1)` or `(1, 2)` of a minimizer is `2.52` (`q7_claim`) and the minimizer, perhaps reflected, is a configuration of `scs_4M6`. |
 

@@ -311,3 +311,6 @@ import KeplerSample.FourQx2
 import KeplerSample.FourQx3
 import KeplerSample.FourQy
 import KeplerSample.FourZtg
+import KeplerSample.Ox3q1h
+import KeplerSample.Ox3q1hEdge
+import KeplerSample.EdgeModelProof
