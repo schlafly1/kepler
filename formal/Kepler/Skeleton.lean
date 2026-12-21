@@ -9,8 +9,9 @@ and the two hypotheses are established by computation: the classification of tam
 (Isabelle) and the nonlinear inequalities (HOL Light).  The linear programs are used inside the
 proof of the implication.
 
-This file states the same decomposition in Lean.  The one `sorry` below is the part of the proof
-that is not yet in Lean; nothing else in this project uses `sorry`.
+This file states the same decomposition in Lean.  Every part is proved; the project does not use
+`sorry`.  The two computations, and the linear programs, are checked by compiled code
+(`native_decide`); `README.md` says what is trusted.
 
 | Item | Status |
 |---|---|
@@ -20,7 +21,7 @@ that is not yet in Lean; nothing else in this project uses `sorry`.
 | `Tame.tameMaxGon` | proved (`KeplerTame.MaxGon`) |
 | `Tame.tameEnumComplete` | proved (`TameProofs.Completeness`) |
 | `NonlinearInequalities` | stated (`KeplerIneq`, generated from the HOL Light sources) |
-| `nonlinear_inequalities` | `sorry`: derived from the 813 statements of the folder `inequalities` (`nonlinear_inequalities_of_prepared`); their proofs are not imported |
+| `nonlinear_inequalities` | proved, from the 813 statements of the folder `inequalities` (`nonlinear_inequalities_of_prepared`), which are proved with realfp in `KeplerIneq/PrepLib` |
 | `kepler_of_tame_and_nonlinear` | proved (`Kepler.Sample.kepler_conjecture_of_nonlinear`, `KeplerSample/EdgeModelProof.lean`) |
 -/
 import Kepler.Statement
@@ -29,6 +30,7 @@ import KeplerTame.MaxGon
 import TameProofs.Completeness
 import TameProofs.IsoEquiv
 import KeplerIneq.Derive.All
+import KeplerIneq.PrepLib.All
 import KeplerSample.EdgeModelProof
 
 namespace Kepler
@@ -66,8 +68,10 @@ Lean (`KeplerIneq/Derive`):
       PreparedNonlinear → PreparedConstants → TheNonlinearInequalities
 
 where `PreparedNonlinear` is the conjunction of the 812 statements and `PreparedConstants` one more
-statement proved with realfp.  The `sorry` below stands for those 813 proofs, which are checked
-file by file in the folder `inequalities` and are not yet imported here. -/
+statement proved with realfp.  The 813 proofs are the modules of `KeplerIneq/PrepLib`, made from
+the files of the folder `inequalities` by `scripts/mk_prep_lib.py`: the same theorems and proofs,
+stated with the shared definitions of `KeplerIneq/PrepDefs.lean`.  Each proof checks a certificate
+(a subdivision of the domain into boxes) with realfp's `interval_grid`. -/
 
 /-- Flyspeck's `the_nonlinear_inequalities`. -/
 def NonlinearInequalities : Prop := Flyspeck.TheNonlinearInequalities
@@ -76,7 +80,8 @@ theorem nonlinear_inequalities_of_prepared (P : Flyspeck.PreparedNonlinear)
     (C : Flyspeck.PreparedConstants) : NonlinearInequalities :=
   Flyspeck.theNonlinearInequalities_of_prepared P C
 
-theorem nonlinear_inequalities : NonlinearInequalities := sorry
+theorem nonlinear_inequalities : NonlinearInequalities :=
+  nonlinear_inequalities_of_prepared Flyspeck.preparedNonlinear Flyspeck.preparedConstants
 
 /-! ### The reduction
 

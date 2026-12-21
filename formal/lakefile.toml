@@ -7,12 +7,12 @@ name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.36.0"
 
-# realfp: interval linear programs checked by compiled code (the linear programs of the proof).
-# Pinned to a commit: there is no release tag with `IntLP.ofRows` yet.
+# realfp: interval linear programs checked by compiled code (the linear programs of the proof),
+# and `interval_grid` (the nonlinear inequalities).  Pinned to a commit.
 [[require]]
 name = "realfp_mathlib"
 git = "https://github.com/schlafly1/realfp"
-rev = "51b1a9b1234170718b39ac83f26179bb1727c035"
+rev = "cea1a2f6ae796ee9141a806b3c6acb2c78961ce5"
 subDir = "RealFPMathlib"
 
 # The tame graph classification: no Mathlib; compiled to native code so that the

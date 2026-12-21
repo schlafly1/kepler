@@ -12,3 +12,4 @@ __pycache__/
 !linear_programs/results/*.log
 formal/data/lp_trees/
 formal/.lake/
+formal/data/ineq_certs/
