@@ -47,6 +47,7 @@ root = "LpServe"
 [[lean_lib]]
 name = "KeplerIneq"
 
-# Sample ports of parts of the Flyspeck text formalization (to estimate the work).
+# Flyspeck's main implication (the text formalization).  Began as sample ports; `Kepler`
+# imports it.
 [[lean_lib]]
 name = "KeplerSample"

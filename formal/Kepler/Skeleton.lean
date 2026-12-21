@@ -9,8 +9,8 @@ and the two hypotheses are established by computation: the classification of tam
 (Isabelle) and the nonlinear inequalities (HOL Light).  The linear programs are used inside the
 proof of the implication.
 
-This file states the same decomposition in Lean.  Every `sorry` below is a part of the proof that
-is not yet in Lean; nothing else in this project uses `sorry`.
+This file states the same decomposition in Lean.  The one `sorry` below is the part of the proof
+that is not yet in Lean; nothing else in this project uses `sorry`.
 
 | Item | Status |
 |---|---|
@@ -21,7 +21,7 @@ is not yet in Lean; nothing else in this project uses `sorry`.
 | `Tame.tameEnumComplete` | proved (`TameProofs.Completeness`) |
 | `NonlinearInequalities` | stated (`KeplerIneq`, generated from the HOL Light sources) |
 | `nonlinear_inequalities` | `sorry`: derived from the 813 statements of the folder `inequalities` (`nonlinear_inequalities_of_prepared`); their proofs are not imported |
-| `kepler_of_tame_and_nonlinear` | `sorry`: the body of the Flyspeck proof |
+| `kepler_of_tame_and_nonlinear` | proved (`Kepler.Sample.kepler_conjecture_of_nonlinear`, `KeplerSample/EdgeModelProof.lean`) |
 -/
 import Kepler.Statement
 import KeplerTameCheck
@@ -29,6 +29,7 @@ import KeplerTame.MaxGon
 import TameProofs.Completeness
 import TameProofs.IsoEquiv
 import KeplerIneq.Derive.All
+import KeplerSample.EdgeModelProof
 
 namespace Kepler
 
@@ -80,11 +81,14 @@ theorem nonlinear_inequalities : NonlinearInequalities := sorry
 /-! ### The reduction
 
 This is the mathematical body of the Hales proof: from a counterexample one obtains a tame plane
-graph, and the linear programs of each archive graph (folder `linear_programs`) exclude it. -/
+graph, and the linear programs of each archive graph exclude it.  It is proved in the library
+`KeplerSample`: the packing chapter (a counterexample gives a contravening packing) and the
+exclusion of contravening packings. -/
 
 /-- Flyspeck: `import_tame_classification /\ the_nonlinear_inequalities ==> the_kepler_conjecture`. -/
 theorem kepler_of_tame_and_nonlinear :
-    Tame.TameClassification → NonlinearInequalities → KeplerConjecture := sorry
+    Tame.TameClassification → NonlinearInequalities → KeplerConjecture :=
+  fun hclass h => Sample.kepler_conjecture_of_nonlinear h hclass
 
 /-- The Kepler conjecture. -/
 theorem kepler_conjecture : KeplerConjecture :=

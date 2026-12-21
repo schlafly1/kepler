@@ -3,7 +3,7 @@
 A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with six libraries.
 
 * `Kepler` states the Kepler conjecture and the top-level decomposition of the Flyspeck proof.
-  The parts that are not yet in Lean are marked `sorry`.
+  The one part that is not yet in Lean, the nonlinear inequalities, is marked `sorry`.
 * `KeplerTame` is the classification of tame plane graphs: a port of the executable definitions of
   the Isabelle development of Bauer and Nipkow (AFP entry *Flyspeck-Tame*), and a proof by
   computation that every final graph of the pruned enumeration is isomorphic to one of the 19,715
@@ -16,23 +16,32 @@ A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with six libraries.
   Flyspeck functions and the 541 inequalities, translated from the HOL Light sources by a script.
   All 541 are derived in Lean from the 813 statements that the folder `inequalities` proves;
   those proofs are not yet imported (see below).
-* `KeplerSample` is the second half of Flyspeck's main statement: there is no contravening
-  packing, from the nonlinear inequalities and the classification
-  (`no_contravening_of_nonlinear`). It includes the linear programs of the 19,715 graphs. The
-  name is historical: it began as sample ports.
+* `KeplerSample` is Flyspeck's main statement: the Kepler conjecture from the nonlinear
+  inequalities and the classification (`kepler_conjecture_of_nonlinear`). It has both halves:
+  the packing chapter (if the conjecture fails there is a contravening packing) and the
+  exclusion of contravening packings (`no_contravening_of_nonlinear`), with the linear
+  programs of the 19,715 graphs. The name is historical: it began as sample ports. `Kepler`
+  imports it, so building `Kepler` builds it (unpack `data/lp_trees.tar.xz` first, see "To
+  reproduce").
 
 ## Status
 
-    theorem Kepler.Sample.no_contravening_of_nonlinear
-        (h : Flyspeck.TheNonlinearInequalities) (hclass : Tame.TameClassification)
-        (V : Set Space) : ¬ contravening V
+    theorem Kepler.Sample.kepler_conjecture_of_nonlinear
+        (h : Flyspeck.TheNonlinearInequalities) (hclass : Tame.TameClassification) :
+        KeplerConjecture
 
-is proved without `sorry`. `Tame.TameClassification` is proved (`Kepler.tame_classification`).
-What is not in Lean yet:
+is proved without `sorry`: this is Flyspeck's final implication.
+`Tame.TameClassification` is proved (`Kepler.tame_classification`). What is not in Lean yet:
 
 1. `Flyspeck.TheNonlinearInequalities` without hypotheses. It is derived from the 813 statements
    of the folder `inequalities`, whose proofs are checked file by file and are not yet rebuilt
    as one library.
+
+The rest of this section describes how the first half of the implication is proved (the
+packing chapter: the Kepler conjecture holds if there is no contravening packing). It was
+written stage by stage; where it says that a statement is not proved, a later stage proves
+it, and stage 52 proves the last one, `OXLZLEZ_concl`.
+
 2. The first half of Flyspeck's main statement: the Kepler conjecture holds if there is no
    contravening packing (the packing chapter of the proof). It has two steps.
    `kepler_conjecture_of_parts` (`KeplerSample/FirstHalf.lean`) proves the Kepler conjecture
@@ -247,6 +256,8 @@ What is not in Lean yet:
    them every statement of the packing chapter: `kepler_conjecture_of_nonlinear` proves
    `KeplerConjecture` from `Flyspeck.TheNonlinearInequalities` and
    `Tame.TameClassification`.
+   Stage 53: `Kepler/Skeleton.lean` uses it for `kepler_of_tame_and_nonlinear`, which
+   was `sorry`.
 
 ## The skeleton
 
@@ -268,11 +279,9 @@ Flyspeck's final theorem is
 | `Tame.tameEnumComplete` | `TameProofs/Completeness.lean` | proved |
 | `NonlinearInequalities` | `KeplerIneq/Records.lean` | stated (`Flyspeck.TheNonlinearInequalities`) |
 | `nonlinear_inequalities` | `Kepler/Skeleton.lean` | `sorry`: not yet derived from the 812 theorems of `inequalities` |
-| `kepler_of_tame_and_nonlinear` | `Kepler/Skeleton.lean` | `sorry`: the body of the Flyspeck proof |
+| `kepler_of_tame_and_nonlinear` | `Kepler/Skeleton.lean` | proved (`Kepler.Sample.kepler_conjecture_of_nonlinear`, `KeplerSample/EdgeModelProof.lean`) |
 
-These two are the only uses of `sorry`. The second half of `kepler_of_tame_and_nonlinear`, from a
-contravening packing to a contradiction, is proved in `KeplerSample`
-(`no_contravening_of_nonlinear`); the skeleton does not import it.
+`nonlinear_inequalities` is the only use of `sorry`.
 
 ## The classification of tame graphs
 
@@ -358,7 +367,10 @@ to the proof and does not occur in the statement of the classification.
       Tame.check_pent._native.native_decide.ax_1_1, Tame.check_hex._native.native_decide.ax_1_1]
 
 `native_decide` trusts the Lean compiler and the C compiler: the four checks are not replayed by
-the kernel. `Kepler.kepler_conjecture` depends in addition on `sorryAx`.
+the kernel. `Kepler.kepler_of_tame_and_nonlinear` depends on the three standard axioms and on
+the `native_decide` axioms of the archive and of the linear programs (`Tame.archive_*`,
+`Tame.lpTrees*`). `Kepler.kepler_conjecture` depends on all of these and on `sorryAx` (the
+nonlinear inequalities).
 
 ### What is not checked
 
@@ -486,11 +498,12 @@ repeats the definitions and is checked on its own, so they have to be rebuilt as
 ## Samples from the text formalization
 
 The implication `import_tame_classification /\ the_nonlinear_inequalities ==> the_kepler_conjecture`
-(about 19 MB of HOL Light in Flyspeck's `text_formalization`) is in Lean in part. `KeplerSample`
-began as sample ports of small parts of it, made to estimate the work, and now has the whole
-second half: a contravening packing gives a tame graph, which is isomorphic to a graph of the
-archive, which the linear programs exclude (`lake build KeplerSample`; not a default target;
-unpack `data/lp_trees.tar.xz` first, see "To reproduce"). Nothing else depends on it. The rows
+(about 19 MB of HOL Light in Flyspeck's `text_formalization`) is in Lean. `KeplerSample`
+began as sample ports of small parts of it, made to estimate the work, and now has all of it:
+if the conjecture fails there is a contravening packing; a contravening packing gives a tame
+graph, which is isomorphic to a graph of the archive, which the linear programs exclude
+(`lake build KeplerSample`; unpack `data/lp_trees.tar.xz` first, see "To reproduce").
+`Kepler/Skeleton.lean` imports it. The rows
 of the table are in the order in which the files were written, and some describe as not proved
 what a later file proves.
 
