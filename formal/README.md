@@ -2,8 +2,9 @@
 
 A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with six libraries.
 
-* `Kepler` states the Kepler conjecture and the top-level decomposition of the Flyspeck proof.
-  The one part that is not yet in Lean, the nonlinear inequalities, is marked `sorry`.
+* `Kepler` states the Kepler conjecture and puts the proof together
+  (`Kepler.kepler_conjecture`, `Kepler/Skeleton.lean`). Nothing is marked `sorry`.
+  `VERIFY.md` says how to check it.
 * `KeplerTame` is the classification of tame plane graphs: a port of the executable definitions of
   the Isabelle development of Bauer and Nipkow (AFP entry *Flyspeck-Tame*), and a proof by
   computation that every final graph of the pruned enumeration is isomorphic to one of the 19,715
@@ -14,8 +15,9 @@ A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with six libraries.
   is a Lean theorem without `sorry`.
 * `KeplerIneq` states the nonlinear inequalities of Flyspeck (`the_nonlinear_inequalities`): the
   Flyspeck functions and the 541 inequalities, translated from the HOL Light sources by a script.
-  All 541 are derived in Lean from the 813 statements that the folder `inequalities` proves;
-  those proofs are not yet imported (see below).
+  All 541 are derived in Lean from the 813 statements that the folder `inequalities` proves.
+  Those proofs are the modules of `KeplerIneq/PrepLib` (made by `scripts/mk_prep_lib.py`); they
+  check certificates with realfp's `interval_grid`.
 * `KeplerSample` is Flyspeck's main statement: the Kepler conjecture from the nonlinear
   inequalities and the classification (`kepler_conjecture_of_nonlinear`). It has both halves:
   the packing chapter (if the conjecture fails there is a contravening packing) and the
@@ -31,11 +33,14 @@ A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with six libraries.
         KeplerConjecture
 
 is proved without `sorry`: this is Flyspeck's final implication.
-`Tame.TameClassification` is proved (`Kepler.tame_classification`). What is not in Lean yet:
+`Tame.TameClassification` is proved (`Kepler.tame_classification`), and so is
+`Flyspeck.TheNonlinearInequalities` (`Kepler.nonlinear_inequalities`): the 813 statements from
+which it is derived are proved in `KeplerIneq/PrepLib`. So
 
-1. `Flyspeck.TheNonlinearInequalities` without hypotheses. It is derived from the 813 statements
-   of the folder `inequalities`, whose proofs are checked file by file and are not yet rebuilt
-   as one library.
+    theorem Kepler.kepler_conjecture : KeplerConjecture
+
+has no hypothesis and no `sorry`. The proofs by computation use `native_decide`, and one
+choice of checker for the inequalities adds an axiom about the GPU (`VERIFY.md`).
 
 The rest of this section describes how the first half of the implication is proved (the
 packing chapter: the Kepler conjecture holds if there is no contravening packing). It was
@@ -278,10 +283,12 @@ Flyspeck's final theorem is
 | `Tame.tameMaxGon` | `KeplerTame/MaxGon.lean` | proved |
 | `Tame.tameEnumComplete` | `TameProofs/Completeness.lean` | proved |
 | `NonlinearInequalities` | `KeplerIneq/Records.lean` | stated (`Flyspeck.TheNonlinearInequalities`) |
-| `nonlinear_inequalities` | `Kepler/Skeleton.lean` | `sorry`: not yet derived from the 812 theorems of `inequalities` |
+| `nonlinear_inequalities` | `Kepler/Skeleton.lean` | proved, from `Flyspeck.preparedNonlinear` and `Flyspeck.preparedConstants` (`KeplerIneq/PrepLib/All.lean`) |
 | `kepler_of_tame_and_nonlinear` | `Kepler/Skeleton.lean` | proved (`Kepler.Sample.kepler_conjecture_of_nonlinear`, `KeplerSample/EdgeModelProof.lean`) |
 
-`nonlinear_inequalities` is the only use of `sorry`.
+There is no `sorry`. `Kepler/Reduction.lean` has the same theorem with the classification as
+a hypothesis (`kepler_conjecture_of_classification`); it builds without the five-hour runs of
+the enumeration.
 
 ## The classification of tame graphs
 
@@ -369,8 +376,10 @@ to the proof and does not occur in the statement of the classification.
 `native_decide` trusts the Lean compiler and the C compiler: the four checks are not replayed by
 the kernel. `Kepler.kepler_of_tame_and_nonlinear` depends on the three standard axioms and on
 the `native_decide` axioms of the archive and of the linear programs (`Tame.archive_*`,
-`Tame.lpTrees*`). `Kepler.kepler_conjecture` depends on all of these and on `sorryAx` (the
-nonlinear inequalities).
+`Tame.lpTrees*`). `Kepler.kepler_conjecture` depends on all of these and on the
+`native_decide` axioms of the nonlinear inequalities (1,085 of them), and, when the
+certificates are checked on a GPU, on `RealFP.Grid.VPure.gpu_tape_batch_trusted`. It does not
+depend on `sorryAx`.
 
 ### What is not checked
 
@@ -433,12 +442,15 @@ Points where the Lean statement can differ from HOL Light:
   occurs in `matan` for negative arguments.
 * `hminus` is defined by the choice operator in both systems.
 
-The theorem `nonlinear_inequalities` is still `sorry`. The folder `inequalities` proves the 812
-records of `prep.hl` with transcribed and partly simplified definitions (for example the dihedral
-angle in its arctangent form, which differs from Flyspeck's where the simplex is degenerate).
-What remains is the derivation of the 541 records from those 812, which Flyspeck does by a
-sequence of rewriting tactics (`nonlinear/mk_all_ineq.hl`), and the assembly of the 812 proofs
-into one library.
+The folder `inequalities` proves the 812 records of `prep.hl` with transcribed and partly
+simplified definitions (for example the dihedral angle in its arctangent form, which differs
+from Flyspeck's where the simplex is degenerate). The 541 records are derived from those 812
+in `KeplerIneq/Derive`; Flyspeck does this by a sequence of rewriting tactics
+(`nonlinear/mk_all_ineq.hl`). The 812 proofs and the proof of one constant are the modules of
+`KeplerIneq/PrepLib`: `scripts/mk_prep_lib.py` copies each theorem and its proof from
+`inequalities/lean`, without the definitions that each file there repeats, so that all are
+stated with the definitions of `KeplerIneq/PrepDefs.lean`. `KeplerIneq/PrepLib/All.lean` fills
+the structures `PreparedNonlinear` and `PreparedConstants` with them.
 
 To regenerate the two files:
 
@@ -837,6 +849,9 @@ The files other than `Marchal1.lean`, `Dih2k.lean`, `LocalFan.lean`, `FanHyperma
 | `KeplerIneq/Basic.lean`, `Functions.lean`, `Records.lean` | the nonlinear inequalities (statements) | HOL Light: `sphere.hl`, `nonlin_def.hl`, `ineq.hl`, `main_estimate_ineq.hl`, `ineqdata3q1h.hl` |
 
 ## To reproduce
+
+`VERIFY.md` has the procedure for checking the whole proof (`scripts/verify_fast.sh`) and for
+making the stored data again. The commands below are the parts.
 
     cd formal
     lake exe cache get          # Mathlib binaries

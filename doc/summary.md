@@ -1,29 +1,29 @@
-# The Kepler conjecture in Lean 4: the proof from the two computations
+# The Kepler conjecture in Lean 4
 
 Roger Schlafly
 
-Draft of 20 December 2026
+Draft of 21 December 2026
 
 ## Abstract
 
-The final theorem of the formal proof of the Kepler conjecture (Flyspeck) says
-that the conjecture follows from two computations: the classification of tame
-graphs and a list of nonlinear inequalities. We have this implication in Lean 4,
-with no `sorry`. It has two halves. The first reduces the conjecture to the
-statement that a certain kind of finite packing, a contravening packing, does
-not exist; this is the packing chapter of the proof, with Marchal's cells and
-the cell cluster inequality. The second proves that there is no contravening
-packing. It includes the linear programs that exclude each of the 19,715 tame
-graphs. They are generated inside Lean from the graph, their rows are proved to
-hold for a contravening packing, and 40,265 certificates of infeasibility are
-checked by compiled code in under three minutes. No certificate of Flyspeck is
-used. The classification is also proved in Lean, by a run of five hours. The
-nonlinear inequalities are derived in Lean from 813 statements whose proofs we
-have checked in Lean one file at a time, but have not yet rebuilt as one
-library; this is the one gap between the project and a theorem without
-hypotheses. The definitions were translated by hand or by script and are not
-proved equivalent to those of HOL Light. We state what is proved, what is
-trusted, and what remains.
+The Kepler conjecture says that no packing of equal balls in space is denser
+than the face-centred cubic packing. Hales and Ferguson proved it in 1998, and
+the Flyspeck project checked the proof in HOL Light and Isabelle in 2014. We
+describe a proof in Lean 4. The theorem `Kepler.kepler_conjecture` has no
+hypothesis and no `sorry`. The proof follows Flyspeck: the conjecture is
+reduced to two computations, the classification of tame graphs and a list of
+nonlinear inequalities, by an argument that includes linear programs for each
+of the 19,715 tame graphs. The three computations are done again, by new
+methods. The classification is an enumeration that is proved complete and runs
+as compiled code in five hours. The inequalities are proved by checking 1,113
+certificates, subdivisions of the domains into boxes, in one hour with a GPU.
+The linear programs are generated inside Lean, and 40,265 certificates of
+infeasibility are checked in under three minutes. No certificate of Flyspeck
+is used. The computations run as compiled code that the kernel does not
+replay. The definitions were translated by hand or by script and are not
+proved equivalent to those of HOL Light. The complete proof has been built on
+one machine so far. We state what is proved, what is trusted, and what
+remains.
 
 ## Background
 
@@ -54,13 +54,28 @@ main statement (`kepler_conjecture_with_assumptions` in the file
   for each of those graphs a set of linear programs shows that it cannot come
   from a contravening packing.
 
-This paper is a summary of the state of a Lean 4 project that aims at the whole
-theorem. Three earlier papers of the project describe the nonlinear
-inequalities [3], the classification [4], and a first version
-of the linear programs [5]. The new result is the implication: both halves of
-the main statement.
+This paper describes a Lean 4 project that has the whole theorem. Three
+earlier papers of the project describe the nonlinear inequalities [3], the
+classification [4], and a first version of the linear programs [5].
 
 ## The result
+
+```
+theorem Kepler.kepler_conjecture : KeplerConjecture
+```
+
+`KeplerConjecture` says that for every packing `V` (a set of points of ℝ³ at
+mutual distance at least 2) there is a constant `c` such that the ball of radius
+r ≥ 1 about the origin has at most π r³/√18 + c r² points of `V`. The proof is
+put together as in Flyspeck's final theorem (`Kepler/Skeleton.lean`):
+
+```
+theorem kepler_conjecture : KeplerConjecture :=
+  kepler_of_tame_and_nonlinear tame_classification nonlinear_inequalities
+```
+
+The second and third names are the two computations: the classification of
+tame graphs and the nonlinear inequalities. The first is the implication,
 
 ```
 theorem Kepler.Sample.kepler_conjecture_of_nonlinear
@@ -68,13 +83,10 @@ theorem Kepler.Sample.kepler_conjecture_of_nonlinear
     (hclass : Tame.TameClassification) : KeplerConjecture
 ```
 
-`KeplerConjecture` says that for every packing `V` (a set of points of ℝ³ at
-mutual distance at least 2) there is a constant `c` such that the ball of radius
-`r ≥ 1` about the origin has at most π r³/√18 + c r² points of `V`.
 `Flyspeck.TheNonlinearInequalities` is the conjunction of the 541 records of
 Flyspeck's `the_nonlinear_inequalities`, translated by a script.
 `Tame.TameClassification` is the classification, with the definitions of Bauer
-and Nipkow translated by hand. The theorem is put together from the two halves:
+and Nipkow translated by hand. The implication has two halves. The second is
 
 ```
 theorem Kepler.Sample.no_contravening_of_nonlinear
@@ -83,39 +95,37 @@ theorem Kepler.Sample.no_contravening_of_nonlinear
     (V : Set Space) : ¬ contravening V
 ```
 
-and the packing chapter, which gives a contravening packing if the conjecture
-fails. Here `Space` is ℝ³ (`EuclideanSpace` of Mathlib), and `contravening` is
-the definition of Flyspeck (`tame/tame_defs.hl`), translated by hand.
+and the first is the packing chapter, which gives a contravening packing if the
+conjecture fails. Here `Space` is ℝ³ (`EuclideanSpace` of Mathlib), and
+`contravening` is the definition of Flyspeck (`tame/tame_defs.hl`), translated
+by hand.
 
-Both theorems depend on the three standard axioms of Lean and on 21 uses of
-`native_decide`: two checks that the archive graphs are well formed, the
-length of the archive, and the 18 batches of linear programming certificates.
-They do not depend on `sorryAx`.
+`Kepler.kepler_conjecture` depends on the three standard axioms of Lean and on
+1,110 uses of `native_decide`: the four runs of the enumeration of tame graphs,
+two checks that the archive graphs are well formed, the length of the archive,
+the 18 batches of linear programming certificates, and 1,085 checks of
+certificates of the nonlinear inequalities. When those certificates are checked
+on a GPU, there is one more axiom, `RealFP.Grid.VPure.gpu_tape_batch_trusted`:
+the results of the GPU are trusted. A checker on the CPU does without it. The
+theorem does not depend on `sorryAx`.
 
-The skeleton of the project (`Kepler/Skeleton.lean`) has the shape of
-Flyspeck's final theorem:
-
-```
-theorem kepler_conjecture : KeplerConjecture :=
-  kepler_of_tame_and_nonlinear tame_classification nonlinear_inequalities
-```
-
-Of the three names on the right, the first two are proved. The third,
-`nonlinear_inequalities`, is the only `sorry` of the project.
+`Kepler/Reduction.lean` has the theorem with the classification as a hypothesis
+(`kepler_conjecture_of_classification`). It can be built without the
+enumeration of tame graphs, in about two hours.
 
 Table 1 gives the state of each part.
 
-| Part | State in Lean | Computation |
+| Part | State in Lean | Time |
 |---|---|---|
 | Statement of the Kepler conjecture | stated | |
 | First half: a counterexample gives a contravening packing | proved | |
-| Second half: no contravening packing | proved | 3 min |
+| Second half: no contravening packing | proved | 10 min |
 | of which, the linear programs | proved | 3 min |
 | Classification of tame graphs | proved | 5 h |
-| Nonlinear inequalities, 541 records | derived from 813 statements | |
-| The 813 statements | proved file by file, not yet as one library | 76 CPU-hours |
+| Nonlinear inequalities, 541 records | proved: derived from 813 statements | 1 h 50 min |
+| The 813 statements | proved, by 1,113 certificates | 1 h with a GPU |
 
-Table 1: State of the parts of the proof. Times are for one 20-core workstation.
+Table 1: State of the parts of the proof. Times are for one workstation with 20 cores and one GPU.
 
 ## From a counterexample to a contravening packing
 
@@ -305,22 +315,37 @@ ported to Lean and proved complete. It generates 2,122,001,239 graphs and
 checks that each of the 361,969 final ones is isomorphic to a graph of the
 archive. It runs as compiled code in about five hours.
 
-*The nonlinear inequalities* [3]. Flyspeck derives its 541 records
-from the 812 inequalities of its file `prep.hl`. We proved those 812, and
-one enclosure of a constant, in Lean with `realfp`: 133 CPU-hours with a GPU,
-and 76 CPU-hours for a second pass on the CPU alone. They are stated with
-transcribed, partly simplified definitions. The derivation of the 541 records
-from the 813 statements is in Lean, with the three standard axioms only. What
-is missing is mechanical: each of the 813 proofs is a file that repeats the
-definitions and is checked on its own, and they have not been rebuilt as one
-library on top of the shared definitions.
+*The nonlinear inequalities* [3]. Flyspeck derives its 541 records from the
+812 inequalities of its file `prep.hl`. We prove those 812, and one enclosure
+of a constant, in Lean with `realfp`. They are stated with transcribed, partly
+simplified definitions. For 810 of them the proof rests on certificates. A
+certificate is a subdivision of the domain of the inequality into boxes, such
+that an interval evaluation on each box gives the inequality, or one of its
+alternatives. The tactic `interval_grid` reads the certificate and checks it
+with compiled code. Five inequalities are equalities at one point. Their proofs
+are written by hand, after the method of Flyspeck's `sharp.hl`, and use
+certificates away from that point. The certificates are found by a search
+outside the proof, which took about 13 hours with a GPU. There are 1,113 of
+them: 3.4 GB as text, 182 MB compressed, the largest of a billion bits. They are
+not in the repository; a release file holds them. The check of all of them
+takes one hour when the boxes are evaluated on a GPU (12 processes, one GPU
+with 24 GB) and the subdivision is walked in Lean. The 813 proofs are modules
+of one library, stated with shared definitions. The derivation of the 541
+records from the 813 statements is in Lean, with the three standard axioms
+only. It takes about two hours to compile.
 
 ## What is trusted
 
 * *Compiled code.* `native_decide` trusts the Lean compiler and
-  the C compiler. The classification uses it four times; the theorem of this
-  paper uses it 21 times, all in the second half. The kernel does not replay
-  these computations.
+  the C compiler. The theorem uses it 1,110 times: 4 for the classification, 21
+  in the implication (all in its second half), and 1,085 for the nonlinear
+  inequalities. The kernel does not replay these computations.
+* *The GPU.* With the checker `iv-gpu` the interval evaluations on the
+  boxes are done on a GPU, and one axiom says that their results are right. With
+  the checker `iv-tape` they are done by C code on the CPU, and there is no such
+  axiom. The time of one hour is for the GPU. The check on the CPU has not been
+  timed for the library; an earlier CPU check of the separate files took 4.5
+  hours.
 * *The definitions.* The statement of the Kepler conjecture, the
   definition of a contravening packing, and the definitions of the
   classification were translated by hand. The functions and records of the
@@ -338,36 +363,44 @@ trusted.
 
 ## What remains
 
-1. *The nonlinear inequalities as one library.* The 813 proofs have to
-  be rebuilt on the shared definitions, so that
-  `Flyspeck.TheNonlinearInequalities` is a theorem without hypotheses. This
-  is a rerun of about 76 CPU-hours with the present methods. It is the only
-  `sorry` of the project.
-2. *A build from a fresh clone.* The second half was built from clean
-  sources. The first half and the skeleton were built in a working tree, and
-  the whole has not yet been rebuilt from a fresh clone.
-3. *Regeneration.* The certificates are stored. The search is fast
-  enough that they could be made during the build.
+1. *Other machines.* The complete proof has been built on one workstation.
+  The procedure for checking it (`formal/VERIFY.md`) has to be run elsewhere, from
+  a fresh copy of the sources.
+2. *The CPU check of the inequalities.* It has not been timed for the
+  library. It gives the theorem without the axiom about the GPU.
+3. *The definitions.* They are not proved equivalent to those of HOL Light.
+  A reader can compare them, since each carries its source.
+4. *Regeneration.* The certificates of the linear programs and of the
+  inequalities are stored. The search for the first is fast enough to run during
+  the build; the search for the second takes about 13 hours.
+5. *Names.* The library `KeplerSample` holds the implication and has the name
+  of the sample ports with which it began.
 
 ## Reproduction
 
-The sources are at <https://github.com/schlafly1/kepler>, in the folder
-`formal`. With Lean 4.36.0:
+The sources are at <https://github.com/schlafly1/kepler>. With Lean's installer
+`elan`:
 
 ```
-lake exe cache get                      # Mathlib binaries
-tar -xJf data/lp_trees.tar.xz -C data   # the case trees
-lake build KeplerSample                 # the theorem of this paper
-lake build                              # the rest, with the classification
+git clone https://github.com/schlafly1/kepler
+cd kepler/formal
+bash scripts/verify_fast.sh
 ```
 
-Before the first half was added, the third command took 9 min 24 s of elapsed
-time and 46 CPU-minutes from clean sources on a 20-core workstation, with a
-peak of 8.7 GB of memory. It has not been timed again; the first half adds
-about a third to the size of the library and no computation. The third command
-does not run the classification: the four runs of the enumeration are in a
-library of their own, `KeplerTameCheck`, which the fourth command builds in
-about five hours.
+The script gets the Mathlib binaries, unpacks the case trees of the linear
+programs, downloads the certificates of the inequalities, builds the proof with
+`lake build`, and prints the axioms of `Kepler.kepler_conjecture`. Nothing is
+searched for, and Lean checks everything. `formal/VERIFY.md` has the details, the
+choice of the checker of the inequalities, a shorter check without the
+enumeration of tame graphs, and the steps that make the stored data and the
+generated files again.
+
+The parts were timed one at a time on a workstation with 20 cores and one GPU
+with 24 GB: the classification about five hours; the 813 modules of the
+inequalities one hour; the derivation of the 541 records about 1 hour 50
+minutes; the implication with the linear programs, before the first half was
+added, 9 min 24 s. They are built side by side, so the whole takes about as
+long as the classification.
 
 ## References
 

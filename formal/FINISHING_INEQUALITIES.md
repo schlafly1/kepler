@@ -1,5 +1,12 @@
 # Finishing the nonlinear inequalities
 
+**Carried out on 20 December 2026; kept as a record.** The current procedure is in `VERIFY.md`.
+What was done differs from this note in three points. The options (`set_option`) are in every
+generated module, because Lean does not pass them from an imported module. `Shared.lean` imports
+`KeplerIneq.PrepDefs` and has no copy of the definitions, which would clash with it. And the
+certificates used were those of the run of 10 and 11 December on the workstation (1,113 files),
+not the archive described in section 1.
+
 This note lists what is left to make `Kepler.kepler_conjecture` a theorem without `sorry`, and how
 to do it. Nothing here has been carried out yet. Publishing the certificate archive as a release
 needs Roger's approval.

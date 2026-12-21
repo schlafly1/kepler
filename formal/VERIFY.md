@@ -1,0 +1,215 @@
+# Verifying the proof
+
+Draft. The times marked "measured" are from one workstation (20 Arm cores, 80 GB, one NVIDIA GPU
+with 24 GB, Ubuntu under WSL 2). The procedure has not yet been run on another machine.
+
+There are three levels.
+
+| Level | What it does | Time |
+|---|---|---|
+| Quick | Lean checks the whole proof except the enumeration of tame graphs, from the stored data | about 2 hours |
+| Fast | Lean checks the whole proof, from the stored data | about 5 hours |
+| Slow | the stored data and the generated files are made again, then Lean checks the whole proof | about a day, with a GPU |
+
+In all three, Lean compiles and checks every proof. "Stored data" means the outputs of two
+searches: the case trees of the linear programs (`data/lp_trees.tar.xz`, 22 MB, in the
+repository) and the certificates of the nonlinear inequalities (`kepler-ineq-certs.tar.xz`,
+182 MB, a release file). The searches are not trusted: Lean checks every tree and every
+certificate. The quick and fast levels skip the searches, not the checks.
+
+One hour is not reachable at present. The enumeration of tame graphs is one computation of five
+hours with nothing to store. Without it, the longest step is a pair of Lean files that derive
+Flyspeck's records from the prepared inequalities (about an hour each, on one core each).
+
+## What you need
+
+| | |
+|---|---|
+| System | Linux (also WSL 2). Not tested on macOS or Windows |
+| CPU, memory | any 64-bit CPU; 32 GB or more. More cores help up to about 20 |
+| Disk | 25 GB: Mathlib (8 GB), the build (6 GB), the certificates (3.4 GB unpacked) |
+| Software | `git`, `curl`, `tar` with `xz`, a C compiler, `python3`, and Lean's installer `elan` |
+| GPU | optional: an NVIDIA GPU with CUDA, for the checker `iv-gpu` |
+
+Install Lean's installer:
+
+    curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
+
+The Lean version (4.36.0) is selected by `formal/lean-toolchain` and downloaded on first use.
+
+## Fast
+
+    git clone https://github.com/schlafly1/kepler
+    cd kepler/formal
+    bash scripts/verify_fast.sh
+
+The script
+
+1. gets the Mathlib binaries (`lake exe cache get`);
+2. unpacks the case trees of the linear programs into `data/lp_trees`;
+3. downloads the certificates of the inequalities, compares the SHA-256 with
+   `data/ineq_certs.sha256`, and unpacks them into `data/ineq_certs` (if you have the archive
+   already, give its path: `bash scripts/verify_fast.sh /path/kepler-ineq-certs.tar.xz`);
+4. builds everything (`lake build Kepler`), with the log in `verify.log`;
+5. prints the axioms of `Kepler.kepler_conjecture`.
+
+It ends with
+
+    No sorryAx: the proof is complete.
+
+or with an error. The parts and their times, measured separately:
+
+| Part | Time | Notes |
+|---|---|---|
+| Classification of tame graphs (`KeplerTameCheck`) | about 5 h | four runs; the longest, `Pent.lean`, is most of it |
+| Nonlinear inequalities, 813 modules (`KeplerIneq/PrepLib`) | 1 h with `iv-gpu` (measured, 12 processes) | see "The checker" |
+| Derivation of Flyspeck's 541 records (`KeplerIneq/Derive`) | about 1 h 50 min | two files take about an hour each |
+| The implication (`KeplerSample`), with the linear programs | about 10 to 15 min | the linear programs take 3 min |
+
+They run side by side, so the whole takes about as long as the classification.
+
+### The checker of the inequalities
+
+Each of the 810 records with a certificate is closed by realfp's tactic `interval_grid`, which
+reads the certificate and checks it. The environment variable `REALFP_GRID_CHECK` selects the
+checker; the script sets `iv-tape` if you set nothing.
+
+| `REALFP_GRID_CHECK` | Runs on | Adds to the axioms | Time for the 813 modules |
+|---|---|---|---|
+| `iv-tape` | CPU | nothing | not yet measured; estimated 4 to 6 h |
+| `iv-gpu` | CUDA GPU | `RealFP.Grid.VPure.gpu_tape_batch_trusted` | 1 h (measured) |
+| `cpu` | CPU, a C checker | nothing | 4.5 h in an earlier run of the separate files |
+
+With `iv-gpu` the script runs 8 Lean processes at a time, so that the GPU memory is not
+exhausted (12 fitted in 24 GB). `JOBS=n` changes the number. For example:
+
+    REALFP_GRID_CHECK=iv-gpu JOBS=12 bash scripts/verify_fast.sh
+
+Lake does not rebuild a module because an environment variable changed. To check again with
+another checker, delete `.lake/build/lib/lean/KeplerIneq/PrepLib` and
+`.lake/build/ir/KeplerIneq/PrepLib` first. `#print axioms` shows whether the GPU axiom is used;
+it cannot tell the CPU checkers apart.
+
+All certificates should be found in `data/ineq_certs`. If one is not, `interval_grid` searches
+for it again; that needs realfp's search tool (see "Slow"), and the script reports it.
+
+## Quick
+
+    TARGET=Kepler.Reduction bash scripts/verify_fast.sh
+
+`Kepler/Reduction.lean` proves
+
+    theorem Kepler.kepler_conjecture_of_classification
+        (hclass : Tame.TameClassification) : KeplerConjecture
+
+This is the whole proof with the classification of tame graphs as a hypothesis: the nonlinear
+inequalities, the linear programs and the implication are checked, and the enumeration of tame
+graphs is not run. About 2 hours with `iv-gpu`. The script prints the axioms only for the
+default target; for this one:
+
+    printf 'import Kepler.Reduction\n#print axioms Kepler.kepler_conjecture_of_classification\n' > /tmp/ax.lean
+    lake lean /tmp/ax.lean
+
+## What the axioms should be
+
+`Kepler.kepler_conjecture` depends on
+
+* `propext`, `Classical.choice`, `Quot.sound`, the three standard axioms of Lean;
+* axioms named `..._native.native_decide...`: computations that ran as compiled code and that
+  the kernel did not replay. There are 4 for the classification, 3 for the archive of graphs,
+  18 for the linear programs, and 1,085 for the nonlinear inequalities;
+* with `iv-gpu` only, `RealFP.Grid.VPure.gpu_tape_batch_trusted`: the results of the GPU are
+  trusted.
+
+It must not depend on `sorryAx`. To see that no source file uses `sorry` as a term:
+
+    grep -rnw sorry --include=*.lean Kepler* TameProofs* | grep -v '`sorry`'
+
+(the matches that remain, if any, are in comments).
+
+## Slow: making the stored data and the generated files again
+
+Each step below replaces something that the fast level takes as given. They are independent.
+Steps 1 and 2 are the searches. Steps 3 to 5 regenerate Lean files from the Flyspeck sources;
+they need a checkout of Flyspeck:
+
+    git clone https://github.com/flyspeck/flyspeck && (cd flyspeck && git checkout 3294871)
+
+After any of them, run the fast level again. `git status` shows what changed; steps 3 to 5
+should change nothing.
+
+Status: steps 1, 3, 4 and 5 were run when the files were made. Step 2 was run in a different
+form (the separate files of `../inequalities`, see `../inequalities/REPRODUCE.md`). None was
+rerun for this draft.
+
+### 1. The case trees of the linear programs (about 30 minutes)
+
+Needs `numpy` and `scipy` (the solver HiGHS).
+
+    lake build lp_serve
+    python3 scripts/lp_search.py --serve .lake/build/bin/lp_serve \
+        --realfp .lake/packages/realfp_mathlib/lp --out OUT --jobs 18 all
+    python3 scripts/lp_search.py --serve .lake/build/bin/lp_serve \
+        --realfp .lake/packages/realfp_mathlib/lp --out OUT --jobs 18 \
+        --mode hint --max-cases 400000 2 421 685
+    python3 scripts/lp_shrink.py .lake/build/bin/lp_serve OUT/trees SHORT 8
+    python3 scripts/lp_pack.py SHORT
+    tar -cJf data/lp_trees.tar.xz -C data lp_trees
+
+The three graphs of the second command are those that the first leaves open. The new trees
+need not be the same as the stored ones; `lp_pack.py` rewrites the modules that check them.
+
+### 2. The certificates of the nonlinear inequalities (about 13 hours with a GPU)
+
+Build realfp's search tool, at the commit that `lakefile.toml` names:
+
+    git clone https://github.com/schlafly1/realfp
+    (cd realfp && git checkout cea1a2f && grid/build.sh)      # with CUDA if nvcc is on the PATH
+    export REALFP_GRID=$PWD/realfp/grid/build/realfp-grid
+
+Then build with an empty cache:
+
+    cd kepler/formal
+    mkdir -p data/ineq_certs && rm -f data/ineq_certs/*
+    REALFP_GRID_CHECK=iv-gpu bash scripts/verify_fast.sh
+
+`interval_grid` finds no certificate, runs the search for each record, stores the certificate
+in `data/ineq_certs`, and checks it. The search of the hardest records uses the GPU; without
+one it takes several times longer. The time given is that of the search in the separate files
+(`../inequalities/REPRODUCE.md`, passes A and B and the sharp records). A search inside
+`lake build`, with several records at a time, has not been timed.
+
+### 3. The statements of the nonlinear inequalities
+
+    python3 scripts/mk_nonlinear.py FLYSPECK KeplerIneq     # Functions.lean, Records.lean: the 541 records
+    python3 scripts/mk_prep.py ../inequalities KeplerIneq   # PrepDefs.lean, Prep.lean: the 812 statements
+    python3 scripts/mk_prep_lib.py ../inequalities KeplerIneq/PrepLib   # the 813 proof modules
+    python3 scripts/mk_derive.py KeplerIneq                 # the generated part of KeplerIneq/Derive
+    python3 scripts/mk_all.py .                             # KeplerIneq/Derive/All.lean
+
+The 812 files of `../inequalities/lean` are themselves translated from Flyspeck's `prep.hl`
+(`../inequalities/REPRODUCE.md`, step 6); five of them, the sharp records, have proofs written
+by hand.
+
+### 4. The archive of tame graphs
+
+    python3 scripts/mk_archive.py FLYSPECK KeplerTame/Archive
+    python3 scripts/cmp_archive.py FLYSPECK KeplerTame/Archive
+
+### 5. The cases of the inequality `ox3q1h`
+
+`scripts/gen_ox.py` wrote `KeplerSample/Ox3q1h.lean` (the cover of a domain by 46 cases).
+It has the paths of the machine on which it was written and must be edited before use.
+
+### What is not made again
+
+The proofs written by hand (`KeplerTame`, `TameProofs`, `KeplerSample`, the hand-written part
+of `KeplerIneq/Derive`) and the translated definitions are the sources. Mathlib is taken as
+binaries; `lake build` without `lake exe cache get` compiles it (several hours).
+
+## Known problems
+
+* `lake build` can use much memory when many inequality modules run at once; the largest
+  certificate needs about 22 GB in one process. Lower `JOBS` if the machine runs out.
+* With `iv-gpu`, too many processes for the GPU memory make a check fail. Run the script
+  again with a smaller `JOBS`: what was built is kept.
