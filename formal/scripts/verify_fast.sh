@@ -9,7 +9,7 @@
 # $CERT_URL.  Environment:
 #   REALFP_GRID_CHECK  checker of the certificates of the inequalities: iv-tape (CPU, the default
 #                      here) or iv-gpu (CUDA GPU; adds one axiom).  See VERIFY.md.
-#   JOBS               Lean processes at a time (default: all cores; 8 with iv-gpu)
+#   JOBS               Lean processes at a time (default: all cores; 4 with iv-gpu)
 #   TARGET             what to build (default: Kepler, the whole proof)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -18,7 +18,7 @@ CERT_URL=${CERT_URL:-https://github.com/schlafly1/kepler/releases/download/ineq-
 export REALFP_GRID_CHECK=${REALFP_GRID_CHECK:-iv-tape}
 TARGET=${TARGET:-Kepler}
 if [ -n "${JOBS:-}" ]; then export LEAN_NUM_THREADS=$JOBS
-elif [ "$REALFP_GRID_CHECK" = iv-gpu ]; then export LEAN_NUM_THREADS=8; fi
+elif [ "$REALFP_GRID_CHECK" = iv-gpu ]; then export LEAN_NUM_THREADS=4; fi
 
 echo "== Mathlib binaries"
 lake exe cache get
@@ -36,7 +36,7 @@ if [ ! -d data/ineq_certs ]; then
   [ "$want" = "$got" ] || { echo "checksum of $A is $got, expected $want"; exit 1; }
   tar -xJf "$A" -C data
 fi
-n=$(ls data/ineq_certs | grep -c '\.cert$')
+n=$(ls data/ineq_certs | grep -c '\.cert$' || true)
 echo "certificates: $n"
 export REALFP_GRID_CACHE=$PWD/data/ineq_certs
 

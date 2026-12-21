@@ -31,7 +31,7 @@ Flyspeck's records from the prepared inequalities (about an hour each, on one co
 | | |
 |---|---|
 | System | Linux (also WSL 2). Not tested on macOS or Windows |
-| CPU, memory | any 64-bit CPU; 64 GB (one process reached 47 GB). More cores help up to about 20 |
+| CPU, memory | any 64-bit CPU; 48 to 64 GB, or 32 GB with at least 16 GB of swap. One process reached 47 GB, and `KeplerIneq.Derive.Gamma4` alone peaks at about 39 to 42 GiB. More cores help up to about 20 |
 | Disk | 25 GB: Mathlib (8 GB), the build (6 GB), the certificates (3.4 GB unpacked) |
 | Software | `git`, `curl`, `tar` with `xz`, a C compiler, `python3`, and Lean's installer `elan` |
 | GPU | optional: an NVIDIA GPU with CUDA, for the checker `iv-gpu` |
@@ -81,12 +81,13 @@ checker; the script sets `iv-tape` if you set nothing.
 
 | `REALFP_GRID_CHECK` | Runs on | Adds to the axioms | Time for the 813 modules |
 |---|---|---|---|
-| `iv-tape` | CPU | nothing | not yet measured; estimated 4 to 6 h |
+| `iv-tape` | CPU | nothing | the full fast build took 7 h 52 min (measured, 20-core ARM workstation, `JOBS=6`) |
 | `iv-gpu` | CUDA GPU | `RealFP.Grid.VPure.gpu_tape_batch_trusted` | 1 h (measured) |
 | `cpu` | CPU, a C checker | nothing | 4.5 h in an earlier run of the separate files |
 
-With `iv-gpu` the script runs 8 Lean processes at a time, so that the GPU memory is not
-exhausted (12 fitted in 24 GB). `JOBS=n` changes the number. For example:
+With `iv-gpu` the script runs 4 Lean processes at a time, so that the GPU memory is not
+exhausted by the CUDA contexts of the large splits (12 fitted in 24 GB). `JOBS=n` changes
+the number. For example:
 
     REALFP_GRID_CHECK=iv-gpu JOBS=12 bash scripts/verify_fast.sh
 
@@ -164,7 +165,7 @@ Needs `numpy` and `scipy` (the solver HiGHS).
 The three graphs of the second command are those that the first leaves open. The new trees
 need not be the same as the stored ones; `lp_pack.py` rewrites the modules that check them.
 
-### 2. The certificates of the nonlinear inequalities (about 13 hours with a GPU)
+### 2. The certificates of the nonlinear inequalities (about 6 hours with a GPU)
 
 Build realfp's search tool, at the commit that `lakefile.toml` names:
 
@@ -180,9 +181,12 @@ Then build with an empty cache:
 
 `interval_grid` finds no certificate, runs the search for each record, stores the certificate
 in `data/ineq_certs`, and checks it. The search of the hardest records uses the GPU; without
-one it takes several times longer. The time given is that of the search in the separate files
-(`../inequalities/REPRODUCE.md`, passes A and B and the sharp records). A search inside
-`lake build`, with several records at a time, has not been timed.
+one it takes several times longer. Measured on a DGX Spark with `JOBS=8`, `iv-gpu` and
+`realfp-grid`, this made all 982 certificates again in 5 h 45 min, with a peak of 41.9 GiB of
+memory. (In that run 17 large splits, `P_ZTGIJCF4_*`, failed their checks because the GPU ran
+out of memory for CUDA contexts; the script now uses 4 Lean processes with `iv-gpu`.) The
+earlier search in the separate files took about 13 hours (`../inequalities/REPRODUCE.md`,
+passes A and B and the sharp records).
 
 ### 3. The statements of the nonlinear inequalities
 
@@ -216,5 +220,9 @@ binaries; `lake build` without `lake exe cache get` compiles it (several hours).
 
 * `lake build` can use much memory when many inequality modules run at once; the largest
   certificate needs about 22 GB in one process. Lower `JOBS` if the machine runs out.
+* `KeplerIneq.Derive.Gamma4` peaks at about 39 to 42 GiB of memory in one process, and a full
+  `iv-tape` fast build on a 128 GB ARM workstation peaked at 46.2 GiB. A WSL 2 VM with 31 GiB
+  of RAM and 8 GiB of swap killed `Gamma4` for lack of memory. Use 48 to 64 GB of RAM, or
+  32 GB with at least 16 GB of swap.
 * With `iv-gpu`, too many processes for the GPU memory make a check fail. Run the script
   again with a smaller `JOBS`: what was built is kept.
