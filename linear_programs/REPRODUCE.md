@@ -15,6 +15,8 @@ Software: `git`, `gcc`, GNU `time` at `/usr/bin/time`, Lean's installer `elan`, 
 
 Versions of the reported run: Lean 4.36.0, Mathlib `fc4f59e` (v4.36.0), realfp `f237f42`, Flyspeck `3294871`, Python 3.14.4, numpy 2.5.5, scipy 1.18.1, swiglpk 5.0.13 (GLPK 5.0). They are also in `results/versions.txt`.
 
+The scripts now need a later realfp than the reported run used: `scripts/lpbranch.py` calls `realfp.lp_solve`, which realfp has from `4422b26` on. The steps below check out that revision. The reported run has not been repeated with it.
+
 ## 1. Install Lean
 
     curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
@@ -24,7 +26,7 @@ Versions of the reported run: Lean 4.36.0, Mathlib `fc4f59e` (v4.36.0), realfp `
     git clone https://github.com/schlafly1/kepler
     git clone https://github.com/schlafly1/realfp
     git clone https://github.com/flyspeck/flyspeck
-    (cd realfp && git checkout f237f42)
+    (cd realfp && git checkout 4422b26)
     (cd flyspeck && git checkout 3294871)
 
 From Flyspeck, only `formal_lp/glpk/head.mod`, `formal_lp/glpk/body.mod` and `formal_graph/archive/string_archive.txt` are read.
