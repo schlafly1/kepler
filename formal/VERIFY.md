@@ -3,12 +3,17 @@
 Draft. The times marked "measured" are from one workstation (20 Arm cores, 80 GB, one NVIDIA GPU
 with 24 GB, Ubuntu under WSL 2). The procedure has not yet been run on another machine.
 
+The fast level was run there once from a fresh clone, with `REALFP_GRID_CHECK=iv-gpu JOBS=12`:
+5 h 54 min in all (17 min for the Mathlib binaries, 5 h 36 min for the build), 33 CPU-hours,
+at most 47 GB of memory in one process, no error, no certificate searched for again, and the
+axioms listed below.
+
 There are three levels.
 
 | Level | What it does | Time |
 |---|---|---|
-| Quick | Lean checks the whole proof except the enumeration of tame graphs, from the stored data | about 2 hours |
-| Fast | Lean checks the whole proof, from the stored data | about 5 hours |
+| Quick | Lean checks the whole proof except the enumeration of tame graphs, from the stored data | about 2 hours (not measured as one run) |
+| Fast | Lean checks the whole proof, from the stored data | 6 hours (measured) |
 | Slow | the stored data and the generated files are made again, then Lean checks the whole proof | about a day, with a GPU |
 
 In all three, Lean compiles and checks every proof. "Stored data" means the outputs of two
@@ -26,7 +31,7 @@ Flyspeck's records from the prepared inequalities (about an hour each, on one co
 | | |
 |---|---|
 | System | Linux (also WSL 2). Not tested on macOS or Windows |
-| CPU, memory | any 64-bit CPU; 32 GB or more. More cores help up to about 20 |
+| CPU, memory | any 64-bit CPU; 64 GB (one process reached 47 GB). More cores help up to about 20 |
 | Disk | 25 GB: Mathlib (8 GB), the build (6 GB), the certificates (3.4 GB unpacked) |
 | Software | `git`, `curl`, `tar` with `xz`, a C compiler, `python3`, and Lean's installer `elan` |
 | GPU | optional: an NVIDIA GPU with CUDA, for the checker `iv-gpu` |
@@ -61,9 +66,9 @@ or with an error. The parts and their times, measured separately:
 
 | Part | Time | Notes |
 |---|---|---|
-| Classification of tame graphs (`KeplerTameCheck`) | about 5 h | four runs; the longest, `Pent.lean`, is most of it |
+| Classification of tame graphs (`KeplerTameCheck`) | about 5 h | four runs; in the full build `Pent.lean` took 5 h 35 min, `Hex.lean` 2 h 43 min, `Quad.lean` 1 h 8 min |
 | Nonlinear inequalities, 813 modules (`KeplerIneq/PrepLib`) | 1 h with `iv-gpu` (measured, 12 processes) | see "The checker" |
-| Derivation of Flyspeck's 541 records (`KeplerIneq/Derive`) | about 1 h 50 min | two files take about an hour each |
+| Derivation of Flyspeck's 541 records (`KeplerIneq/Derive`) | about 1 h 50 min | two files take about an hour each alone, and 1 h 42 min and 1 h 52 min in the full build |
 | The implication (`KeplerSample`), with the linear programs | about 10 to 15 min | the linear programs take 3 min |
 
 They run side by side, so the whole takes about as long as the classification.
