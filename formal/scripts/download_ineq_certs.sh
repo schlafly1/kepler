@@ -9,7 +9,8 @@
 #   1. the environment variable GH_TOKEN or GITHUB_TOKEN;
 #   2. the GitHub CLI, `gh auth token`, if gh is installed and logged in;
 #   3. the credential that git uses for https://github.com (`git credential fill`), which is
-#      the login that lets `git pull` work on the private repository.
+#      the login that lets `git pull` work on the private repository;
+#   4. under WSL, Windows's `git.exe credential fill` or `git-credential-manager.exe get`.
 # The token is passed to curl on its standard input, so it does not appear in the process list
 # or in any file.
 set -euo pipefail
@@ -33,7 +34,37 @@ fi
 if [ -z "$token" ]; then
   token=$(printf 'protocol=https\nhost=github.com\n\n' |
     GIT_TERMINAL_PROMPT=0 git credential fill 2>/dev/null |
-    sed -n 's/^password=//p' | head -n 1 || true)
+    tr -d '\r' | sed -n 's/^password=//p' | head -n 1 || true)
+fi
+if [ -z "$token" ]; then
+  win_git=$(command -v git.exe 2>/dev/null || true)
+  if [ -z "$win_git" ] && [ -x "/mnt/c/Program Files/Git/cmd/git.exe" ]; then
+    win_git="/mnt/c/Program Files/Git/cmd/git.exe"
+  fi
+  if [ -n "$win_git" ]; then
+    token=$(printf 'protocol=https\nhost=github.com\n\n' |
+      WSLENV="${WSLENV:+${WSLENV}:}GIT_TERMINAL_PROMPT:GCM_INTERACTIVE" \
+      GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never \
+      "$win_git" credential fill 2>/dev/null |
+      tr -d '\r' | sed -n 's/^password=//p' | head -n 1 || true)
+  fi
+fi
+if [ -z "$token" ]; then
+  win_gcm=$(command -v git-credential-manager.exe 2>/dev/null || true)
+  for p in \
+    "/mnt/c/Program Files/Git/mingw64/bin/git-credential-manager.exe" \
+    "/mnt/c/Program Files/Git/mingw64/libexec/git-core/git-credential-manager.exe"; do
+    if [ -z "$win_gcm" ] && [ -x "$p" ]; then
+      win_gcm=$p
+    fi
+  done
+  if [ -n "$win_gcm" ]; then
+    token=$(printf 'protocol=https\nhost=github.com\n\n' |
+      WSLENV="${WSLENV:+${WSLENV}:}GCM_INTERACTIVE" \
+      GCM_INTERACTIVE=never \
+      "$win_gcm" get 2>/dev/null |
+      tr -d '\r' | sed -n 's/^password=//p' | head -n 1 || true)
+  fi
 fi
 if [ -z "$token" ]; then
   echo "No GitHub login was found. Download $name with a login that can read $repo," >&2
