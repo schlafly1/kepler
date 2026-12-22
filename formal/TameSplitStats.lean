@@ -2,6 +2,10 @@
 Statistics for the choice of the pieces of the enumeration (not part of the proof):
   lake exe tame_split_stats p k        sizes of the frontiers after 0 .. k rounds
   lake exe tame_split_stats p k n      and the number of graphs generated from each of the n slices
+  lake exe tame_split_stats p k w W each   for the graphs of the frontier after k rounds at the
+                                           positions j with j % W = w: j and the number of graphs
+                                           generated from it (run W of these side by side; from the
+                                           output the slices can be weighed for any n)
 -/
 import KeplerTame.Split
 open Tame
@@ -15,6 +19,17 @@ def countN (p : Nat) : Nat → List Graph → Nat → List Graph × Nat
 def main (args : List String) : IO Unit := do
   let p := args[0]!.toNat!
   let k := args[1]!.toNat!
+  if args.length == 5 then
+    let w := args[2]!.toNat!
+    let W := args[3]!.toNat!
+    let mut j := 0
+    let out ← IO.getStdout
+    for g in frontier p k do
+      if j % W == w then
+        out.putStrLn s!"{j} {(countN p 100000000000 [g] 0).2}"
+      j := j + 1
+    out.flush
+    return
   let t0 ← IO.monoMsNow
   for j in [0:k+1] do
     let f := frontier p j

@@ -9,7 +9,10 @@
 # $CERT_URL.  Environment:
 #   REALFP_GRID_CHECK  checker of the certificates of the inequalities: iv-tape (CPU, the default
 #                      here) or iv-gpu (CUDA GPU; adds one axiom).  See VERIFY.md.
-#   JOBS               Lean processes at a time (default: all cores; 4 with iv-gpu)
+#   JOBS               Lean processes at a time, for the whole build (default: all cores)
+#   GPU_JOBS           with iv-gpu and no JOBS: Lean processes at a time for the inequality
+#                      modules, which share the GPU memory (default 4).  The rest of the proof
+#                      is then built first, with all cores.
 #   TARGET             what to build (default: Kepler, the whole proof)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -17,8 +20,7 @@ export PATH=$HOME/.elan/bin:$PATH
 CERT_URL=${CERT_URL:-https://github.com/schlafly1/kepler/releases/download/ineq-certs/kepler-ineq-certs.tar.xz}
 export REALFP_GRID_CHECK=${REALFP_GRID_CHECK:-iv-tape}
 TARGET=${TARGET:-Kepler}
-if [ -n "${JOBS:-}" ]; then export LEAN_NUM_THREADS=$JOBS
-elif [ "$REALFP_GRID_CHECK" = iv-gpu ]; then export LEAN_NUM_THREADS=4; fi
+GPU_JOBS=${GPU_JOBS:-4}
 
 echo "== Mathlib binaries"
 lake exe cache get
@@ -42,9 +44,25 @@ export REALFP_GRID_CACHE=$PWD/data/ineq_certs
 
 echo "== build $TARGET (checker of the inequalities: $REALFP_GRID_CHECK)"
 date +"start %F %T"
-lake build $TARGET 2>&1 | tee verify.log | grep -E "^(✖|error)|Build completed|interval_grid: .*searching" || true
+: > verify.log
+build() {   # build JOBS TARGET...: the number of Lean processes ("" for all cores), then the targets
+  local jobs=$1; shift
+  echo "-- $(date +%T) lake build $*${jobs:+ ($jobs processes)}"
+  ( [ -z "$jobs" ] || export LEAN_NUM_THREADS=$jobs
+    lake build "$@" 2>&1 | tee -a verify.log | grep -E "^(✖|error)|Build completed|interval_grid: .*searching" || true )
+  tail -1 verify.log | grep -q "Build completed successfully" || { echo "BUILD FAILED: see verify.log"; exit 1; }
+}
+if [ -z "${JOBS:-}" ] && [ "$REALFP_GRID_CHECK" = iv-gpu ] && { [ "$TARGET" = Kepler ] || [ "$TARGET" = Kepler.Reduction ]; }; then
+  # first what does not use the GPU, with all cores; then the inequality modules, a few at a time
+  first="KeplerIneq.Derive.All KeplerSample.EdgeModelProof"
+  [ "$TARGET" = Kepler ] && first="KeplerTameCheck $first"
+  build "" $first
+  build "$GPU_JOBS" KeplerIneq.PrepLib.All
+  build "" $TARGET
+else
+  build "${JOBS:-}" $TARGET
+fi
 date +"end %F %T"
-tail -1 verify.log | grep -q "Build completed successfully" || { echo "BUILD FAILED: see verify.log"; exit 1; }
 if grep -q "realfp-grid: OK" verify.log; then
   echo "note: $(grep -c 'realfp-grid: OK' verify.log) certificate(s) were not in data/ineq_certs and were searched for again"
 fi

@@ -354,8 +354,9 @@ def gamma_proof(r, prep_src, rec_src=None, cut=None, body_src=None):
     if len(table) != 2 ** len(split) or len(preps) != len(table): return None
     ys = ['y%d' % i for i in range(1, 7)]
     hn = ['  have hn_%s : 0 < %s := by linarith [h_%s.1, sqrt8_nonneg, sqrt8_gt, hminus_lo]' % (v, v, v) for v in ys]
-    if cut is not None and cut < len(split):
-        assert r['vars'] == ys, r['vars']
+    body = cut and re.search(r'^def %s : Prop :=\n\s*\(∀ y1 y2 y3 y4 y5 y6 : ℝ, (.*?)\)\n\n' % re.escape(r['name']), body_src, re.S | re.M)
+    if cut and len(split) >= 4 and body and r['vars'] == ys:
+        cut = len(split) - 2         # lemmas of four cases
         L = start(r)[:2]             # the main theorem only splits into cases
     else:
         cut = None
@@ -467,15 +468,12 @@ def gamma_proof(r, prep_src, rec_src=None, cut=None, body_src=None):
         if cut is not None and k == cut:
             # the cases below this point are a lemma of their own, so that Lean can check them in
             # parallel, in another file
-            m = re.search(r'^def %s : Prop :=\n\s*\(∀ y1 y2 y3 y4 y5 y6 : ℝ, (.*?)\)\n\n' % re.escape(r['name']),
-                          body_src, re.S | re.M)
-            if m is None: raise ValueError
             name = 'd_%s_%s' % (r['name'][2:], ''.join(pat))
             conds = ['%s ≤ (63/25 : ℝ)' % ys[split[i]] if sd == 'L' else '(63/25 : ℝ) ≤ %s' % ys[split[i]]
                      for i, sd in enumerate(pat)]
             S = start(r)
             M = ['theorem %s (P : PreparedNonlinear) : ∀ y1 y2 y3 y4 y5 y6 : ℝ, %s →' % (name, ' → '.join(conds)),
-                 '    %s := by' % m.group(1),
+                 '    %s := by' % body.group(1),
                  S[1] + ' ' + ' '.join('s_' + ys[split[i]] for i in range(k))] + S[2:] + hn
             lemmas.append('\n'.join(M + tree_at(k, pat, '  ')) + '\n')
             return [ind + 'exact %s P %s %s' % (name, ' '.join(ys), ' '.join('s_' + ys[split[i]] for i in range(k)))]
@@ -545,10 +543,10 @@ def hex_proof(r, prep_src):
     return finish(L, ndisj)
 
 # The slow classes are written as several files, which Lean checks in parallel: <Class>_<k>.lean, and
-# <Class>.lean imports them.  The one record of Gamma8 has 64 cases: the cases below the first CUT
-# splits are lemmas, spread over the files, and <Class>.lean has the theorem that puts them together.
-PARTS = {'Gamma4': 12, 'Gamma8': 8, 'Angle': 4, 'Gamma5': 3, 'Gamma6': 2, 'Gamma7': 2, 'Hex': 2, 'Main1': 2}
-CUT = 4
+# <Class>.lean imports them.  In Gamma4 and Gamma8, a record with 16 cases or more (the one record
+# of Gamma8 has 64) is cut into lemmas of four cases, spread over the files, and <Class>.lean has
+# the theorem that puts them together: Lean takes much longer for one long proof than for its parts.
+PARTS = {'Gamma4': 16, 'Gamma8': 8, 'Angle': 4, 'Gamma5': 3, 'Gamma6': 2, 'Gamma7': 2, 'Hex': 2, 'Main1': 2}
 
 def main():
     out = sys.argv[1]
@@ -581,10 +579,10 @@ def main():
         t, c = None, None
         if 'd_' + r['name'][2:] in skip: pass
         elif r['id'].startswith('7550003505 '): t, c = hex_proof(r, prep_src), 'Hex'
-        elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F): t, c = gamma_proof(r, prep_src), 'Gamma4'
+        elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F): t, c = gamma_proof(r, prep_src, cut=True, body_src=rec_src), 'Gamma4'
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F) | {'eta_y'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma5'
         elif 'gamma4fgcy' in fs and fs <= set(GAMMA_F) | {'eta_y', 'gamma3f', 'sqrt2'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma6'
-        elif 'norm2hh' in fs and fs <= set(GAMMA_F) | {'norm2hh'}: t, c = gamma_proof(r, prep_src, cut=CUT, body_src=rec_src), 'Gamma8'
+        elif 'norm2hh' in fs and fs <= set(GAMMA_F) | {'norm2hh'}: t, c = gamma_proof(r, prep_src, cut=True, body_src=rec_src), 'Gamma8'
         elif fs & {'gamma23_full8_x', 'gamma23_keep135_x'} and fs <= set(GAMMA_F) | {'eta_y', 'gamma23_full8_x', 'gamma23_keep135_x', 'h0cut'}: t, c = gamma_proof(r, prep_src, rec_src), 'Gamma7'
         elif len(r['prep']) == 1:
             if not fs and len(r['box']) == 5: t, c = lin_proof(r, prep_src), 'Lin'

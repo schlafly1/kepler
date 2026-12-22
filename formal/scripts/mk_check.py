@@ -8,14 +8,20 @@ The enumeration from `Seed p` is run in pieces, so that Lean can run the pieces 
 there is one module with one `native_decide` for each slice.  <Name>.lean imports the N modules
 and states the result for all slices.  PIECES below has K and N for each p; (0, 1) is the run in
 one piece.  The numbers only change how the work is divided, not what is proved.
+
+The numbers were chosen from the counts of `lake exe tame_split_stats p K w W each`: the number of
+graphs generated from each graph of the frontier.  A few graphs of the frontier carry much of the
+work (after 5 rounds for p = 2, one of 214,190 graphs has 5.4 % of it), so the slices are not
+equal: with these numbers the largest slice has 7.0 % of the work for Pent, 8.7 % for Hex and
+16.9 % for Quad.
 """
 import os, re, sys
 
 #          name    p  rounds K  slices N
 PIECES = [('Tri',  0, 0, 1),
-          ('Quad', 1, 5, 8),
-          ('Pent', 2, 4, 32),
-          ('Hex',  3, 4, 16)]
+          ('Quad', 1, 6, 7),
+          ('Pent', 2, 5, 41),
+          ('Hex',  3, 5, 16)]
 FACES = {0: 3, 1: 4, 2: 5, 3: 6}
 
 def main():

@@ -5,7 +5,7 @@ isomorphic to a graph of the archive.
 The modules `KeplerTameCheck.Tri`, `.Quad`, `.Pent`, `.Hex` run the enumeration for one `p` each as
 compiled code (`native_decide`) and check every final graph against the archive (`checkFrom`).
 The enumeration is run in pieces (`KeplerTame/Split.lean`): the graphs after a few rounds from the
-seed are dealt into slices, and each slice is a module of its own (`Pent_00` to `Pent_31`, and so
+seed are dealt into slices, and each slice is a module of its own (`Pent_00` to `Pent_40`, and so
 on, written by `scripts/mk_check.py`), so that Lean runs them in parallel.  This is a separate
 library so that the rest of the project builds without this computation (about ten CPU-hours).
 -/

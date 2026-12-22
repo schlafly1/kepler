@@ -15,6 +15,10 @@ import KeplerIneq.Derive.Gamma4_9
 import KeplerIneq.Derive.Gamma4_10
 import KeplerIneq.Derive.Gamma4_11
 import KeplerIneq.Derive.Gamma4_12
+import KeplerIneq.Derive.Gamma4_13
+import KeplerIneq.Derive.Gamma4_14
+import KeplerIneq.Derive.Gamma4_15
+import KeplerIneq.Derive.Gamma4_16
 
 set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
@@ -23,5 +27,68 @@ set_option linter.unreachableTactic false
 set_option maxHeartbeats 0
 
 namespace Flyspeck.Derive
+
+/-- Record `ZTGIJCF4 0 1 1 1 1821661595`. -/
+theorem d_ZTGIJCF4_0_1_1_1_1821661595 (P : PreparedNonlinear) : r_ZTGIJCF4_0_1_1_1_1821661595 := by
+  intro y1 y2 y3 y4 y5 y6
+  rcases le_total y1 (63/25) with s_y1 | s_y1
+  · rcases le_total y4 (63/25) with s_y4 | s_y4
+    · exact d_ZTGIJCF4_0_1_1_1_1821661595_LL P y1 y2 y3 y4 y5 y6 s_y1 s_y4
+    · exact d_ZTGIJCF4_0_1_1_1_1821661595_LH P y1 y2 y3 y4 y5 y6 s_y1 s_y4
+  · rcases le_total y4 (63/25) with s_y4 | s_y4
+    · exact d_ZTGIJCF4_0_1_1_1_1821661595_HL P y1 y2 y3 y4 y5 y6 s_y1 s_y4
+    · exact d_ZTGIJCF4_0_1_1_1_1821661595_HH P y1 y2 y3 y4 y5 y6 s_y1 s_y4
+
+/-- Record `ZTGIJCF4 1 0 1 1 1821661595`. -/
+theorem d_ZTGIJCF4_1_0_1_1_1821661595 (P : PreparedNonlinear) : r_ZTGIJCF4_1_0_1_1_1821661595 := by
+  intro y1 y2 y3 y4 y5 y6
+  rcases le_total y1 (63/25) with s_y1 | s_y1
+  · rcases le_total y3 (63/25) with s_y3 | s_y3
+    · exact d_ZTGIJCF4_1_0_1_1_1821661595_LL P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+    · exact d_ZTGIJCF4_1_0_1_1_1821661595_LH P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+  · rcases le_total y3 (63/25) with s_y3 | s_y3
+    · exact d_ZTGIJCF4_1_0_1_1_1821661595_HL P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+    · exact d_ZTGIJCF4_1_0_1_1_1821661595_HH P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+
+/-- Record `ZTGIJCF4 1 1 0 1 1821661595`. -/
+theorem d_ZTGIJCF4_1_1_0_1_1821661595 (P : PreparedNonlinear) : r_ZTGIJCF4_1_1_0_1_1821661595 := by
+  intro y1 y2 y3 y4 y5 y6
+  rcases le_total y1 (63/25) with s_y1 | s_y1
+  · rcases le_total y3 (63/25) with s_y3 | s_y3
+    · exact d_ZTGIJCF4_1_1_0_1_1821661595_LL P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+    · exact d_ZTGIJCF4_1_1_0_1_1821661595_LH P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+  · rcases le_total y3 (63/25) with s_y3 | s_y3
+    · exact d_ZTGIJCF4_1_1_0_1_1821661595_HL P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+    · exact d_ZTGIJCF4_1_1_0_1_1821661595_HH P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+
+/-- Record `ZTGIJCF4 1 1 1 0 1821661595`. -/
+theorem d_ZTGIJCF4_1_1_1_0_1821661595 (P : PreparedNonlinear) : r_ZTGIJCF4_1_1_1_0_1821661595 := by
+  intro y1 y2 y3 y4 y5 y6
+  rcases le_total y1 (63/25) with s_y1 | s_y1
+  · rcases le_total y3 (63/25) with s_y3 | s_y3
+    · exact d_ZTGIJCF4_1_1_1_0_1821661595_LL P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+    · exact d_ZTGIJCF4_1_1_1_0_1821661595_LH P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+  · rcases le_total y3 (63/25) with s_y3 | s_y3
+    · exact d_ZTGIJCF4_1_1_1_0_1821661595_HL P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+    · exact d_ZTGIJCF4_1_1_1_0_1821661595_HH P y1 y2 y3 y4 y5 y6 s_y1 s_y3
+
+/-- Record `ZTGIJCF4 1 1 1 1 1821661595`. -/
+theorem d_ZTGIJCF4_1_1_1_1_1821661595 (P : PreparedNonlinear) : r_ZTGIJCF4_1_1_1_1_1821661595 := by
+  intro y1 y2 y3 y4 y5 y6
+  rcases le_total y1 (63/25) with s_y1 | s_y1
+  · rcases le_total y3 (63/25) with s_y3 | s_y3
+    · rcases le_total y4 (63/25) with s_y4 | s_y4
+      · exact d_ZTGIJCF4_1_1_1_1_1821661595_LLL P y1 y2 y3 y4 y5 y6 s_y1 s_y3 s_y4
+      · exact d_ZTGIJCF4_1_1_1_1_1821661595_LLH P y1 y2 y3 y4 y5 y6 s_y1 s_y3 s_y4
+    · rcases le_total y4 (63/25) with s_y4 | s_y4
+      · exact d_ZTGIJCF4_1_1_1_1_1821661595_LHL P y1 y2 y3 y4 y5 y6 s_y1 s_y3 s_y4
+      · exact d_ZTGIJCF4_1_1_1_1_1821661595_LHH P y1 y2 y3 y4 y5 y6 s_y1 s_y3 s_y4
+  · rcases le_total y3 (63/25) with s_y3 | s_y3
+    · rcases le_total y4 (63/25) with s_y4 | s_y4
+      · exact d_ZTGIJCF4_1_1_1_1_1821661595_HLL P y1 y2 y3 y4 y5 y6 s_y1 s_y3 s_y4
+      · exact d_ZTGIJCF4_1_1_1_1_1821661595_HLH P y1 y2 y3 y4 y5 y6 s_y1 s_y3 s_y4
+    · rcases le_total y4 (63/25) with s_y4 | s_y4
+      · exact d_ZTGIJCF4_1_1_1_1_1821661595_HHL P y1 y2 y3 y4 y5 y6 s_y1 s_y3 s_y4
+      · exact d_ZTGIJCF4_1_1_1_1_1821661595_HHH P y1 y2 y3 y4 y5 y6 s_y1 s_y3 s_y4
 
 end Flyspeck.Derive
