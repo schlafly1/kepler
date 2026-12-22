@@ -6,7 +6,9 @@
 # inequalities).  Nothing is searched for; Lean checks everything.  See ../VERIFY.md.
 #
 # CERT_ARCHIVE: kepler-ineq-certs.tar.xz, if already downloaded.  Otherwise it is fetched from
-# $CERT_URL.  Environment:
+# $CERT_URL.  If that public URL fails, as it does while the repository is private, it is
+# fetched through the GitHub API with the login that git uses for GitHub
+# (scripts/download_ineq_certs.sh).  Environment:
 #   REALFP_GRID_CHECK  checker of the certificates of the inequalities: iv-tape (CPU, the default
 #                      here) or iv-gpu (CUDA GPU; adds one axiom).  See VERIFY.md.
 #   JOBS               Lean processes at a time, for the whole build (default: all cores)
@@ -17,7 +19,6 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export PATH=$HOME/.elan/bin:$PATH
-CERT_URL=${CERT_URL:-https://github.com/schlafly1/kepler/releases/download/ineq-certs/kepler-ineq-certs.tar.xz}
 export REALFP_GRID_CHECK=${REALFP_GRID_CHECK:-iv-tape}
 TARGET=${TARGET:-Kepler}
 GPU_JOBS=${GPU_JOBS:-4}
@@ -33,7 +34,16 @@ fi
 if [ ! -d data/ineq_certs ]; then
   echo "== certificates of the nonlinear inequalities"
   A=${1:-}
-  if [ -z "$A" ]; then A=data/kepler-ineq-certs.tar.xz; [ -f "$A" ] || curl -L --fail -o "$A" "$CERT_URL"; fi
+  if [ -z "$A" ]; then
+    A=data/kepler-ineq-certs.tar.xz
+    if [ ! -f "$A" ]; then
+      if [ -n "${CERT_URL:-}" ]; then
+        curl -L --fail -o "$A" "$CERT_URL"
+      else
+        bash scripts/download_ineq_certs.sh "$A"
+      fi
+    fi
+  fi
   want=$(cut -d' ' -f1 data/ineq_certs.sha256); got=$(sha256sum "$A" | cut -d' ' -f1)
   [ "$want" = "$got" ] || { echo "checksum of $A is $got, expected $want"; exit 1; }
   tar -xJf "$A" -C data

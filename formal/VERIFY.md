@@ -64,7 +64,11 @@ The script
 2. unpacks the case trees of the linear programs into `data/lp_trees`;
 3. downloads the certificates of the inequalities, compares the SHA-256 with
    `data/ineq_certs.sha256`, and unpacks them into `data/ineq_certs` (if you have the archive
-   already, give its path: `bash scripts/verify_fast.sh /path/kepler-ineq-certs.tar.xz`);
+   already, give its path: `bash scripts/verify_fast.sh /path/kepler-ineq-certs.tar.xz`).
+   While the repository is private, the public download address returns 404. The script then
+   downloads the release asset through the GitHub API, using `GH_TOKEN` or `GITHUB_TOKEN`,
+   the GitHub CLI login, or the credential that git uses for `https://github.com`, which is
+   the login that lets `git pull` read the private repository (`scripts/download_ineq_certs.sh`);
 4. builds everything (`lake build Kepler`), with the log in `verify.log`. With `iv-gpu` this is
    three builds: the parts that do not use the GPU on all cores, then the inequality modules
    with a limited number of processes, then the rest;
