@@ -16,7 +16,7 @@
 \title{The Flyspeck nonlinear inequalities in Lean 4:\\
 a 13-hour verification on one workstation}
 \author{Roger Schlafly}
-\date{Draft of 11 December 2026}
+\date{Draft of 11 December 2026, with a note of 21 December 2026}
 
 \begin{document}
 \maketitle
@@ -477,6 +477,8 @@ translation of the definitions or by importing them.
 \item The remaining Flyspeck computations: the linear programs and the
 classification of tame graphs.
 \end{itemize}
+
+\paragraph{Added 21 December 2026.} The second and third points are done. Flyspeck's main nonlinear statement, 541 records, is derived in Lean from the 812 statements and one enclosure of a constant. The 813 proofs are now the modules of one library (\code{formal/KeplerIneq/PrepLib}), which Lean checks from the stored certificates in one hour with a GPU, or in about five hours on the CPU without the axiom about the GPU. The linear programs and the classification of tame graphs are proved in Lean too, and with them the Kepler conjecture: \code{Kepler.kepler\_conjecture} has no hypothesis and no \code{sorry}. The manuscript \code{summary} describes the whole proof. The first point stands.
 
 \begin{thebibliography}{9}
 

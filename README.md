@@ -40,7 +40,7 @@ Flyspeck's final theorem says that the conjecture follows from two computations,
 | Statement of the Kepler conjecture | stated |
 | The implication, first half: a counterexample gives a contravening packing (the packing chapter) | proved |
 | The implication, second half: no contravening packing | proved, with the linear programs of the 19,715 graphs |
-| Classification of tame graphs | proved; a computation of 13 CPU-hours, in 57 pieces |
+| Classification of tame graphs | proved; a computation of 12 CPU-hours, in 65 pieces |
 | Nonlinear inequalities (541 records) | proved: derived from 813 statements |
 | The 813 statements | proved, by checking certificates (1 hour on a GPU) |
 

@@ -15,7 +15,7 @@ reduced to two computations, the classification of tame graphs and a list of
 nonlinear inequalities, by an argument that includes linear programs for each
 of the 19,715 tame graphs. The three computations are done again, by new
 methods. The classification is an enumeration that is proved complete and runs
-as compiled code in 13 CPU-hours. The inequalities are proved by checking 1,113
+as compiled code in 12 CPU-hours. The inequalities are proved by checking 1,113
 certificates, subdivisions of the domains into boxes, in one hour with a GPU.
 The linear programs are generated inside Lean, and 40,265 certificates of
 infeasibility are checked in under three minutes. No certificate of Flyspeck
@@ -101,7 +101,7 @@ conjecture fails. Here `Space` is ℝ³ (`EuclideanSpace` of Mathlib), and
 by hand.
 
 `Kepler.kepler_conjecture` depends on the three standard axioms of Lean and on
-1,163 uses of `native_decide`: the 57 runs of the pieces of the enumeration of tame graphs,
+1,171 uses of `native_decide`: the 65 runs of the pieces of the enumeration of tame graphs,
 two checks that the archive graphs are well formed, the length of the archive,
 the 18 batches of linear programming certificates, and 1,085 checks of
 certificates of the nonlinear inequalities. When those certificates are checked
@@ -313,8 +313,8 @@ by `native_decide`.
 *The classification* [4]. The enumeration of Bauer and Nipkow was
 ported to Lean and proved complete. It generates 2,122,001,239 graphs and
 checks that each of the 361,969 final ones is isomorphic to a graph of the
-archive. It runs as compiled code, in 57 pieces that Lean runs in parallel
-(13 CPU-hours; as one run for each of the four seeds, the longest took five and a half hours).
+archive. It runs as compiled code, in 65 pieces that Lean runs in parallel
+(12 CPU-hours; as one run for each of the four seeds, the longest took five and a half hours).
 
 *The nonlinear inequalities* [3]. Flyspeck derives its 541 records from the
 812 inequalities of its file `prep.hl`. We prove those 812, and one enclosure
@@ -338,7 +338,7 @@ only. It takes about two hours to compile.
 ## What is trusted
 
 * *Compiled code.* `native_decide` trusts the Lean compiler and
-  the C compiler. The theorem uses it 1,163 times: 57 for the classification, 21
+  the C compiler. The theorem uses it 1,171 times: 65 for the classification, 21
   in the implication (all in its second half), and 1,085 for the nonlinear
   inequalities. The kernel does not replay these computations.
 * *The GPU.* With the checker `iv-gpu` the interval evaluations on the
@@ -346,7 +346,7 @@ only. It takes about two hours to compile.
   the checker `iv-tape` they are done by C code on the CPU, and there is no such
   axiom. The time of one hour is for the GPU. The check on the CPU took 5 hours 10
   minutes for the library (85 CPU-hours on 20 cores), and the theorem then
-  depends on 1,166 axioms: the three standard ones and 1,163 of `native_decide`.
+  depends on 1,174 axioms: the three standard ones and 1,171 of `native_decide`.
 * *The definitions.* The statement of the Kepler conjecture, the
   definition of a contravening packing, and the definitions of the
   classification were translated by hand. The functions and records of the
@@ -394,12 +394,11 @@ choice of the checker of the inequalities, a shorter check without the
 enumeration of tame graphs, and the steps that make the stored data and the
 generated files again.
 
-The parts were timed one at a time on a workstation with 20 cores and one GPU
-with 24 GB: the classification 13 CPU-hours in 57 modules; the 813 modules of the
-inequalities one hour; the derivation of the 541 records 10 CPU-hours; the
-implication with the linear programs, before the first half was added, 9 min
-24 s. They are built side by side: on the 20 cores the classification and the
-derivation together took 1 hour 49 minutes.
+On a workstation with 20 cores and one GPU with 24 GB the build took 2 hours 27
+minutes from a fresh copy (35 CPU-hours): the classification 12 CPU-hours in 65
+modules and the derivation of the 541 records 10 CPU-hours, which with the
+implication took 85 minutes side by side on the 20 cores; then the 813 modules
+of the inequalities, 62 minutes.
 
 ## References
 

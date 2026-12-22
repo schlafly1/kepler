@@ -6,7 +6,7 @@ Draft of 12 December 2026
 
 ## Abstract
 
-The proof of the Kepler conjecture by Hales rests on a classification: every tame plane graph is isomorphic to one of a finite list, the archive, which today has 19,715 graphs. In the formal proof (Flyspeck) this is the one part that was done in Isabelle/HOL, by Bauer and Nipkow, and it enters the HOL Light proof as an assumption, `import_tame_classification`. We ported the definitions to Lean 4 and proved the classification there. The proof has two parts. A computation enumerates 2,122,001,239 graphs, finds 361,969 final ones, and checks that each is isomorphic to a graph of the archive; it runs as compiled code in about five hours on one workstation. A proof of 2,200 lines shows that the enumeration, which prunes heavily, loses no tame graph. For this second part the Isabelle development has about 11,000 lines; ours is shorter because it uses a much weaker invariant, which does not mention planarity. The Lean theorem depends on the three standard axioms and on four uses of `native_decide`, and on no `sorry`. The definitions were translated by hand, and their agreement with the Isabelle and HOL Light definitions is not checked by a machine. We state exactly what is checked and what is trusted.
+The proof of the Kepler conjecture by Hales rests on a classification: every tame plane graph is isomorphic to one of a finite list, the archive, which today has 19,715 graphs. In the formal proof (Flyspeck) this is the one part that was done in Isabelle/HOL, by Bauer and Nipkow, and it enters the HOL Light proof as an assumption, `import_tame_classification`. We ported the definitions to Lean 4 and proved the classification there. The proof has two parts. A computation enumerates 2,122,001,239 graphs, finds 361,969 final ones, and checks that each is isomorphic to a graph of the archive; it runs as compiled code, in about five hours for the longest of four runs, or in 65 pieces side by side. A proof of 2,200 lines shows that the enumeration, which prunes heavily, loses no tame graph. For this second part the Isabelle development has about 11,000 lines; ours is shorter because it uses a much weaker invariant, which does not mention planarity. The Lean theorem depends on the three standard axioms and on four uses of `native_decide`, and on no `sorry`. The definitions were translated by hand, and their agreement with the Isabelle and HOL Light definitions is not checked by a machine. We state exactly what is checked and what is trusted.
 
 ## 1. Background
 
@@ -104,11 +104,17 @@ The test against the archive has an untrusted and a trusted part. The untrusted 
 
 is proved by induction on the fuel in 30 lines and does not mention the search.
 
-The four runs are four theorems, each in its own module so that they build in parallel:
+The four runs can be stated as four theorems, each in its own module:
 
     theorem check_tri : checkFrom 0 ixTri fuel [Seed 0] = true := by native_decide
 
-and likewise `check_quad`, `check_pent`, `check_hex`. `native_decide` compiles `checkFrom` and everything it calls to C, runs it, and accepts the answer.
+and likewise for the other seeds. `native_decide` compiles `checkFrom` and everything it calls to C, runs it, and accepts the answer. The times of section 4.3 are those of these four runs.
+
+*In pieces (added 21 December 2026).* One run on one core sets the time of the whole proof, so the project now runs the enumeration in pieces. `frontier p k` is the list of graphs after `k` rounds from the seed, a round replacing every graph that is not final by its successors. `slice n i 0 ws` takes every `n`-th graph of the list `ws`, starting with the `i`-th. Each slice is a theorem in a module of its own:
+
+    theorem check_pent_7 : checkFrom 2 ixPent fuel (slice 41 7 0 (frontier 2 5)) = true := by native_decide
+
+Every final graph of the enumeration is reached from a graph of the frontier, and every graph of the frontier is in one of the `n` slices; so the `n` theorems give the same conclusion as the single run (`checkSlices_sound`, proved from `checkFrom_sound` in 60 lines). There are 41 slices of the 214,190 graphs after five rounds for the pentagon seed, 16 slices of 151,616 graphs for the hexagon seed, 7 slices of 54,998 graphs after six rounds for the quadrilateral seed, and the triangle run in one piece: 65 modules. The numbers only divide the work. They were chosen from a count of the graphs generated from each graph of the frontier. The work is far from even: one graph of the pentagon frontier carries 5.4 % of that run, and the largest slice has 7.0 %. In a build with 20 processes at once the 65 modules took 12.4 CPU-hours, and the slowest 66 minutes.
 
 ### 4.2 Difference from the Isabelle computation
 
@@ -231,8 +237,8 @@ Lean reports
     'Tame.tameEnumComplete' depends on axioms: [propext, Classical.choice, Quot.sound]
     'Tame.tameMaxGon' depends on axioms: [propext, Classical.choice, Quot.sound]
     'Kepler.tame_classification' depends on axioms: [propext, Classical.choice, Quot.sound,
-      Tame.check_tri._native.native_decide.ax_1_1, Tame.check_quad._native.native_decide.ax_1_1,
-      Tame.check_pent._native.native_decide.ax_1_1, Tame.check_hex._native.native_decide.ax_1_1]
+      Tame.check_tri_0._native.native_decide.ax_1_1, Tame.check_quad_0._native.native_decide.ax_1_1,
+      ... (65 in all: one for each slice of the enumeration)]
 
 The completeness of the pruning and the reduction are checked by the Lean kernel. The four enumerations are run as compiled code, and Lean accepts their answers; this trusts the Lean compiler and the C compiler. It is the same kind of trust as in the Isabelle proof, which evaluates generated ML code, and as in our proofs of the nonlinear inequalities and the linear programs.
 
@@ -252,7 +258,7 @@ These reviews are not machine checks.
 
 **The archive.** The archive files were converted by a script from Flyspeck's `formal_graph/archive/*.ML`. Flyspeck's HOL Light proof uses its own copy, `archive_all.ml`. A script (`scripts/cmp_archive.py`) compares the two: they hold the same 19,715 graphs, with the same faces and vertices in the same order. The comparison is done outside Lean, and it does not cover the HOL Light term that Flyspeck builds from `archive_all.ml`.
 
-**The geometry.** That a counterexample to the Kepler conjecture yields a tame plane graph in the sense of these definitions is the body of the Flyspeck proof. It is not in Lean.
+**The geometry.** That a counterexample to the Kepler conjecture yields a tame plane graph in the sense of these definitions is the body of the Flyspeck proof. It was not in Lean when this was written; it is now (section 7).
 
 ## 7. Where this stands in the whole proof
 
@@ -265,11 +271,13 @@ The repository has a Lean skeleton with the shape of Flyspeck's final theorem:
 
 So one of the two hypotheses of Flyspeck's final theorem is now a Lean theorem, subject to the translation of section 6.2.
 
+*Added 21 December 2026.* The other two items are now proved as well: `nonlinear_inequalities` from 813 statements checked with certificates, and `kepler_of_tame_and_nonlinear` by a port of the text part of Flyspeck with its linear programs. `Kepler.kepler_conjecture` has no hypothesis and no `sorry`. The manuscript `summary` describes the whole proof.
+
 ## 8. Further work
 
 The translation can be tested further. The Isabelle theories can export code, and the Lean and Isabelle versions of `nextPlane` could be compared on many graphs.
 
-The four `native_decide` runs could be replaced by kernel computation only at great cost: 2 × 10⁹ graphs are far beyond what the kernel evaluates in reasonable time.
+The `native_decide` runs could be replaced by kernel computation only at great cost: 2 × 10⁹ graphs are far beyond what the kernel evaluates in reasonable time.
 
 The larger task is the reduction: Flyspeck's theory of hypermaps and its proof that a counterexample gives a tame plane graph whose linear program is feasible.
 
@@ -283,7 +291,7 @@ The repository https://github.com/schlafly1/kepler contains the Lean project in 
     lake build tame_stats
     .lake/build/bin/tame_stats 0
 
-The build takes about five hours, nearly all of it in the module of the pentagon run. `formal/README.md` lists the files and their Isabelle counterparts.
+The enumeration is 65 modules, which Lean builds side by side; `formal/VERIFY.md` has the times. `formal/README.md` lists the files and their Isabelle counterparts.
 
 ## References
 

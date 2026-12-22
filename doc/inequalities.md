@@ -256,6 +256,8 @@ The translation is deterministic: run again, it reproduces the committed Lean fi
 - Prove in Lean that the 812 records imply the main nonlinear statement.
 - The remaining Flyspeck computations: the linear programs and the tame graph classification.
 
+*Added 21 December 2026.* The second and third points are done. Flyspeck's main nonlinear statement, 541 records, is derived in Lean from the 812 statements and one enclosure of a constant. The 813 proofs are now the modules of one library (`formal/KeplerIneq/PrepLib`), which Lean checks from the stored certificates in one hour with a GPU, or in about five hours on the CPU without the axiom about the GPU. The linear programs and the classification of tame graphs are proved in Lean too, and with them the Kepler conjecture: `Kepler.kepler_conjecture` has no hypothesis and no `sorry`. The manuscript `summary` describes the whole proof. The first point stands.
+
 ## References
 
 1. T. C. Hales, *A proof of the Kepler conjecture*, Annals of Mathematics 162 (2005), 1065–1185.

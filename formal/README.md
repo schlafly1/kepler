@@ -9,7 +9,7 @@ A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with six libraries.
   the Isabelle development of Bauer and Nipkow (AFP entry *Flyspeck-Tame*), and a proof by
   computation that every final graph of the pruned enumeration is isomorphic to one of the 19,715
   graphs of the archive.
-* `KeplerTameCheck` has the runs of the enumeration (57 modules, about 13 CPU-hours). It is a
+* `KeplerTameCheck` has the runs of the enumeration (65 modules, about 12 CPU-hours). It is a
   library of its own so that the others build without it.
 * `TameProofs` proves that the pruned enumeration loses no tame graph. With it the classification
   is a Lean theorem without `sorry`.
@@ -99,13 +99,15 @@ generated graphs. The search runs as compiled code, in pieces that Lean runs in 
 round replacing every graph that is not final by its successors; `slice n i 0` takes every
 `n`-th graph of a list, starting with the `i`-th. Each slice is a theorem in a module of its own:
 
-    theorem check_pent_7 : checkFrom 2 ixPent fuel (slice 32 7 0 (frontier 2 4)) = true := by native_decide
+    theorem check_pent_7 : checkFrom 2 ixPent fuel (slice 41 7 0 (frontier 2 5)) = true := by native_decide
 
-There are 32 slices for the pentagon run, 16 for the hexagon run, 8 for the quadrilateral run and
-one for the triangle run (`KeplerTameCheck/`, written by `scripts/mk_check.py`).
+There are 41 slices for the pentagon run (after 5 rounds), 16 for the hexagon run (5 rounds), 7 for
+the quadrilateral run (6 rounds) and one for the triangle run (`KeplerTameCheck/`, written by `scripts/mk_check.py`).
 `checkSlices_sound` proves that the slices together give the statement on all generated graphs:
 every final graph is reached from a graph of the frontier, and every graph of the frontier is in
-a slice. The numbers of rounds and slices only divide the work.
+a slice. The numbers of rounds and slices only divide the work: they were chosen from counts of the graphs
+generated under each graph of the frontier (`lake exe tame_split_stats`), so that the largest
+slice has 7 % of the pentagon run.
 
 | Seed | Graphs generated | Final graphs | Not in archive | Archive graphs | Archive graphs met |
 |---|---|---|---|---|---|
@@ -157,9 +159,9 @@ to the proof and does not occur in the statement of the classification.
     'Tame.tameMaxGon' depends on axioms: [propext, Classical.choice, Quot.sound]
     'Kepler.tame_classification' depends on axioms: [propext, Classical.choice, Quot.sound,
       Tame.check_tri_0._native.native_decide.ax_1_1, Tame.check_quad_0._native.native_decide.ax_1_1,
-      ... (57 in all: one for each slice of the enumeration)]
+      ... (65 in all: one for each slice of the enumeration)]
 
-`native_decide` trusts the Lean compiler and the C compiler: the 57 checks are not replayed by
+`native_decide` trusts the Lean compiler and the C compiler: the 65 checks are not replayed by
 the kernel. `Kepler.kepler_of_tame_and_nonlinear` depends on the three standard axioms and on
 the `native_decide` axioms of the archive and of the linear programs (`Tame.archive_*`,
 `Tame.lpTrees*`). `Kepler.kepler_conjecture` depends on all of these and on the
@@ -264,9 +266,10 @@ It depends on the three standard axioms only. The hypotheses are proved in `Kepl
 the 813 proofs of the folder `inequalities`, as one library on top of `PrepDefs.lean`.
 
 The slow classes are written as several files, which Lean checks in parallel: `Derive/Gamma4_1.lean`
-to `Gamma4_12.lean`, and `Derive/Gamma4.lean` imports them; likewise `Angle`, `Gamma5`, `Gamma6`,
-`Gamma7`, `Hex` and `Main1`. The one record of `Gamma8` has 64 cases: 16 lemmas of four cases each,
-in `Gamma8_1.lean` to `Gamma8_8.lean`, and `Gamma8.lean` puts them together.
+to `Gamma4_16.lean`, and `Derive/Gamma4.lean` imports them; likewise `Angle`, `Gamma5`, `Gamma6`,
+`Gamma7`, `Hex` and `Main1`. A record with 16 or more cases is cut into lemmas of four cases each, and the file of the class
+puts them together: five records of `Gamma4`, and the one record of `Gamma8` (64 cases, 16 lemmas,
+in `Gamma8_1.lean` to `Gamma8_8.lean`).
 
 | File | Records | Content |
 |---|---|---|

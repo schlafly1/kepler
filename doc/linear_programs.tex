@@ -16,7 +16,7 @@
 \title{The Flyspeck linear programs in Lean 4:\\
 42,501 infeasibility certificates checked in three minutes}
 \author{Roger Schlafly}
-\date{Draft of 11 December 2026}
+\date{Draft of 11 December 2026, with a note of 21 December 2026}
 
 \begin{document}
 \maketitle
@@ -467,6 +467,8 @@ The case tree can be represented in Lean with the covering property of each
 split as a lemma, and the two deductions can be replaced by certificates or
 proved. The correspondence with packings requires porting Flyspeck's theory of
 tame hypermaps and is a much larger task.
+
+\paragraph{Added 21 December 2026.} This has been carried out in the folder \code{formal} of the repository. The linear programs are generated inside Lean from the model, the case trees are checked by Lean with 40,265 certificates of infeasibility, and the correspondence with packings is proved by a port of Flyspeck's theory of tame hypermaps. With the nonlinear inequalities and the classification of tame graphs this gives the Kepler conjecture as a Lean theorem without hypotheses. The run reported in this manuscript is not used by that proof; it remains a separate check of the same linear programs. The manuscript \code{summary} describes the whole proof.
 
 \section{Reproduction}
 

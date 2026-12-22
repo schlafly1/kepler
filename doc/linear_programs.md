@@ -230,6 +230,8 @@ Flyspeck's linear programs are HOL Light theorems, derived inside the logic from
 
 The gaps of section 5.2 suggest the order of further work. The model can be written as a Lean function from a case to a linear program with real coefficients; the enclosure hypotheses of our theorems then become provable, and the theorems become statements about the true linear programs. The case tree can be represented in Lean with the covering property of each split as a lemma, and the two deductions can be replaced by certificates or proved. The correspondence with packings requires porting Flyspeck's theory of tame hypermaps and is a much larger task.
 
+*Added 21 December 2026.* This has been carried out in the folder `formal` of the repository. The linear programs are generated inside Lean from the model, the case trees are checked by Lean with 40,265 certificates of infeasibility, and the correspondence with packings is proved by a port of Flyspeck's theory of tame hypermaps. With the nonlinear inequalities and the classification of tame graphs this gives the Kepler conjecture as a Lean theorem without hypotheses. The run reported in this manuscript is not used by that proof; it remains a separate check of the same linear programs. The manuscript `summary` describes the whole proof.
+
 ## 8. Reproduction
 
 The repository https://github.com/schlafly1/kepler contains, in the folder `linear_programs`, the scripts, the logs and tables of the reported run, the case trees of all graphs, one graph in full as a sample, and step-by-step instructions (`REPRODUCE.md`).

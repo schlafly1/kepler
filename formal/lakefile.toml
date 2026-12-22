@@ -21,7 +21,7 @@ subDir = "RealFPMathlib"
 name = "KeplerTame"
 precompileModules = true
 
-# The runs of the enumeration of tame graphs (`native_decide`, 57 modules, 13 CPU-hours).  A library
+# The runs of the enumeration of tame graphs (`native_decide`, 65 modules, 12 CPU-hours).  A library
 # of its own: `KeplerTame` is linked as a whole, and what uses it should not wait for these runs.
 [[lean_lib]]
 name = "KeplerTameCheck"
