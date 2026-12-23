@@ -3,9 +3,9 @@
 #
 # Downloads kepler-ineq-certs.tar.xz from the ineq-certs release of schlafly1/kepler.
 #
-# The public download URL works only when the repository is public. While it is private,
-# that URL returns 404 to curl. This script then downloads the same release asset through
-# the GitHub API with a login that can read the repository, tried in this order:
+# It first tries the public download URL. If that fails (for example behind a proxy that
+# blocks release downloads, or for a private fork), it downloads the same release asset
+# through the GitHub API with a login that can read the repository, tried in this order:
 #   1. the environment variable GH_TOKEN or GITHUB_TOKEN;
 #   2. the GitHub CLI, `gh auth token`, if gh is installed and logged in;
 #   3. a stored git credential for https://github.com (`git credential fill`); a clone made

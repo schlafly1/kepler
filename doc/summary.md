@@ -15,7 +15,7 @@ reduced to two computations, the classification of tame graphs and a list of
 nonlinear inequalities, by an argument that includes linear programs for each
 of the 19,715 tame graphs. The three computations are done again, by new
 methods. The classification is an enumeration that is proved complete and runs
-as compiled code in 12 CPU-hours. The inequalities are proved by checking 1,113
+as compiled code in 12 CPU-hours. The inequalities are proved by checking 982
 certificates, subdivisions of the domains into boxes, in one hour with a GPU.
 The linear programs are generated inside Lean, and 40,265 certificates of
 infeasibility are checked in under three minutes. No certificate of Flyspeck
@@ -145,7 +145,7 @@ Table 1 gives the state of each part.
 | of which, the linear programs | proved | 3 min |
 | Classification of tame graphs | proved | 5 h |
 | Nonlinear inequalities, 541 records | proved: derived from 813 statements | 1 h 50 min |
-| The 813 statements | proved, by 1,113 certificates | 1 h with a GPU |
+| The 813 statements | proved, by 982 certificates | 1 h with a GPU |
 
 Table 1: State of the parts of the proof. Times are for one workstation with 20 cores and one GPU.
 
@@ -348,8 +348,8 @@ alternatives. The tactic `interval_grid` reads the certificate and checks it
 with compiled code. Five inequalities are equalities at one point. Their proofs
 are written by hand, after the method of Flyspeck's `sharp.hl`, and use
 certificates away from that point. The certificates are found by a search
-outside the proof, which took about 13 hours with a GPU. There are 1,113 of
-them: 3.4 GB as text, 182 MB compressed, the largest of a billion bits. They are
+outside the proof, which took about 13 hours with a GPU. There are 982 of
+them: 3.4 GB as text, 165 MB compressed, the largest of a billion bits. They are
 not in the repository; a release file holds them. The check of all of them
 takes one hour when the boxes are evaluated on a GPU (12 processes, one GPU
 with 24 GB) and the subdivision is walked in Lean. The 813 proofs are modules

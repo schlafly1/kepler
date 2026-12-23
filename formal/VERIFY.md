@@ -38,7 +38,7 @@ There are three levels.
 In all three, Lean compiles and checks every proof. "Stored data" means the outputs of two
 searches: the case trees of the linear programs (`data/lp_trees.tar.xz`, 22 MB, in the
 repository) and the certificates of the nonlinear inequalities (`kepler-ineq-certs.tar.xz`,
-182 MB, a release file). The searches are not trusted: Lean checks every tree and every
+165 MB, a release file). The searches are not trusted: Lean checks every tree and every
 certificate. The quick and fast levels skip the searches, not the checks.
 
 One hour is not reachable at present on 20 cores. The enumeration of tame graphs is 12
@@ -84,14 +84,10 @@ The script
 3. downloads the certificates of the inequalities, compares the SHA-256 with
    `data/ineq_certs.sha256`, and unpacks them into `data/ineq_certs` (if you have the archive
    already, give its path: `bash scripts/verify_fast.sh /path/kepler-ineq-certs.tar.xz`).
-   While the repository is private, the public download address returns 404. The script then
-   downloads the release asset through the GitHub API, using `GH_TOKEN` or `GITHUB_TOKEN`,
-   the GitHub CLI login, or a stored git credential for `https://github.com` (including
-   Windows `git.exe` / Git Credential Manager when running under WSL)
-   (`scripts/download_ineq_certs.sh`). A clone made over SSH (`git@github.com:...`) usually
-   has no such credential: the SSH key that lets `git pull` work cannot download release
-   assets. Then set `GH_TOKEN` to a token that can read the repository, log in with
-   `gh auth login`, or download the archive in a browser and give its path as above;
+   If the plain download fails, `scripts/download_ineq_certs.sh` tries again through the
+   GitHub API with a login (`GH_TOKEN` or `GITHUB_TOKEN`, the GitHub CLI, or a stored git
+   credential for `https://github.com`); otherwise download the archive in a browser from the
+   `ineq-certs` release and give its path as above;
 4. builds everything (`lake build Kepler`), with the log in `verify.log`. With `iv-gpu` this is
    three builds: the parts that do not use the GPU on all cores, then the inequality modules
    with a limited number of processes, then the rest;

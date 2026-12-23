@@ -6,9 +6,8 @@
 # inequalities).  Nothing is searched for; Lean checks everything.  See ../VERIFY.md.
 #
 # CERT_ARCHIVE: kepler-ineq-certs.tar.xz, if already downloaded.  Otherwise it is fetched from
-# $CERT_URL.  If that public URL fails, as it does while the repository is private, it is
-# fetched through the GitHub API with the login that git uses for GitHub
-# (scripts/download_ineq_certs.sh).  Environment:
+# $CERT_URL, or by scripts/download_ineq_certs.sh, which tries the public release URL and then
+# the GitHub API with a login.  Environment:
 #   REALFP_GRID_CHECK  checker of the certificates of the inequalities: iv-gpu (CUDA GPU; adds one
 #                      axiom) or iv-tape (CPU).  Default: iv-gpu if a CUDA GPU and libnvrtc are
 #                      detected, otherwise iv-tape.  See VERIFY.md.
