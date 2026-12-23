@@ -67,9 +67,12 @@ The script
    already, give its path: `bash scripts/verify_fast.sh /path/kepler-ineq-certs.tar.xz`).
    While the repository is private, the public download address returns 404. The script then
    downloads the release asset through the GitHub API, using `GH_TOKEN` or `GITHUB_TOKEN`,
-   the GitHub CLI login, or the credential that git uses for `https://github.com` (including
-   Windows `git.exe` / Git Credential Manager when running under WSL), which is the login
-   that lets `git pull` read the private repository (`scripts/download_ineq_certs.sh`);
+   the GitHub CLI login, or a stored git credential for `https://github.com` (including
+   Windows `git.exe` / Git Credential Manager when running under WSL)
+   (`scripts/download_ineq_certs.sh`). A clone made over SSH (`git@github.com:...`) usually
+   has no such credential: the SSH key that lets `git pull` work cannot download release
+   assets. Then set `GH_TOKEN` to a token that can read the repository, log in with
+   `gh auth login`, or download the archive in a browser and give its path as above;
 4. builds everything (`lake build Kepler`), with the log in `verify.log`. With `iv-gpu` this is
    three builds: the parts that do not use the GPU on all cores, then the inequality modules
    with a limited number of processes, then the rest;

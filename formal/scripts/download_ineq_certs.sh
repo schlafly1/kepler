@@ -8,8 +8,8 @@
 # the GitHub API with a login that can read the repository, tried in this order:
 #   1. the environment variable GH_TOKEN or GITHUB_TOKEN;
 #   2. the GitHub CLI, `gh auth token`, if gh is installed and logged in;
-#   3. the credential that git uses for https://github.com (`git credential fill`), which is
-#      the login that lets `git pull` work on the private repository;
+#   3. a stored git credential for https://github.com (`git credential fill`); a clone made
+#      over SSH usually has none, since an SSH key cannot download release assets;
 #   4. under WSL, Windows's `git.exe credential fill` or `git-credential-manager.exe get`.
 # The token is passed to curl on its standard input, so it does not appear in the process list
 # or in any file.
