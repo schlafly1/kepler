@@ -13,3 +13,4 @@ __pycache__/
 formal/data/lp_trees/
 formal/.lake/
 formal/data/ineq_certs/
+formal/rebuild/
