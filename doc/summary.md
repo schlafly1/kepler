@@ -27,11 +27,33 @@ remains.
 
 ## Background
 
-The Kepler conjecture says that no packing of equal balls in space has density
-greater than π/√18. Hales and Ferguson proved it in
-1998 [1]. The Flyspeck project checked the proof in the proof
-assistants HOL Light and Isabelle, and finished in 2014 [2]. Its
-final theorem is
+The Kepler conjecture concerns the optimal packing of congruent spheres in
+three-dimensional Euclidean space. It is perhaps the most famous problem in
+computational geometry. It was formulated by the German mathematician and
+astronomer Johannes Kepler in his 1611 essay *De nive sexangula* (*On the
+Six-Cornered Snowflake*). Significant progress toward proving it began in the
+1940s. Thomas C. Hales announced a proof in 1998, published it in 2005 [1],
+formalized it in 2014, and published the formalization in 2017 [2]. The full
+proof required more than 20 collaborators, the development of automated proof
+assistants, and thousands of hours of compute time. While it is well accepted,
+it is very complex and not easy to verify.
+
+The goal of this paper is to present a more readily verifiable proof and to
+make the steps more accessible. Since Hales, the Lean language has become a
+much more popular computer proof assistant, AI tools have become much more
+powerful, and computers are faster. I give a Lean proof that requires only a
+few hours on a laptop to verify.
+
+The main ingredients are the Hales proof, Lean 4, Mathlib, and `realfp` [6].
+Mathlib is a large library of textbook mathematics that has been formalized in
+Lean. It has excellent coverage of logic, algebra, analysis, and topology, but
+as of this writing, it is weak in real number computation. `realfp` is a Lean
+library written to fill that gap.
+
+Concretely, the Kepler conjecture says that no packing of equal balls in space
+has density greater than π/√18. The Flyspeck project checked Hales and
+Ferguson's proof in the proof assistants HOL Light and Isabelle [2]. Its final
+theorem is
 
 > `import_tame_classification` ∧ `the_nonlinear_inequalities` ⟹ `the_kepler_conjecture`.
 
