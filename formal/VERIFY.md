@@ -18,12 +18,21 @@ processes. The slowest modules were a slice of the enumeration (66 min, with 20 
 at once) and an inequality module (55 min). In that run the certificates were a local copy,
 not the download: the repository was private then, so the download step was not tested.
 
+A third run from a fresh clone (22 December 2026, `REALFP_GRID_CHECK=iv-gpu GPU_JOBS=12`)
+used the certificate archive of the `ineq-certs` release, downloaded in a browser and given to
+`verify_fast.sh` by path: its SHA-256 matched `data/ineq_certs.sha256`, and all 982
+certificates were accepted, none searched for again. 2 h 51 min in all: 26 min for the
+Mathlib binaries and unpacking the stored data, 2 h 25 min for the build, 35 CPU-hours (user
+time; another 9 hours of system time), at most 23 GB in one process, no error. The
+enumeration, the derivation and the implication took 84 min on the 20 cores, the inequality
+modules 60 min with 12 processes.
+
 There are three levels.
 
 | Level | What it does | Time |
 |---|---|---|
 | Quick | Lean checks the whole proof except the enumeration of tame graphs, from the stored data | 1.5 to 2 hours with a GPU (not measured as one run) |
-| Fast | Lean checks the whole proof, from the stored data | 2 h 27 min with a GPU (measured, 20 cores; 6 hours before the parts were divided); about 7 hours without a GPU (from the parts) |
+| Fast | Lean checks the whole proof, from the stored data | 2 h 25 to 2 h 27 min for the build with a GPU (measured twice, 20 cores; about 2 h 50 min in all from a fresh clone; 6 hours before the parts were divided); about 7 hours without a GPU (from the parts) |
 | Slow | the stored data and the generated files are made again, then Lean checks the whole proof | about a day, with a GPU |
 
 In all three, Lean compiles and checks every proof. "Stored data" means the outputs of two

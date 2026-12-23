@@ -398,7 +398,9 @@ On a workstation with 20 cores and one GPU with 24 GB the build took 2 hours 27
 minutes from a fresh copy (35 CPU-hours): the classification 12 CPU-hours in 65
 modules and the derivation of the 541 records 10 CPU-hours, which with the
 implication took 85 minutes side by side on the 20 cores; then the 813 modules
-of the inequalities, 62 minutes.
+of the inequalities, 62 minutes. A second run from a fresh copy, with the
+certificates downloaded from the release, took 2 hours 25 minutes for the build
+(84 and 60 minutes for the two parts) and 2 hours 51 minutes in all.
 
 ## References
 
