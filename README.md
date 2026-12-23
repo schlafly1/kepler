@@ -52,7 +52,14 @@ Flyspeck's final theorem says that the conjecture follows from two computations,
     cd kepler/formal
     bash scripts/verify_fast.sh
 
-This builds the whole proof in Lean from the sources and the stored search results (a few hours on a 20-core machine; see `formal/VERIFY.md` for what was measured), and prints the axioms of the final theorem. The slow verification makes the stored results and the generated files again.
+This builds the whole proof in Lean from the sources and the stored search results, and prints the axioms of the final theorem. The slow verification makes the stored results and the generated files again.
+
+**Requirements (checked automatically by `verify_fast.sh`):**
+
+- **OS:** Linux, or Windows 11 with **WSL 2** (native Windows is not supported by this Lean/C FFI build and bash workflow).
+- **Memory:** **48–64 GB RAM recommended**, or **32 GB RAM with at least 16 GB of swap**. The largest single Lean module peaks around 22 GB. `verify_fast.sh` checks available RAM and automatically lowers parallel `JOBS` on smaller machines (and on WSL 2's default 50% RAM cap) so it can still complete without hitting OOM; see [`formal/VERIFY.md`](formal/VERIFY.md) for optional `.wslconfig` tuning.
+- **GPU & checker:** If a CUDA GPU and `libnvrtc` are detected, `verify_fast.sh` defaults to `iv-gpu` (~2.5 hours on a 20-core workstation with an NVIDIA GPU; adds one GPU-trust axiom, no `nvcc` required). Otherwise it automatically falls back to CPU `iv-tape` (~5–8 hours, no GPU axiom). Set `REALFP_GRID_CHECK=iv-tape` to force CPU checking.
+- **Tools:** `elan` (`lake`), a C compiler (`cc`, `gcc`, or `clang` for `realfp`'s FFI), `git`, `curl`, `tar`, `xz`, and `python3`.
 
 The proofs by computation use `native_decide`, which trusts compiled code. If the certificates of the inequalities are checked on a GPU, one more axiom says that the GPU's results are trusted. The definitions were translated from HOL Light and Isabelle by hand or by script and are not proved equivalent to the originals. See [`doc/summary.md`](doc/summary.md) and [`formal/README.md`](formal/README.md).
 

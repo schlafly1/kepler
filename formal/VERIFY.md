@@ -40,11 +40,21 @@ inequalities is 10 CPU-hours; the inequality modules take an hour on one GPU.
 
 | | |
 |---|---|
-| System | Linux (also WSL 2). Not tested on macOS or Windows |
-| CPU, memory | any 64-bit CPU; 48 to 64 GB, or 32 GB with at least 16 GB of swap. These figures are from before `KeplerIneq.Derive.Gamma4` was divided into 16 files: as one file it peaked at about 39 to 42 GiB. Since then the largest process of a whole run was 22 GB (an inequality module), and 11 GB outside the inequality modules; the memory needed in all has not been measured again. More cores help up to about 20 |
+| System | **Linux** or **Windows 11 with WSL 2**. Native Windows is not supported: Lean 4 + Mathlib with `realfp`'s native C/CUDA FFI (`cc`/`gcc`/`clang`, `dlopen`) and the bash verification scripts require a Linux environment. Not tested on macOS |
+| CPU, memory | Any 64-bit CPU; **48 to 64 GB RAM recommended**, or **32 GB RAM with at least 16 GB of swap**. The largest single Lean process peaks around 22 GB (`Gamma4_6` and the largest inequality module). More cores help up to about 20 when RAM permits; `verify_fast.sh` inspects `/proc/meminfo` and caps parallel `JOBS` automatically (all cores on 64+ GiB, up to 8 on 48–63 GiB, up to 4 on 30–47 GiB, up to 2 below 30 GiB) so it stays fast on large machines while still running on smaller ones |
 | Disk | 25 GB: Mathlib (8 GB), the build (6 GB), the certificates (3.4 GB unpacked) |
-| Software | `git`, `curl`, `tar` with `xz`, a C compiler, `python3`, and Lean's installer `elan` |
-| GPU | optional: an NVIDIA GPU with CUDA, for the checker `iv-gpu` |
+| Software | `git`, `curl`, `tar`, `xz`, `sha256sum`, a **C compiler** (`cc`, `gcc`, or `clang`, e.g. `sudo apt install build-essential` on Ubuntu—required by `realfp`'s C FFI), `python3`, and Lean's installer `elan`. `verify_fast.sh` checks for all of these before starting |
+| GPU & CUDA | Optional: an NVIDIA GPU for the faster `iv-gpu` checker. **The CUDA compiler (`nvcc`) is not required for Fast or Quick verification**: `realfp` loads `libcuda.so.1` (from the NVIDIA driver, including Windows's driver under WSL 2) and `libnvrtc.so` (from CUDA's NVRTC runtime package) at runtime. `nvcc` is only needed for Slow Step 2 if you build `realfp-grid` with CUDA |
+
+### WSL 2 memory note (optional)
+
+Editing `.wslconfig` is **not necessary**—`verify_fast.sh` detects WSL's available RAM and lowers parallel `JOBS` automatically. However, Windows caps WSL 2 at 50% of host RAM by default (for example, ~31 GiB on a 64 GB PC). If you want more headroom or faster parallel builds on a 64 GB Windows machine, create or edit `C:\Users\<you>\.wslconfig` on Windows:
+
+    [wsl2]
+    memory=48GB
+    swap=16GB
+
+Then restart WSL from Windows PowerShell or Command Prompt with `wsl --shutdown`.
 
 Install Lean's installer:
 
@@ -95,7 +105,9 @@ inequality modules then took 62 min.
 
 Each of the 810 records with a certificate is closed by realfp's tactic `interval_grid`, which
 reads the certificate and checks it. The environment variable `REALFP_GRID_CHECK` selects the
-checker; the script sets `iv-tape` if you set nothing.
+checker. If you do not set it, `verify_fast.sh` probes for a CUDA GPU (`libcuda.so.1` and
+`libnvrtc.so`) and defaults to `iv-gpu` when available, or falls back to `iv-tape` on CPU. Set
+`REALFP_GRID_CHECK=iv-tape` to force CPU checking without the GPU axiom.
 
 | `REALFP_GRID_CHECK` | Runs on | Adds to the axioms | Time for the 813 modules |
 |---|---|---|---|
