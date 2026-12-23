@@ -9,19 +9,161 @@
 # $CERT_URL.  If that public URL fails, as it does while the repository is private, it is
 # fetched through the GitHub API with the login that git uses for GitHub
 # (scripts/download_ineq_certs.sh).  Environment:
-#   REALFP_GRID_CHECK  checker of the certificates of the inequalities: iv-tape (CPU, the default
-#                      here) or iv-gpu (CUDA GPU; adds one axiom).  See VERIFY.md.
-#   JOBS               Lean processes at a time, for the whole build (default: all cores)
-#   GPU_JOBS           with iv-gpu and no JOBS: Lean processes at a time for the inequality
-#                      modules, which share the GPU memory (default 4).  The rest of the proof
-#                      is then built first, with all cores.
+#   REALFP_GRID_CHECK  checker of the certificates of the inequalities: iv-gpu (CUDA GPU; adds one
+#                      axiom) or iv-tape (CPU).  Default: iv-gpu if a CUDA GPU and libnvrtc are
+#                      detected, otherwise iv-tape.  See VERIFY.md.
+#   JOBS               Lean processes at a time, for the whole build (default: chosen from RAM,
+#                      all cores on 64+ GiB machines, 4 on 30-47 GiB, 2 below 30 GiB)
+#   GPU_JOBS           with iv-gpu and no explicit JOBS: Lean processes at a time for the
+#                      inequality modules, which share the GPU memory (default 4, capped by the
+#                      RAM-based job limit).  The rest of the proof is built first.
 #   TARGET             what to build (default: Kepler, the whole proof)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export PATH=$HOME/.elan/bin:$PATH
-export REALFP_GRID_CHECK=${REALFP_GRID_CHECK:-iv-tape}
 TARGET=${TARGET:-Kepler}
 GPU_JOBS=${GPU_JOBS:-4}
+USER_JOBS=${JOBS:-}
+
+# Preflight: check required tools (Lean, C compiler for realfp's FFI, and standard archive tools).
+missing=()
+for cmd in git curl tar xz sha256sum python3; do
+  command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
+done
+if ! command -v lake >/dev/null 2>&1; then
+  missing+=("lake (install elan: https://elan.lean-lang.org)")
+fi
+cc_found=""
+if [ -n "${CC:-}" ] && command -v "$CC" >/dev/null 2>&1; then
+  cc_found=$CC
+else
+  for c in cc gcc clang; do
+    if command -v "$c" >/dev/null 2>&1; then
+      cc_found=$c
+      break
+    fi
+  done
+fi
+if [ -z "$cc_found" ]; then
+  missing+=("C compiler (cc, gcc, or clang; e.g. sudo apt install build-essential)")
+fi
+if [ ${#missing[@]} -gt 0 ]; then
+  echo "error: missing required tool(s):" >&2
+  for m in "${missing[@]}"; do
+    echo "  - $m" >&2
+  done
+  exit 1
+fi
+
+# Detect CPU cores and memory (Linux / WSL 2).
+ncpu=$(nproc 2>/dev/null || echo 4)
+mem_gib=""
+swap_gib=""
+if [ -r /proc/meminfo ]; then
+  mem_kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
+  swap_kb=$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo)
+  if [ -n "$mem_kb" ]; then
+    mem_gib=$(( (mem_kb + 524288) / 1048576 ))
+  fi
+  if [ -n "$swap_kb" ]; then
+    swap_gib=$(( (swap_kb + 524288) / 1048576 ))
+  fi
+fi
+
+auto_jobs=""
+mem_note=""
+if [ -n "$mem_gib" ]; then
+  if [ "$mem_gib" -ge 64 ]; then
+    auto_jobs=""
+  elif [ "$mem_gib" -ge 48 ]; then
+    auto_jobs=$(( ncpu < 8 ? ncpu : 8 ))
+  elif [ "$mem_gib" -ge 30 ]; then
+    auto_jobs=$(( ncpu < 4 ? ncpu : 4 ))
+    if [ $(( mem_gib + ${swap_gib:-0} )) -lt 40 ]; then
+      mem_note="note: ${mem_gib} GiB RAM + ${swap_gib:-0} GiB swap; the largest single Lean process peaks around 22 GB, so adding swap (or raising WSL memory in .wslconfig) helps prevent OOM."
+    fi
+  else
+    auto_jobs=$(( ncpu < 2 ? ncpu : 2 ))
+    mem_note="warning: only ${mem_gib} GiB RAM (${swap_gib:-0} GiB swap); the largest single Lean process peaks around 22 GB, so 32+ GiB RAM with swap (or 48-64 GiB RAM) is recommended."
+  fi
+fi
+
+# Detect CUDA GPU + libnvrtc the same way realfp's grid_gpu.c loads them at runtime.
+gpu_probe=$(python3 - <<'PY'
+import ctypes, os
+for v in ("RFG_NO_GPU", "REALFP_NO_GPU"):
+    val = os.environ.get(v, "")
+    if val and val != "0":
+        print("no:disabled")
+        raise SystemExit(0)
+hc = None
+for name in ("libcuda.so.1", "libcuda.so"):
+    try:
+        hc = ctypes.CDLL(name)
+        break
+    except OSError:
+        pass
+if hc is None:
+    print("no:no-cuda-driver")
+    raise SystemExit(0)
+try:
+    if hc.cuInit(0) != 0:
+        print("no:cuInit-failed")
+        raise SystemExit(0)
+    cnt = ctypes.c_int(0)
+    if hc.cuDeviceGetCount(ctypes.byref(cnt)) != 0 or cnt.value < 1:
+        print("no:no-gpu-device")
+        raise SystemExit(0)
+except Exception:
+    print("no:cuda-probe-failed")
+    raise SystemExit(0)
+env = os.environ.get("REALFP_NVRTC", "")
+nv_names = [n for n in (
+    env,
+    "libnvrtc.so", "libnvrtc.so.13", "libnvrtc.so.12",
+    "/usr/local/cuda/lib64/libnvrtc.so",
+    "/usr/local/cuda/lib64/libnvrtc.so.13",
+    "/usr/local/cuda/lib64/libnvrtc.so.12",
+) if n]
+hn = None
+for name in nv_names:
+    try:
+        hn = ctypes.CDLL(name)
+        break
+    except OSError:
+        pass
+if hn is None:
+    print("no:no-nvrtc")
+    raise SystemExit(0)
+print(f"yes:{cnt.value}")
+PY
+)
+
+if [ -z "${REALFP_GRID_CHECK:-}" ]; then
+  if [[ "$gpu_probe" == yes:* ]]; then
+    export REALFP_GRID_CHECK=iv-gpu
+  else
+    export REALFP_GRID_CHECK=iv-tape
+  fi
+else
+  export REALFP_GRID_CHECK
+fi
+
+echo "== system: ${ncpu} CPUs, ${mem_gib:-?} GiB RAM (+ ${swap_gib:-?} GiB swap), C compiler ${cc_found}, GPU probe ${gpu_probe}"
+if [ -n "$mem_note" ]; then
+  echo "$mem_note"
+fi
+if [ "$REALFP_GRID_CHECK" = iv-tape ] && [ "$gpu_probe" = "no:no-nvrtc" ]; then
+  echo "note: CUDA GPU detected, but libnvrtc.so was not found; falling back to CPU checker iv-tape."
+  echo "      Install CUDA's NVRTC library (or set REALFP_NVRTC=/path/to/libnvrtc.so) to use iv-gpu."
+elif [ "$REALFP_GRID_CHECK" = iv-gpu ] && [[ "$gpu_probe" != yes:* ]]; then
+  echo "warning: REALFP_GRID_CHECK=iv-gpu was requested, but GPU probe reported ${gpu_probe}; realfp will fall back to CPU if CUDA/NVRTC cannot be loaded."
+fi
+
+if [ "${VERIFY_PREFLIGHT_ONLY:-0}" = "1" ]; then
+  echo "preflight: REALFP_GRID_CHECK=$REALFP_GRID_CHECK USER_JOBS=${USER_JOBS:-<unset>} auto_jobs=${auto_jobs:-all} GPU_JOBS=$GPU_JOBS"
+  exit 0
+fi
 
 echo "== Mathlib binaries"
 lake exe cache get
@@ -62,15 +204,20 @@ build() {   # build JOBS TARGET...: the number of Lean processes ("" for all cor
     lake build "$@" 2>&1 | tee -a verify.log | grep -E "^(✖|error)|Build completed|interval_grid: .*searching" || true )
   tail -1 verify.log | grep -q "Build completed successfully" || { echo "BUILD FAILED: see verify.log"; exit 1; }
 }
-if [ -z "${JOBS:-}" ] && [ "$REALFP_GRID_CHECK" = iv-gpu ] && { [ "$TARGET" = Kepler ] || [ "$TARGET" = Kepler.Reduction ]; }; then
-  # first what does not use the GPU, with all cores; then the inequality modules, a few at a time
+if [ -z "$USER_JOBS" ] && [ "$REALFP_GRID_CHECK" = iv-gpu ] && { [ "$TARGET" = Kepler ] || [ "$TARGET" = Kepler.Reduction ]; }; then
+  # first what does not use the GPU, with the RAM-appropriate core count; then the inequality modules
   first="KeplerIneq.Derive.All KeplerSample.EdgeModelProof"
   [ "$TARGET" = Kepler ] && first="KeplerTameCheck $first"
-  build "" $first
-  build "$GPU_JOBS" KeplerIneq.PrepLib.All
-  build "" $TARGET
+  eff_gpu_jobs=$GPU_JOBS
+  if [ -n "$auto_jobs" ] && [ "$auto_jobs" -lt "$eff_gpu_jobs" ]; then
+    eff_gpu_jobs=$auto_jobs
+  fi
+  build "$auto_jobs" $first
+  build "$eff_gpu_jobs" KeplerIneq.PrepLib.All
+  build "$auto_jobs" $TARGET
 else
-  build "${JOBS:-}" $TARGET
+  eff_jobs=${USER_JOBS:-$auto_jobs}
+  build "$eff_jobs" $TARGET
 fi
 date +"end %F %T"
 if grep -q "realfp-grid: OK" verify.log; then
