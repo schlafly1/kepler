@@ -220,7 +220,7 @@ else
 fi
 date +"end %F %T"
 if grep -q "realfp-grid: OK" verify.log; then
-  echo "note: $(grep -c 'realfp-grid: OK' verify.log) certificate(s) were not in data/ineq_certs and were searched for again"
+  echo "note: $(grep 'realfp-grid: OK' verify.log | grep -o '[0-9a-f]\{16\}\.cert' | sort -u | wc -l) certificate(s) were not in data/ineq_certs and were searched for again"
 fi
 
 if [ "$TARGET" = Kepler ]; then

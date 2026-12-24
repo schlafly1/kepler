@@ -33,7 +33,7 @@ There are three levels.
 |---|---|---|
 | Quick | Lean checks the whole proof except the enumeration of tame graphs, from the stored data | 1.5 to 2 hours with a GPU (not measured as one run) |
 | Fast | Lean checks the whole proof, from the stored data | 2 h 25 to 2 h 27 min for the build with a GPU (measured twice, 20 cores; about 2 h 50 min in all from a fresh clone; 6 hours before the parts were divided); about 7 hours without a GPU (from the parts) |
-| Slow | the stored data and the generated files are made again, then Lean checks the whole proof | about a day, with a GPU |
+| Slow | the stored data and the generated files are made again, then Lean checks the whole proof | 7 h 02 min with a GPU (measured, 20 cores; `scripts/rebuild_slow.sh`) |
 
 In all three, Lean compiles and checks every proof. "Stored data" means the outputs of two
 searches: the case trees of the linear programs (`data/lp_trees.tar.xz`, 22 MB, in the
@@ -183,9 +183,18 @@ they need a checkout of Flyspeck:
 After any of them, run the fast level again. `git status` shows what changed; steps 3 to 5
 should change nothing.
 
-Status: steps 1, 3, 4 and 5 were run when the files were made. Step 2 was run in a different
-form (the separate files of `../inequalities`, see `../inequalities/REPRODUCE.md`). None was
-rerun for this draft.
+`scripts/rebuild_slow.sh FLYSPECK` runs all of them in one go, in the order 3, 4, 5, 1, 2, and
+ends with the check of the whole proof (step 2 is a build with an empty certificate cache). Set
+`PYTHON` to a python with numpy and scipy. Times, logs, the new trees and a new certificate
+archive go to `rebuild/`.
+
+Measured (23 December 2026, fresh clone, the workstation above, `iv-gpu`): 7 h 02 min in all,
+66 CPU-hours (user time; another 3 hours of system time), at most 22 GB in one process, no
+error. Mathlib binaries and `lp_serve` 7 min; steps 3 to 5 under a minute, no file changed;
+step 1, 23 min for all 19,715 graphs, with trees identical to the stored ones (only the bytes
+of `data/lp_trees.tar.xz` differ); step 2, 6 h 29 min: the parts that do not use the GPU
+84 min, then the 813 inequality modules with 4 processes 5 h 05 min, in which all 982
+certificates were searched for and checked. The axioms were those of the fast level.
 
 ### 1. The case trees of the linear programs (about 30 minutes)
 
