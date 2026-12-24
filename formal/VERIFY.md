@@ -122,6 +122,7 @@ checker. If you do not set it, `verify_fast.sh` probes for a CUDA GPU (`libcuda.
 | `iv-tape` | CPU | nothing | 5 h 10 min for the 813 modules alone (measured: 10 Lean processes on 20 cores, 85 CPU-hours, 17 GB; other builds were running, so it is an upper bound). On another machine the full fast build took 7 h 52 min (20-core ARM workstation, `JOBS=6`, before the slow parts were divided) |
 | `iv-gpu` | CUDA GPU | `RealFP.Grid.VPure.gpu_tape_batch_trusted` | 1 h (measured) |
 | `cpu` | CPU, a C checker | nothing | 4.5 h in an earlier run of the separate files |
+| `lean` | CPU, pure Lean | nothing (no C or CUDA kernels when paired with `IV64_BACKEND=pure`) | multi-day (not yet measured end-to-end) |
 
 With `iv-gpu` the script builds the inequality modules with 4 Lean processes at a time, so
 that the GPU memory is not exhausted by the CUDA contexts of the large splits (12 fitted in
@@ -129,6 +130,12 @@ that the GPU memory is not exhausted by the CUDA contexts of the large splits (1
 whole build instead, as one build. For example:
 
     REALFP_GRID_CHECK=iv-gpu GPU_JOBS=12 bash scripts/verify_fast.sh
+
+To check the inequalities in pure Lean without any C or CUDA kernels (still compiled via
+`native_decide`, so `#print axioms` shows the same standard + `native_decide` axioms as `iv-tape`,
+with no GPU axiom):
+
+    IV64_BACKEND=pure REALFP_GRID_CHECK=lean bash scripts/verify_fast.sh
 
 Lake does not rebuild a module because an environment variable changed. To check again with
 another checker, delete `.lake/build/lib/lean/KeplerIneq/PrepLib` and

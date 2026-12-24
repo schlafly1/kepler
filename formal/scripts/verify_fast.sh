@@ -9,8 +9,9 @@
 # $CERT_URL, or by scripts/download_ineq_certs.sh, which tries the public release URL and then
 # the GitHub API with a login.  Environment:
 #   REALFP_GRID_CHECK  checker of the certificates of the inequalities: iv-gpu (CUDA GPU; adds one
-#                      axiom) or iv-tape (CPU).  Default: iv-gpu if a CUDA GPU and libnvrtc are
-#                      detected, otherwise iv-tape.  See VERIFY.md.
+#                      axiom), iv-tape (CPU), or lean (pure Lean; pair with IV64_BACKEND=pure for no
+#                      C or CUDA kernels).  Default: iv-gpu if a CUDA GPU and libnvrtc are detected,
+#                      otherwise iv-tape.  See VERIFY.md.
 #   JOBS               Lean processes at a time, for the whole build (default: chosen from RAM,
 #                      all cores on 64+ GiB machines, 4 on 30-47 GiB, 2 below 30 GiB)
 #   GPU_JOBS           with iv-gpu and no explicit JOBS: Lean processes at a time for the
@@ -193,7 +194,7 @@ n=$(ls data/ineq_certs | grep -c '\.cert$' || true)
 echo "certificates: $n"
 export REALFP_GRID_CACHE=$PWD/data/ineq_certs
 
-echo "== build $TARGET (checker of the inequalities: $REALFP_GRID_CHECK)"
+echo "== build $TARGET (checker of the inequalities: $REALFP_GRID_CHECK${IV64_BACKEND:+, IV64_BACKEND=$IV64_BACKEND})"
 date +"start %F %T"
 : > verify.log
 build() {   # build JOBS TARGET...: the number of Lean processes ("" for all cores), then the targets
