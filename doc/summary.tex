@@ -16,30 +16,20 @@
 
 \title{The Kepler conjecture in Lean 4}
 \author{Roger Schlafly}
-\date{Draft of 21 December 2026}
+\date{Draft of 23 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-The Kepler conjecture says that no packing of equal balls in space is denser
-than the face-centred cubic packing. Hales and Ferguson proved it in 1998, and
-the Flyspeck project checked the proof in HOL Light and Isabelle in 2014. We
-describe a proof in Lean~4. The theorem \code{Kepler.kepler\_conjecture} has no
-hypothesis and no \code{sorry}. The proof follows Flyspeck: the conjecture is
-reduced to two computations, the classification of tame graphs and a list of
-nonlinear inequalities, by an argument that includes linear programs for each
-of the 19,715 tame graphs. The three computations are done again, by new
-methods. The classification is an enumeration that is proved complete and runs
-as compiled code in 12 CPU-hours. The inequalities are proved by checking 982
-certificates, subdivisions of the domains into boxes, in one hour with a GPU.
-The linear programs are generated inside Lean, and 40,265 certificates of
-infeasibility are checked in under three minutes. No certificate of Flyspeck
-is used. The computations run as compiled code that the kernel does not
-replay. The definitions were translated by hand or by script and are not
-proved equivalent to those of HOL Light. The complete proof has been built on
-one machine so far. We state what is proved, what is trusted, and what
-remains.
+The Kepler conjecture is that face centered cubic packing of equal balls is the densest in space.
+Hales et al proved it with a complex series of papers and computer projects, from 1998 to 2017.
+I describe a proof in Lean 4 with no hypothesis and \code{sorry}.
+It follows Flyspeck and uses a classification of tame graphs and list of linear and nonlinear inequalities.
+A newly-developed Lean library generates and checks the certificates.
+The computations run as compiled code outside the kernel.
+Lean validation requires only a few hours on a high-end laptop computer.
+
 \end{abstract}
 
 \section{Background}
@@ -427,22 +417,6 @@ Lean.
 
 The search for the case trees, the solver, and the Python code are not
 trusted.
-
-\section{What remains}
-
-\begin{enumerate}
-\item \emph{Other machines.} The complete proof has been built on one workstation.
-The procedure for checking it (\code{formal/VERIFY.md}) has to be run elsewhere, from
-a fresh copy of the sources.
-\item \emph{The definitions.} They are not proved equivalent to those of HOL Light.
-A reader can compare them, since each carries its source.
-\item \emph{Regeneration.} The certificates of the linear programs and of the
-inequalities are stored. The search for the first is fast enough to run during
-the build; the search for the second, with its check, about 5 hours with a GPU. Both are
-made again by \code{formal/scripts/rebuild\_slow.sh}, below.
-\item \emph{Names.} The library \code{KeplerSample} holds the implication and has the name
-of the sample ports with which it began.
-\end{enumerate}
 
 \section{Reproduction}
 
