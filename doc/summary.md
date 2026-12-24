@@ -348,7 +348,8 @@ alternatives. The tactic `interval_grid` reads the certificate and checks it
 with compiled code. Five inequalities are equalities at one point. Their proofs
 are written by hand, after the method of Flyspeck's `sharp.hl`, and use
 certificates away from that point. The certificates are found by a search
-outside the proof, which took about 13 hours with a GPU. There are 982 of
+outside the proof, which first took about 13 hours with a GPU; run again inside the
+build, search and check together took 5 hours. There are 982 of
 them: 3.4 GB as text, 165 MB compressed, the largest of a billion bits. They are
 not in the repository; a release file holds them. The check of all of them
 takes one hour when the boxes are evaluated on a GPU (12 processes, one GPU
@@ -393,7 +394,8 @@ trusted.
   A reader can compare them, since each carries its source.
 3. *Regeneration.* The certificates of the linear programs and of the
   inequalities are stored. The search for the first is fast enough to run during
-  the build; the search for the second takes about 13 hours.
+  the build; the search for the second, with its check, about 5 hours with a GPU. Both are
+made again by `formal/scripts/rebuild_slow.sh`, below.
 4. *Names.* The library `KeplerSample` holds the implication and has the name
   of the sample ports with which it began.
 
@@ -423,6 +425,15 @@ implication took 85 minutes side by side on the 20 cores; then the 813 modules
 of the inequalities, 62 minutes. A second run from a fresh copy, with the
 certificates downloaded from the release, took 2 hours 25 minutes for the build
 (84 and 60 minutes for the two parts) and 2 hours 51 minutes in all.
+
+The slow check makes the stored data and the generated files again and then
+checks the whole proof: `bash scripts/rebuild_slow.sh FLYSPECK`, with a
+checkout of Flyspeck. On the same workstation it took 7 hours 2 minutes from a
+fresh copy (66 CPU-hours). The generated files came out unchanged and the case
+trees of the linear programs identical to the stored ones, in 23 minutes; the
+search and the check of all 982 certificates of the inequalities took 5 hours
+(4 processes on the GPU), after 84 minutes for the parts that do not use the
+GPU. The axioms were the same.
 
 ## References
 
