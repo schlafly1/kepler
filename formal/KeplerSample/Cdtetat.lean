@@ -8,7 +8,7 @@ a contravening packing, and `tame_11b`.
   `t` the number of the other darts, and the number of darts of the node;
 * `CDTETAT`: for a node of type `(p, q, r)`, the pair `(p, q + r)` is one of twenty;
 * `SZIPOAS`: `tame_11b`, a node has at most seven darts;
-* `tame_of_gaps5`: `MQMSMAB` from the three parts that are not yet proved.
+* `tame_of_gaps5`: `MQMSMAB` from the three parts that are proved in later files.
 
 The nonlinear inequalities `5735387903`, `5490182221` and `2570626711` are hypotheses.
 -/
@@ -187,7 +187,7 @@ theorem SZIPOAS (h : contravening V) (i1 : Flyspeck.r_5735387903)
   simp only [mem_insert_iff, mem_singleton_iff, Prod.mk.injEq] at hm
   omega
 
-/-- `MQMSMAB`, from what is not yet proved: `tame_12o`, and that `tauVEF` satisfies `adm_2` and
+/-- `MQMSMAB`, from what is proved in later files: `tame_12o`, and that `tauVEF` satisfies `adm_2` and
 `adm_3`. -/
 theorem tame_of_gaps5 (h : contravening V) (hmain : lpMainEstimate)
     (i1 : Flyspeck.r_5735387903) (i2 : Flyspeck.r_5490182221) (i3 : Flyspeck.r_2570626711)

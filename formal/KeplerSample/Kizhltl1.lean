@@ -190,7 +190,7 @@ theorem KIZHLTL1 : KIZHLTL1_concl := by
     linarith
 
 /-- The Kepler conjecture, from the nonlinear inequalities, the classification of tame graphs,
-and the five statements of the packing chapter that are not proved yet. -/
+and the five statements of the packing chapter that are proved in later files. -/
 theorem kepler_conjecture_of_five (h : Flyspeck.TheNonlinearInequalities)
     (hclass : Tame.TameClassification) (k2 : KIZHLTL2_concl) (k4 : KIZHLTL4_concl)
     (sg : SumGammaX_concl) (ox : OXLZLEZ_concl) (ts : TSKAJXY_concl) : KeplerConjecture :=

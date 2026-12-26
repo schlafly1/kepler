@@ -3,7 +3,7 @@ The first half of the main statement, stage 9: Lemma [UPFZBZM] (`packing/UPFZBZM
 
 `marchal_of`: `MarchalConclusion` (a saturated packing with the inequality of `lmfun` has a
 negligible FCC-compatible function) from seven statements of the packing chapter.  The fifth
-is proved in `CellFinite.lean`; the others are **not proved**:
+is proved in `CellFinite.lean`; the others in later files:
 
 * `KIZHLTL1_concl`, `KIZHLTL2_concl`, `KIZHLTL4_concl` (`packing/KIZHLTL.hl`): the sums over
   the cells in a ball of the volumes, the solid angles and the dihedral angles, against the
@@ -44,24 +44,24 @@ def cellsIn (V : Set Space) (r : ℝ) : Set (Set Space) := {X | X ⊆ ball 0 r �
 def nbrSum (V : Set Space) (u : Space) : ℝ :=
   ∑ᶠ v ∈ {v | v ∈ V ∧ u ≠ v ∧ dist u v ≤ 2 * h0}, lmfun (hl [u, v])
 
-/-- `Pack_concl.KIZHLTL1_concl`.  **Not proved.** -/
+/-- `Pack_concl.KIZHLTL1_concl`.  Proved in a later file. -/
 def KIZHLTL1_concl : Prop :=
   ∀ V : Set Space, ∃ c : ℝ, ∀ r : ℝ, Saturated V → Packing V → 1 ≤ r →
     ∑ᶠ X ∈ cellsIn V r, vol X + c * r ^ 2 ≤ ∑ᶠ u ∈ V ∩ ball 0 r, vol (voronoiOpen V u)
 
-/-- `Pack_concl.KIZHLTL2_concl`.  **Not proved.** -/
+/-- `Pack_concl.KIZHLTL2_concl`.  Proved in a later file. -/
 def KIZHLTL2_concl : Prop :=
   ∀ V : Set Space, ∃ c : ℝ, ∀ r : ℝ, Saturated V → Packing V → 1 ≤ r →
     ((V ∩ ball 0 r).ncard : ℝ) * 8 * Flyspeck.mm1 + c * r ^ 2 ≤
       2 * Flyspeck.mm1 / π * ∑ᶠ X ∈ cellsIn V r, totalSolid V X
 
-/-- `Kizhltl.KIZHLTL4_concl`.  **Not proved.** -/
+/-- `Kizhltl.KIZHLTL4_concl`.  Proved in a later file. -/
 def KIZHLTL4_concl : Prop :=
   ∀ V : Set Space, ∃ c : ℝ, ∀ r : ℝ, Saturated V → Packing V → 1 ≤ r →
     8 * Flyspeck.mm2 / π * ∑ᶠ X ∈ cellsIn V r, edgeSum V X lmfun + c * r ^ 2 ≤
       8 * Flyspeck.mm2 * ∑ᶠ u ∈ V ∩ ball 0 r, nbrSum V u
 
-/-- `Sum_gammax_lmfun_estimate.SUM_GAMMAX_LMFUN_ESTIMATE_concl`.  **Not proved.** -/
+/-- `Sum_gammax_lmfun_estimate.SUM_GAMMAX_LMFUN_ESTIMATE_concl`.  Proved in a later file. -/
 def SumGammaX_concl : Prop :=
   ∀ V : Set Space, ∃ c : ℝ, ∀ r : ℝ, Saturated V → Packing V → 1 ≤ r →
     CellClusterInequality V → TSKAJXY_statement →
@@ -72,7 +72,7 @@ def SumGammaX_concl : Prop :=
 def FiniteMcellSet_concl : Prop :=
   ∀ (V : Set Space) (r : ℝ), Packing V → Saturated V → (cellsIn V r).Finite
 
-/-- `Oxlzlez.OXLZLEZ`, the cell cluster inequality.  **Not proved.** -/
+/-- `Oxlzlez.OXLZLEZ`, the cell cluster inequality.  Proved in a later file. -/
 def OXLZLEZ_concl : Prop :=
   Flyspeck.P_pack_nonlinear_non_ox3q1h → Flyspeck.P_ox3q1h →
     ∀ V : Set Space, Packing V → Saturated V → CellClusterInequality V
@@ -174,7 +174,7 @@ theorem marchal_of (k1 : KIZHLTL1_concl) (k2 : KIZHLTL2_concl) (k4 : KIZHLTL4_co
     linarith
 
 /-- The Kepler conjecture, from the nonlinear inequalities, the classification of tame graphs,
-and the seven statements of the packing chapter above (which are not proved yet). -/
+and the seven statements of the packing chapter above (proved in later files). -/
 theorem kepler_conjecture_of_cells (h : Flyspeck.TheNonlinearInequalities)
     (hclass : Tame.TameClassification) (k1 : KIZHLTL1_concl) (k2 : KIZHLTL2_concl)
     (k4 : KIZHLTL4_concl) (sg : SumGammaX_concl) (fin : FiniteMcellSet_concl)

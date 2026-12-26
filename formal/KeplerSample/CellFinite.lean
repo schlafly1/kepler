@@ -222,7 +222,7 @@ theorem finiteMcellSet : FiniteMcellSet_concl := by
     exact not_nonempty_iff_eq_empty.1 hne
 
 /-- The Kepler conjecture, from the nonlinear inequalities, the classification of tame graphs,
-and the six statements of the packing chapter that are not proved yet. -/
+and the six statements of the packing chapter that are proved in later files. -/
 theorem kepler_conjecture_of_six (h : Flyspeck.TheNonlinearInequalities)
     (hclass : Tame.TameClassification) (k1 : KIZHLTL1_concl) (k2 : KIZHLTL2_concl)
     (k4 : KIZHLTL4_concl) (sg : SumGammaX_concl) (ox : OXLZLEZ_concl) (ts : TSKAJXY_concl) :

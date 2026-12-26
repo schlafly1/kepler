@@ -12,7 +12,7 @@ node is isolated or surrounded.
   surrounded in the contact graph has norm `2` (from the two statements on `ECTC` below);
 * `FCDJDOT_of_parts`: `FCDJDOT_concl` from the six statements below.
 
-The six statements, **not proved** here:
+The six statements, proved in later files:
 
 * `ScriptLMax` (`scriptL_attains_max_in_ball_annulus`);
 * `FNJLBXS_concl` (`FNJLBXS`);
@@ -38,38 +38,38 @@ theorem ECTC_sub_ESTD (V : Set Space) : ECTC V ⊆ ESTD V := by
   rintro e ⟨v, w, hv, hw, hvw, hd, rfl⟩
   exact ⟨v, w, hv, hw, hvw, by rw [hd, h0_eq]; norm_num, rfl⟩
 
-/-- `scriptL_attains_max_in_ball_annulus`.  **Not proved.** -/
+/-- `scriptL_attains_max_in_ball_annulus`.  Proved in a later file. -/
 def ScriptLMax : Prop :=
   ∃ W : Set Space, Packing W ∧ W ⊆ ballAnnulus ∧
     ∀ V : Set Space, Packing V ∧ V ⊆ ballAnnulus → scriptL V ≤ scriptL W
 
 /-- `FNJLBXS`: the points of a packing in the annulus can be moved, with the same norms, so
-that every node is isolated or surrounded in the standard fan.  **Not proved.** -/
+that every node is isolated or surrounded in the standard fan.  Proved in a later file. -/
 def FNJLBXS_concl : Prop :=
   ∀ V : Set Space, Packing V → V ⊆ ballAnnulus →
     ∃ (W : Set Space) (φ : Space → Space), BijOn φ V W ∧ Packing W ∧ W ⊆ ballAnnulus ∧
       (∀ v ∈ V, ‖v‖ = ‖φ v‖) ∧
       ∀ w ∈ W, setOfEdge w W (ESTD W) = ∅ ∨ surroundedNode W (ESTD W) w
 
-/-- `not_surrounded_ECTC`.  **Not proved.** -/
+/-- `not_surrounded_ECTC`.  Proved in a later file. -/
 def NotSurroundedECTC : Prop :=
   ∀ (V : Set Space) (v : Space), Packing V → V ⊆ ballAnnulus → v ∈ V →
     ¬ surroundedNode V (ECTC V) v →
     ∃ (W : Set Space) (f : Space → Space), BijOn f V W ∧ Packing W ∧ W ⊆ ballAnnulus ∧
       (∀ u ∈ V, ‖u‖ = ‖f u‖) ∧ setOfEdge (f v) W (ECTC W) = ∅
 
-/-- `isolated_node_norm_ECTC`.  **Not proved.** -/
+/-- `isolated_node_norm_ECTC`.  Proved in a later file. -/
 def IsolatedNodeNormECTC : Prop :=
   ∀ (V : Set Space) (v : Space), Packing V → V ⊆ ballAnnulus →
     (∀ W : Set Space, Packing W ∧ W ⊆ ballAnnulus → scriptL W ≤ scriptL V) →
     v ∈ V → setOfEdge v V (ECTC V) = ∅ → ‖v‖ = 2
 
-/-- `Counting_spheres.DLWCHEM`.  **Not proved.** -/
+/-- `Counting_spheres.DLWCHEM`.  Proved in a later file. -/
 def DLWCHEM_concl : Prop :=
   ∀ V : Set Space, Packing V → Flyspeck.P_pack_ineq_def_a → V ⊆ ballAnnulus →
     12 < scriptL V → V.ncard = 13 ∨ V.ncard = 14 ∨ V.ncard = 15
 
-/-- `Counting_spheres.XULJEPR`.  **Not proved.** -/
+/-- `Counting_spheres.XULJEPR`.  Proved in a later file. -/
 def XULJEPR_concl : Prop :=
   ∀ V : Set Space, Packing V → V ⊆ ballAnnulus → Flyspeck.P_pack_ineq_def_a →
     (∃ v ∈ V, ‖v‖ = 2 ∧ ∀ u ∈ V, u ≠ v → 2 * h0 ≤ dist u v) → scriptL V ≤ 12

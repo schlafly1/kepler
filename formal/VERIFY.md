@@ -1,7 +1,7 @@
 # Verifying the proof
 
-Draft. The times marked "measured" are from one workstation (20 Arm cores, 80 GB, one NVIDIA GPU
-with 24 GB, Ubuntu under WSL 2). The procedure has not yet been run on another machine.
+The times marked "measured" are from one workstation (20 Arm cores, 80 GB, one NVIDIA GPU
+with 24 GB, Ubuntu under WSL 2), unless another machine is named.
 
 The fast level was run there once from a fresh clone, with `REALFP_GRID_CHECK=iv-gpu JOBS=12`:
 5 h 54 min in all (17 min for the Mathlib binaries, 5 h 36 min for the build), 33 CPU-hours,
@@ -119,7 +119,7 @@ checker. If you do not set it, `verify_fast.sh` probes for a CUDA GPU (`libcuda.
 
 | `REALFP_GRID_CHECK` | Runs on | Adds to the axioms | Time for the 813 modules |
 |---|---|---|---|
-| `iv-tape` | CPU | nothing | 5 h 10 min for the 813 modules alone (measured: 10 Lean processes on 20 cores, 85 CPU-hours, 17 GB; other builds were running, so it is an upper bound). On another machine the full fast build took 7 h 52 min (20-core ARM workstation, `JOBS=6`, before the slow parts were divided) |
+| `iv-tape` | CPU, C code for the interval evaluations | nothing | 5 h 10 min for the 813 modules alone (measured: 10 Lean processes on 20 cores, 85 CPU-hours, 17 GB; other builds were running, so it is an upper bound). On another machine the full fast build took 7 h 52 min (20-core ARM workstation, `JOBS=6`, before the slow parts were divided) |
 | `iv-gpu` | CUDA GPU | `RealFP.Grid.VPure.gpu_tape_batch_trusted` | 1 h (measured) |
 | `cpu` | CPU, a C checker | nothing | 4.5 h in an earlier run of the separate files |
 | `lean` | CPU, pure Lean | nothing (no C or CUDA kernels when paired with `IV64_BACKEND=pure`) | multi-day (not yet measured end-to-end) |
@@ -173,7 +173,7 @@ default target; for this one:
 
 * `propext`, `Classical.choice`, `Quot.sound`, the three standard axioms of Lean;
 * axioms named `..._native.native_decide...`: computations that ran as compiled code and that
-  the kernel did not replay. There are 4 for the classification, 3 for the archive of graphs,
+  the kernel did not replay, 1,171 in all. There are 65 for the classification, 3 for the archive of graphs,
   18 for the linear programs, and 1,085 for the nonlinear inequalities;
 * with `iv-gpu` only, `RealFP.Grid.VPure.gpu_tape_batch_trusted`: the results of the GPU are
   trusted.

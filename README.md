@@ -27,11 +27,11 @@ The work is divided into several projects, each in its own folder. Papers and no
 | [`inequalities`](inequalities) | the nonlinear inequalities, proved in Lean 4 one file at a time: the first form of these proofs, and the search for their certificates |
 | [`linear_programs`](linear_programs) | a first version of the linear programs: Flyspeck's model, with infeasibility certificates checked in Lean 4 |
 | [`formal`](formal) | the Lean 4 project: the statement of the conjecture, the classification of tame graphs, the derivation of the nonlinear inequalities, and the proof of the conjecture from the classification and the nonlinear inequalities, with the linear programs |
-| [`doc`](doc) | manuscripts: [`summary`](doc/summary.md), [`inequalities`](doc/inequalities.pdf), [`linear_programs`](doc/linear_programs.pdf), [`tame_graphs`](doc/tame_graphs.pdf) |
+| [`doc`](doc) | papers: [`summary`](doc/summary.md), [`inequalities`](doc/inequalities.pdf), [`linear_programs`](doc/linear_programs.pdf), [`tame_graphs`](doc/tame_graphs.pdf) |
 
 ## Status
 
-The Kepler conjecture is a Lean theorem with no hypothesis and no `sorry`: `Kepler.kepler_conjecture`, in [`formal/Kepler/Skeleton.lean`](formal/Kepler/Skeleton.lean). This is a draft for release: the complete proof has been built on one machine so far.
+The Kepler conjecture is a Lean theorem with no hypothesis and no `sorry`: `Kepler.kepler_conjecture`, in [`formal/Kepler/Skeleton.lean`](formal/Kepler/Skeleton.lean). Reports of builds on other machines are welcome.
 
 Flyspeck's final theorem says that the conjecture follows from two computations, the classification of tame graphs and the nonlinear inequalities. All three parts are in Lean.
 
@@ -61,7 +61,7 @@ This builds the whole proof in Lean from the sources and the stored search resul
 - **GPU & checker:** If a CUDA GPU and `libnvrtc` are detected, `verify_fast.sh` defaults to `iv-gpu` (~2.5 hours on a 20-core workstation with an NVIDIA GPU; adds one GPU-trust axiom, no `nvcc` required). Otherwise it automatically falls back to CPU `iv-tape` (~5–8 hours, no GPU axiom). Set `REALFP_GRID_CHECK=iv-tape` to force CPU checking.
 - **Tools:** `elan` (`lake`), a C compiler (`cc`, `gcc`, or `clang` for `realfp`'s FFI), `git`, `curl`, `tar`, `xz`, and `python3`.
 
-The proofs by computation use `native_decide`, which trusts compiled code. If the certificates of the inequalities are checked on a GPU, one more axiom says that the GPU's results are trusted. The definitions were translated from HOL Light and Isabelle by hand or by script and are not proved equivalent to the originals. See [`doc/summary.md`](doc/summary.md) and [`formal/README.md`](formal/README.md).
+The proofs by computation use `native_decide`, which trusts compiled code. If the certificates of the inequalities are checked on a GPU, one more axiom says that the GPU's results are trusted. The CPU checker also runs C code, which `#print axioms` does not show. To know what is proved, read [`formal/Kepler/Statement.lean`](formal/Kepler/Statement.lean): the other definitions, translated from HOL Light and Isabelle by hand or by script, are used only inside the proof, so an error in them could not make the final theorem false. See [`doc/summary.md`](doc/summary.md) and [`formal/README.md`](formal/README.md).
 
 ## Licence
 

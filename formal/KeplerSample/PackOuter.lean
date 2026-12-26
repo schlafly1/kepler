@@ -9,7 +9,7 @@ The first half of the main statement, stage 8: the outer layer of the packing ch
 * `annulus_of`: a point of a packing where the inequality of `lmfun` fails gives, by a
   translation, a packing in the annulus with `scriptL > 12`;
 * `MarchalConclusion`: every saturated packing with the inequality of `lmfun` has a negligible
-  FCC-compatible function (`UPFZBZM`, with `OXLZLEZ` and `TSKAJXY`).  **Not proved.**
+  FCC-compatible function (`UPFZBZM`, with `OXLZLEZ` and `TSKAJXY`).  Proved in a later file.
 * `packing_chapter_of`: `PackingChapterMainConclusion` from `MarchalConclusion`;
 * `kepler_conjecture_of_marchal`: the Kepler conjecture from the nonlinear inequalities, the
   classification of tame graphs and `MarchalConclusion`.
@@ -160,7 +160,7 @@ theorem annulus_of {V : Set Space} (hP : Packing V) {u : Space} (hu : u ∈ V)
 
 /-- The conclusion of `UPFZBZM`, with the cell cluster inequality (`OXLZLEZ`) and `TSKAJXY`:
 a saturated packing with the inequality of `lmfun` has a negligible FCC-compatible function.
-Reduced in `Upfzbzm.lean` (`marchal_of`) to seven statements that are not proved. -/
+Reduced in `Upfzbzm.lean` (`marchal_of`) to seven statements, proved in later files. -/
 def MarchalConclusion : Prop :=
   ∀ V : Set Space, Packing V → Saturated V → LmfunInequality V →
     ∃ G : Space → ℝ, NegligibleFun0 G V ∧ FccCompatible G V
@@ -181,7 +181,7 @@ theorem packing_chapter_of
   exact jgxzygw hP hS hA hN
 
 /-- The Kepler conjecture, from the nonlinear inequalities, the classification of tame graphs,
-and `MarchalConclusion` (which is not proved yet). -/
+and `MarchalConclusion` (proved in later files). -/
 theorem kepler_conjecture_of_marchal (h : Flyspeck.TheNonlinearInequalities)
     (hclass : Tame.TameClassification)
     (hm : Flyspeck.P_pack_nonlinear_non_ox3q1h → Flyspeck.P_ox3q1h → MarchalConclusion) :

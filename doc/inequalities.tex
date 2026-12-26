@@ -16,7 +16,7 @@
 \title{The Flyspeck nonlinear inequalities in Lean 4:\\
 a 13-hour verification on one workstation}
 \author{Roger Schlafly}
-\date{Draft of 11 December 2026, with a note of 21 December 2026}
+\date{11 December 2026, with a note of 21 December 2026}
 
 \begin{document}
 \maketitle
@@ -24,7 +24,7 @@ a 13-hour verification on one workstation}
 \begin{abstract}
 The formal proof of the Kepler conjecture (Flyspeck) rests on a list of
 nonlinear real inequalities in at most six variables. Their verification in
-HOL Light took about 5,000 processor-hours. We re-verified the complete list,
+HOL Light took about 5,000 processor-hours. I re-verified the complete list,
 the 812 records of the Flyspeck file \code{prep.hl}, in Lean~4 with the
 \realfp{} library, on a single 20-core workstation with one GPU. All 812
 records are proved, with no \code{sorry}. The run took 133 CPU-hours and 13.1
@@ -33,9 +33,9 @@ record. That is about 38 times less processor time and about 12 times less
 elapsed time than the original. A second pass re-checked every certificate on
 the CPU alone in 76 CPU-hours, so the result does not depend on the GPU.
 The comparison is not like for like: the original proofs are checked by the
-HOL Light kernel, whereas ours rely on compiled code, and our statements are a
+HOL Light kernel, whereas mine rely on compiled code, and my statements are a
 mechanical translation that has not been proved equivalent to the HOL Light
-originals. We state exactly what is trusted, and we describe the changes of
+originals. I state exactly what is trusted, and I describe the changes of
 formulation and the proof techniques that made the run feasible.
 \end{abstract}
 
@@ -322,7 +322,7 @@ proves in 9~s with 494 boxes.
 
 Bounds containing \code{const1} are rounded like the other irrational bounds;
 three records were untranslatable before. The tactic cannot prove
-$0<\sqrt{E}$ directly, so we prove $0<E$ and apply Mathlib's
+$0<\sqrt{E}$ directly, so I prove $0<E$ and apply Mathlib's
 \code{Real.sqrt\_pos}. The runner skips records that already have a status
 file, so a rerun only repeats failures.
 
@@ -332,7 +332,7 @@ Five records are equalities at one point of the box: GRKIBMP B V2, OMKYNLT
 3336871894, TSKAJXY-RIBCYXU sharp, TSKAJXY-IYOUOBF sharp v2 and QZECFIC wt0
 corner. No subdivision can prove them, because the margin goes to zero.
 
-Flyspeck handles them by monotonicity (file \code{sharp.hl}), and we follow
+Flyspeck handles them by monotonicity (file \code{sharp.hl}), and I follow
 the same plan in Lean.
 
 \begin{enumerate}

@@ -169,7 +169,7 @@ theorem SumGammaX : SumGammaX_concl := by
   linarith
 
 /-- The Kepler conjecture, from the nonlinear inequalities, the classification of tame graphs,
-and the two statements of the packing chapter that are not proved yet. -/
+and the two statements of the packing chapter that are proved in later files. -/
 theorem kepler_conjecture_of_two (h : Flyspeck.TheNonlinearInequalities)
     (hclass : Tame.TameClassification) (ox : OXLZLEZ_concl) (ts : TSKAJXY_concl) :
     KeplerConjecture :=

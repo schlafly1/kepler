@@ -13,7 +13,7 @@ It is proved here from
 * `TameMaxGon`: a tame plane graph is generated from a seed with at most six vertices (`tame5` in
   Isabelle; proved in `KeplerTame.MaxGon`); and
 * `TameEnumComplete`: the pruning loses no tame graph (`TameEnum_comp`, the bulk of the Isabelle
-  development).  It is not yet proved in Lean and is therefore a hypothesis here.
+  development).  It is a hypothesis here, and is proved in `TameProofs.Completeness`.
 -/
 import KeplerTame.Archive
 

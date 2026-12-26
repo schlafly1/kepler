@@ -2,11 +2,11 @@
 
 Roger Schlafly
 
-Draft of 11 December 2026
+11 December 2026
 
 ## Abstract
 
-The formal proof of the Kepler conjecture (Flyspeck) eliminates each of 19,715 tame planar graphs by linear programming. Flyspeck reports about 15 hours for the verification of these linear programs in HOL Light. We regenerated all of them from Flyspeck's own model, in exact rational arithmetic with interval enclosures for the irrational constants, and checked in Lean 4 with the realfp library that every one is infeasible. There are 42,501 linear programs, each with 660 to 1,111 variables and 1,126 to 2,217 rows. On one 20-core workstation the search for the case splits and certificates took 31 minutes, and Lean checked all certificates in 3 minutes 18 seconds, with no `sorry`. For every graph there is one Lean theorem: each linear program of the graph is infeasible for every choice of real data inside the stated intervals. The result is narrower than Flyspeck's. The certificate check relies on compiled code (`native_decide`); the exhaustiveness of the case splits and the correspondence between the linear programs and sphere packings are not proved in Lean. We state exactly what is checked and what is trusted.
+The formal proof of the Kepler conjecture (Flyspeck) eliminates each of 19,715 tame planar graphs by linear programming. Flyspeck reports about 15 hours for the verification of these linear programs in HOL Light. I regenerated all of them from Flyspeck's own model, in exact rational arithmetic with interval enclosures for the irrational constants, and checked in Lean 4 with the realfp library that every one is infeasible. There are 42,501 linear programs, each with 660 to 1,111 variables and 1,126 to 2,217 rows. On one 20-core workstation the search for the case splits and certificates took 31 minutes, and Lean checked all certificates in 3 minutes 18 seconds, with no `sorry`. For every graph there is one Lean theorem: each linear program of the graph is infeasible for every choice of real data inside the stated intervals. The result is narrower than Flyspeck's. The certificate check relies on compiled code (`native_decide`); the exhaustiveness of the case splits and the correspondence between the linear programs and sphere packings are not proved in Lean. I state exactly what is checked and what is trusted.
 
 ## 1. Background
 
@@ -46,7 +46,7 @@ The model contains four irrational constants: π, √8, sol0 = 3 arccos(1/3) −
 
 ### 2.3 Case splitting
 
-We ported the branching of Flyspeck's `lpproc.ml` and `hard_lp.ml` to Python. A node of the case tree is solved as a linear program without `main`, maximising the sum of the `ln[i]`. If the maximum is at most 11.9999 (Flyspeck's threshold) or the program is infeasible, the node is a leaf. Otherwise it is split:
+I ported the branching of Flyspeck's `lpproc.ml` and `hard_lp.ml` to Python. A node of the case tree is solved as a linear program without `main`, maximising the sum of the `ln[i]`. If the maximum is at most 11.9999 (Flyspeck's threshold) or the program is infeasible, the node is a leaf. Otherwise it is split:
 
 - a quadrilateral face into 5 cases, a pentagon into 11, a hexagon into 7, according to which diagonals are short;
 - a triangle into two cases, by whether its edge lengths sum to at most or at least 6.25;
@@ -61,11 +61,11 @@ A split changes the linear program in two ways. It adds the rows that define the
 
 ### 3.1 Exact data
 
-GLPK computes in floating point, so the coefficients it produces are rounded. In a first run we used them as they were. The checked statements were then about linear programs close to the intended ones, with π replaced by a 17-digit decimal.
+GLPK computes in floating point, so the coefficients it produces are rounded. In a first run I used them as they were. The checked statements were then about linear programs close to the intended ones, with π replaced by a 17-digit decimal.
 
 For the run reported here, every row is evaluated a second time, exactly. GLPK still instantiates the model: it determines which variables and rows exist for a case, which is integer work. A small evaluator (`lpexact.py`, 250 lines) parses the bodies of the model's 174 row families and 23 variable declarations and evaluates each row in rational arithmetic. Decimal literals are exact rationals. The four irrational constants are rational intervals of half-width 10⁻¹³, and interval arithmetic carries them through sums, products and quotients.
 
-Two safeguards apply. Every exact coefficient, right-hand side and bound is compared with GLPK's floating-point value and must agree to 10⁻⁹, and the set of variables in each row must be the same, so an error in our parser would be noticed. And a Lean file, `Constants.lean`, proves that the four intervals contain the true constants. Those proofs use realfp's kernel-checked interval tactic and depend on the three standard axioms only.
+Two safeguards apply. Every exact coefficient, right-hand side and bound is compared with GLPK's floating-point value and must agree to 10⁻⁹, and the set of variables in each row must be the same, so an error in my parser would be noticed. And a Lean file, `Constants.lean`, proves that the four intervals contain the true constants. Those proofs use realfp's kernel-checked interval tactic and depend on the three standard axioms only.
 
 On average a linear program has 236 interval entries. The rest of its roughly 5,500 nonzero entries are exact rationals.
 
@@ -190,25 +190,25 @@ The gain from the first run to this one comes from realfp's batch check, which m
 
 ### 5.1 Checked by Lean
 
-For each graph, Lean checks that each stored linear program is infeasible for all data in its intervals. The soundness theorem of the check is proved in realfp from the three standard axioms. Its application uses `native_decide`: the check is run as compiled code, including realfp's C interval kernels, and Lean accepts the result. Each batch theorem therefore depends on one compiler-trust axiom. This is the same trust as in our proofs of the nonlinear inequalities.
+For each graph, Lean checks that each stored linear program is infeasible for all data in its intervals. The soundness theorem of the check is proved in realfp from the three standard axioms. Its application uses `native_decide`: the check is run as compiled code, including realfp's C interval kernels, and Lean accepts the result. Each batch theorem therefore depends on one compiler-trust axiom. This is the same trust as in my proofs of the nonlinear inequalities.
 
 Lean also checks, with standard axioms only, that the intervals for π, √8, sol0 and rho218 contain those numbers.
 
 ### 5.2 Not checked by Lean
 
-**The data.** The theorems say "for all data in the intervals". That the linear program defined by Flyspeck's model lies in the intervals is the claim of our generator. It is supported by exact arithmetic and by the comparison with GLPK, and not by a Lean proof. In particular the enclosures of derived quantities such as sol0/π are computed by interval arithmetic in Python. A Lean proof would need the model itself as a Lean definition.
+**The data.** The theorems say "for all data in the intervals". That the linear program defined by Flyspeck's model lies in the intervals is the claim of my generator. It is supported by exact arithmetic and by the comparison with GLPK, and not by a Lean proof. In particular the enclosures of derived quantities such as sol0/π are computed by interval arithmetic in Python. A Lean proof would need the model itself as a Lean definition.
 
 **The case tree.** Lean sees only leaves. That the leaves of a graph cover the root case is established by the Python search. Each split is exhaustive by its definition (a length is at most or at least 2.25), but this is not stated in Lean.
 
-**Two deductions.** Flyspeck's `hard_lp.ml` strengthens a case by two deductions before solving it. One marks edges and triangles as long or short when that follows from the case. The other uses `main`: with 13 nodes, too many high nodes contradict it, and then the remaining nodes are low. Of the 61,724 tree nodes, 35,241 use such a deduction, nearly all in the 15 hard graphs. We ported the deductions as they are. No certificate checks them.
+**Two deductions.** Flyspeck's `hard_lp.ml` strengthens a case by two deductions before solving it. One marks edges and triangles as long or short when that follows from the case. The other uses `main`: with 13 nodes, too many high nodes contradict it, and then the remaining nodes are low. Of the 61,724 tree nodes, 35,241 use such a deduction, nearly all in the 15 hard graphs. I ported the deductions as they are. No certificate checks them.
 
 **The geometry.** That the rows of the linear programs hold for the quantities of a real packing is Flyspeck's theory of linear programming inequalities, proved in HOL Light. That the 19,715 graphs are all the tame graphs is a separate part of Flyspeck. Neither is in Lean.
 
 **The search.** The search itself needs no trust, with the exception of the points above: a wrong dual vector is rejected by Lean.
 
-### 5.3 What Flyspeck proves that we do not
+### 5.3 What Flyspeck proves that I do not
 
-Flyspeck's linear programs are HOL Light theorems, derived inside the logic from the nonlinear inequalities and the properties of tame hypermaps, and their infeasibility is proved by the HOL Light kernel. Our result replaces only the last step, the arithmetic of the certificates, and uses compiled code for it.
+Flyspeck's linear programs are HOL Light theorems, derived inside the logic from the nonlinear inequalities and the properties of tame hypermaps, and their infeasibility is proved by the HOL Light kernel. My result replaces only the last step, the arithmetic of the certificates, and uses compiled code for it.
 
 ## 6. Notes on the method
 
@@ -228,7 +228,7 @@ Flyspeck's linear programs are HOL Light theorems, derived inside the logic from
 
 ## 7. Further work
 
-The gaps of section 5.2 suggest the order of further work. The model can be written as a Lean function from a case to a linear program with real coefficients; the enclosure hypotheses of our theorems then become provable, and the theorems become statements about the true linear programs. The case tree can be represented in Lean with the covering property of each split as a lemma, and the two deductions can be replaced by certificates or proved. The correspondence with packings requires porting Flyspeck's theory of tame hypermaps and is a much larger task.
+The gaps of section 5.2 suggest the order of further work. The model can be written as a Lean function from a case to a linear program with real coefficients; the enclosure hypotheses of my theorems then become provable, and the theorems become statements about the true linear programs. The case tree can be represented in Lean with the covering property of each split as a lemma, and the two deductions can be replaced by certificates or proved. The correspondence with packings requires porting Flyspeck's theory of tame hypermaps and is a much larger task.
 
 *Added 21 December 2026.* This has been carried out in the folder `formal` of the repository. The linear programs are generated inside Lean from the model, the case trees are checked by Lean with 40,265 certificates of infeasibility, and the correspondence with packings is proved by a port of Flyspeck's theory of tame hypermaps. With the nonlinear inequalities and the classification of tame graphs this gives the Kepler conjecture as a Lean theorem without hypotheses. The run reported in this manuscript is not used by that proof; it remains a separate check of the same linear programs. The manuscript `summary` describes the whole proof.
 

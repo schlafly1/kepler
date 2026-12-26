@@ -9,7 +9,7 @@ standard fan of a contravening packing: every face has at least 3 and at most 6 
   of the darts of a face are pairwise disjoint, by the convexity of the face and Cramer's rule;
 * `arc_lower`: a lower bound of the arc of a dart, linear in `lmfun` of its two nodes;
 * `sum_lmfun_inj`: the sum of `lmfun` over the nodes of a face (`CRTTXAT_lemma1`);
-* `CRTTXAT`, and `tame_of_gaps3`: `MQMSMAB` from the three parts that are not yet proved.
+* `CRTTXAT`, and `tame_of_gaps3`: `MQMSMAB` from the three parts that are proved in later files.
 -/
 import KeplerSample.Mqmsmab
 
@@ -439,7 +439,7 @@ theorem CRTTXAT (h : contravening V) : (hypermapOfFan V (ESTD V)).Tame9a := by
   exact fun x hx =>
     ⟨face_card_ge (CONTRAVENING_FAN h) (CONTRAVENING_IMP_FULLY_SURROUNDED h) hx, face_card_le h hx⟩
 
-/-- `MQMSMAB`, from what is not yet proved: `tame_11b`, `tame_12o`, and that `tauVEF` is an
+/-- `MQMSMAB`, from what is proved in later files: `tame_11b`, `tame_12o`, and that `tauVEF` is an
 admissible weight. -/
 theorem tame_of_gaps3 (h : contravening V) (h11b : (hypermapOfFan V (ESTD V)).Tame11b)
     (h12 : (hypermapOfFan V (ESTD V)).Tame12o)

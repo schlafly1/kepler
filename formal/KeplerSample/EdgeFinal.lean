@@ -7,7 +7,7 @@ estimates of the model (for `OXLZLEZ`; Flyspeck `CELL_CLUSTER_ESTIMATE_PROPS`, `
   not negative.
 * `no_leaf_nonneg`: at a critical edge with no 4-cell the sum of the terms is not negative.
 * `EdgeModel_concl`: the estimates of the model, `Oxl.RealModel` and the clause `eta_small`,
-  for the data `LeafEnum.cc` at a critical edge.  **Not proved.**
+  for the data `LeafEnum.cc` at a critical edge.  Proved in a later file.
 * `OXLZLEZ_of_edgeModel`: `EdgeModel_concl → OXLZLEZ_concl`.
 -/
 import KeplerSample.EdgeModel
@@ -65,7 +65,7 @@ theorem no_leaf_nonneg (H : Flyspeck.P_pack_nonlinear_non_ox3q1h) {V : Set Space
   · exact absurd ⟨c, d, hb, h⟩ hemp
 
 /-- The estimates of the model at a critical edge: `Oxl.RealModel` and the clause `eta_small`
-of `Oxl.BoolModel`.  **Not proved.** -/
+of `Oxl.BoolModel`.  Proved in a later file. -/
 def EdgeModel_concl : Prop :=
   Flyspeck.P_pack_nonlinear_non_ox3q1h → Flyspeck.P_ox3q1h →
     ∀ (V : Set Space), Packing V → Saturated V →

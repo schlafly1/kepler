@@ -15,7 +15,7 @@
 
 \title{The classification of tame graphs in Lean 4}
 \author{Roger Schlafly}
-\date{Draft of 12 December 2026, revised 21 December 2026}
+\date{12 December 2026, revised 21 December 2026}
 
 \begin{document}
 \maketitle
@@ -25,19 +25,19 @@ The proof of the Kepler conjecture by Hales rests on a classification: every
 tame plane graph is isomorphic to one of a finite list, the archive, which
 today has 19,715 graphs. In the formal proof (Flyspeck) this is the one part
 that was done in Isabelle/HOL, by Bauer and Nipkow, and it enters the HOL Light
-proof as an assumption, \code{import\_tame\_classification}. We ported the
+proof as an assumption, \code{import\_tame\_classification}. I ported the
 definitions to Lean~4 and proved the classification there. The proof has two
 parts. A computation enumerates 2,122,001,239 graphs, finds 361,969 final ones,
 and checks that each is isomorphic to a graph of the archive; it runs as
 compiled code, in about five hours for the longest of four runs, or in 65
 pieces side by side. A proof of 2,200 lines
 shows that the enumeration, which prunes heavily, loses no tame graph. For this
-second part the Isabelle development has about 11,000 lines; ours is shorter
+second part the Isabelle development has about 11,000 lines; mine is shorter
 because it uses a much weaker invariant, which does not mention planarity. The
-Lean theorem depends on the three standard axioms and on four uses of
+Lean theorem depends on the three standard axioms and on 65 uses of
 \code{native\_decide}, and on no \code{sorry}. The definitions were translated
 by hand, and their agreement with the Isabelle and HOL Light definitions is not
-checked by a machine. We state exactly what is checked and what is trusted.
+checked by a machine. I state exactly what is checked and what is trusted.
 \end{abstract}
 
 \section{Background}
@@ -82,7 +82,7 @@ classification in HOL Light as a definition,
 and uses it as a hypothesis. The definitions on the right were translated from
 Isabelle to HOL Light by hand \cite[section~8]{flyspeck}.
 
-Our aim is a proof of the Kepler conjecture in one system, Lean~4. This
+My aim is a proof of the Kepler conjecture in one system, Lean~4. This
 manuscript reports the first part that is complete in the sense of Flyspeck:
 the classification is a Lean theorem, with no hypothesis left open.
 
@@ -129,7 +129,7 @@ def PlaneGraphs (g : Graph) : Prop := \(\exists\) p, PlaneGraphsP p g
 choosing an element of the list \code{f} of successors. There is no topology in
 this definition. A plane graph is, by definition, what the enumeration
 generates. That every graph of a counterexample is of this form is a part of
-the Flyspeck proof that we have not ported.
+the Flyspeck proof that this paper does not treat (section~\ref{sec:whole}).
 
 \subsection{Tame graphs}
 
@@ -266,7 +266,7 @@ took 12.4 CPU-hours, and the slowest 66 minutes.
 
 The Isabelle computation collects the final graphs in a set modulo isomorphism,
 implemented by tries, and compares that set with the archive in both
-directions~\cite{nipkow}. We need one direction only, that each final graph is
+directions~\cite{nipkow}. I need one direction only, that each final graph is
 in the archive, and test each final graph as it appears. Nothing is stored but
 the work list of the depth-first search, which stays short. The verified data
 structures of~\cite{nipkow} (sets over a quasi-order, tries, a worklist
@@ -274,7 +274,7 @@ combinator for partial functions) have no counterpart here; the fuel replaces
 the treatment of termination.
 
 The other direction, that every archive graph is generated, is not needed for
-the classification. We checked it outside the proof
+the classification. I checked it outside the proof
 (section~\ref{sec:results}).
 
 \subsection{Results}
@@ -367,7 +367,7 @@ the reverse of another; that each edge of a nonfinal face has its opposite in a
 final face; and that there are at least two faces. The proofs that splitting a
 face preserves all of this take most of the 11,000 lines.
 
-We asked what the lower bound needs, and found that five properties are enough.
+I asked what the lower bound needs, and found that five properties are enough.
 
 \begin{alltt}\small
 structure Inv (g : Graph) : Prop where
@@ -384,7 +384,7 @@ list for each vertex; the faces at a vertex are the faces that contain it, as a
 multiset; the vertices of faces are vertices of the graph; and if $b$ follows
 $a$ in some face, then $a$ follows $b$ in some face. Nothing says that the
 faces are distinct, that an edge lies in one face only, or that the graph is
-planar. A multiset is used because we do not prove that the faces are distinct.
+planar. A multiset is used because I do not prove that the faces are distinct.
 
 \Inv{} is internal to the proof. It does not occur in the statement of the
 classification, so a weak invariant costs nothing in what is proved.
@@ -402,7 +402,7 @@ is close to $v$ if it follows $v$ in a face at $v$, or is opposite to $v$ in a
 quadrilateral at $v$.
 
 The Isabelle proof partitions the vertices and faces of the graph and sums over
-the parts. Ours has four steps.
+the parts. Mine has four steps.
 \begin{enumerate}
 \item \emph{A witness.} The search returns its maximum on some list $V$ of
   vertices, a sublist of the list of all vertices, such that for $u$ before $v$
@@ -454,7 +454,7 @@ that the Isabelle authors wrote for execution: \code{between},
 \code{splitFace}, \code{subdivFace'}, the enumerator of index lists, and
 \code{indexToVertexList}.
 
-\paragraph{Cyclic lists.} We write \code{Rot xs ys} if \code{xs = p ++ q} and
+\paragraph{Cyclic lists.} I write \code{Rot xs ys} if \code{xs = p ++ q} and
 \code{ys = q ++ p} for some \code{p}, \code{q}. All facts about faces are
 stated for a rotation of the vertex list that starts where it is convenient. In
 a list without repetition that is a rotation of \code{a :: b :: t}, the
@@ -476,7 +476,7 @@ new vertices (\code{splitFace\_spec}).
 
 \paragraph{Subdividing.} \code{subdivFace' g f u n vos} walks along a list
 \code{vos} of optional vertices and splits whenever the next vertex is not the
-successor of the present one, or new vertices are pending. We describe the list
+successor of the present one, or new vertices are pending. I describe the list
 by a predicate \code{Targets R vos}: the targets are vertices of \code{R}, in
 the order of \code{R}, and the last target is the last element of \code{R}. The
 invariant of the walk is that \code{f} is a rotation of \code{u :: R ++ C},
@@ -538,7 +538,7 @@ The completeness of the pruning and the reduction are checked by the Lean
 kernel. The enumerations are run as compiled code, and Lean accepts their
 answers; this trusts the Lean compiler and the C compiler. It is the same kind
 of trust as in the Isabelle proof, which evaluates generated ML code, and as in
-our proofs of the nonlinear inequalities and the linear programs.
+my proofs of the nonlinear inequalities and the linear programs.
 
 The search for isomorphisms and the hash table need no trust. A wrong candidate
 is rejected by \code{IsIso}, and a missing one makes the check fail.
@@ -560,9 +560,9 @@ in \code{IsIso} would very probably change the set of final graphs. It is
 weaker evidence for \code{tame}, which is not executed. The computation runs
 only the pruning tests, and \code{tame} enters through the proofs of
 section~\ref{sec:complete}. An error that made the Lean \code{tame} stronger
-than Flyspeck's would leave our theorem true and make it too weak to use.
+than Flyspeck's would leave my theorem true and make it too weak to use.
 
-We compared \code{tame} by hand with both sources. They are \code{Tame.thy} of Isabelle and, in Flyspeck, the file
+I compared \code{tame} by hand with both sources. They are \code{Tame.thy} of Isabelle and, in Flyspeck, the file
 \code{import\_tame\_classification.hl}, which holds the HOL Light definition used in the final theorem (with supporting
 definitions in \code{tame\_defs.hl}). The constants, the three admissibility
 conditions and the six tameness conditions agree term by term. One difference
@@ -572,7 +572,7 @@ which is the empty list in Lean. Tameness refers to vertices below the number
 of vertices only, and for a graph of the enumeration the face lists have that
 length (the part \code{len} of \Inv).
 
-We compared \code{PlaneGraphs} and \code{Iso} in the same way with the HOL
+I compared \code{PlaneGraphs} and \code{Iso} in the same way with the HOL
 Light definitions (\code{tame\_defs.hl}, \code{tame\_defs2.hl} and
 \code{import\_tame\_classification.hl}), following every definition they
 depend on, about 45 in all. The enumeration agrees definition by definition.
@@ -608,7 +608,7 @@ builds from \code{archive\_all.ml}.
 
 \item[The geometry.] That a counterexample to the Kepler conjecture yields a
 tame plane graph in the sense of these definitions is the body of the Flyspeck
-proof. It was not in Lean when this was written; it is now
+proof. It is in Lean too, outside this paper
 (section~\ref{sec:whole}).
 \end{description}
 
@@ -626,22 +626,12 @@ theorem kepler_conjecture : KeplerConjecture :=
 every packing $V$ there is a constant $c$ such that the number of points of $V$
 in the ball of radius $r$ is at most $\pi r^3/\sqrt{18} + c\,r^2$ for all
 $r \ge 1$. \code{tame\_classification} is the theorem of this manuscript. The
-other two items are marked \code{sorry}: the proof of the nonlinear
-inequalities as one Lean proposition (the proposition itself is stated, by a
-translation of the HOL Light sources), and the reduction, which is the
-text part of Flyspeck and its use of the linear programs. The inequalities
-themselves and the linear programs are proved in Lean in the form described in
-the companion manuscripts, and are not yet connected to the skeleton.
-
-So one of the two hypotheses of Flyspeck's final theorem is now a Lean theorem,
-subject to the translation of section~\ref{sec:gaps}.
-
-{\sloppy \paragraph{Added 21 December 2026.} The other two items are now proved as
-well: \code{nonlinear\_inequalities} from 813 statements checked with
-certificates, and \code{kepler\_of\_tame\_and\_nonlinear} by a port of the text
-part of Flyspeck with its linear programs. \code{Kepler.kepler\_conjecture} has
-no hypothesis and no \code{sorry}. The manuscript \code{summary} describes the
-whole proof.\par}
+other two items are proved as well: \code{nonlinear\_inequalities} from 813
+statements checked with certificates, and
+\code{kepler\_of\_tame\_and\_nonlinear} by a port of the text part of Flyspeck
+with its linear programs. \code{Kepler.kepler\_conjecture} has no hypothesis and
+no \code{sorry}. The paper \code{doc/summary.pdf} in the repository describes the
+whole proof.
 
 \section{Further work}
 
@@ -652,10 +642,6 @@ many graphs.
 The \code{native\_decide} runs could be replaced by kernel computation
 only at great cost: $2 \times 10^9$ graphs are far beyond what the kernel
 evaluates in reasonable time.
-
-The larger task is the reduction: Flyspeck's theory of hypermaps and its proof
-that a counterexample gives a tame plane graph whose linear program is
-feasible.
 
 \section{Reproduction}
 
