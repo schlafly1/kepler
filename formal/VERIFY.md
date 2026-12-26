@@ -50,7 +50,7 @@ inequalities is 10 CPU-hours; the inequality modules take an hour on one GPU.
 | | |
 |---|---|
 | System | **Linux** or **Windows 11 with WSL 2**. Native Windows is not supported: Lean 4 + Mathlib with `realfp`'s native C/CUDA FFI (`cc`/`gcc`/`clang`, `dlopen`) and the bash verification scripts require a Linux environment. Not tested on macOS |
-| CPU, memory | Any 64-bit CPU; **48 to 64 GB RAM recommended**, or **32 GB RAM with at least 16 GB of swap**. The largest single Lean process peaks around 22 GB (`Gamma4_6` and the largest inequality module). More cores help up to about 20 when RAM permits; `verify_fast.sh` inspects `/proc/meminfo` and caps parallel `JOBS` automatically (all cores on 64+ GiB, up to 8 on 48–63 GiB, up to 4 on 30–47 GiB, up to 2 below 30 GiB) so it stays fast on large machines while still running on smaller ones |
+| CPU, memory | Any 64-bit CPU; **48 to 64 GB RAM recommended**, or **32 GB RAM with at least 16 GB of swap**. The largest single Lean process peaks around 22 GB (`Gamma4_6` and the largest inequality module). That is one process; several Lean processes run at once, so the total is larger. A 20-worker fast run on a machine with 122 GiB peaked at 71.6 GiB in all. On WSL with 49 GiB, 8 workers finished cleanly in 3 h 56 min with no swap, while forcing 20 workers filled the 48 GiB of RAM and all 16 GiB of swap. More cores help up to about 20 when RAM permits; `verify_fast.sh` inspects `/proc/meminfo` and caps parallel `JOBS` automatically (all cores on 64+ GiB, up to 8 on 48–63 GiB, up to 4 on 30–47 GiB, up to 2 below 30 GiB) so it stays fast on large machines while still running on smaller ones |
 | Disk | 25 GB: Mathlib (8 GB), the build (6 GB), the certificates (3.4 GB unpacked) |
 | Software | `git`, `curl`, `tar`, `xz`, `sha256sum`, a **C compiler** (`cc`, `gcc`, or `clang`, e.g. `sudo apt install build-essential` on Ubuntu—required by `realfp`'s C FFI), `python3`, and Lean's installer `elan`. `verify_fast.sh` checks for all of these before starting |
 | GPU & CUDA | Optional: an NVIDIA GPU for the faster `iv-gpu` checker. **The CUDA compiler (`nvcc`) is not required for Fast or Quick verification**: `realfp` loads `libcuda.so.1` (from the NVIDIA driver, including Windows's driver under WSL 2) and `libnvrtc.so` (from CUDA's NVRTC runtime package) at runtime. `nvcc` is only needed for Slow Step 2 if you build `realfp-grid` with CUDA |
@@ -124,10 +124,15 @@ checker. If you do not set it, `verify_fast.sh` probes for a CUDA GPU (`libcuda.
 | `cpu` | CPU, a C checker | nothing | 4.5 h in an earlier run of the separate files |
 | `lean` | CPU, pure Lean | nothing (no C or CUDA kernels when paired with `IV64_BACKEND=pure`) | multi-day (not yet measured end-to-end) |
 
-With `iv-gpu` the script builds the inequality modules with 4 Lean processes at a time, so
-that the GPU memory is not exhausted by the CUDA contexts of the large splits (12 fitted in
-24 GB); the other parts use all cores. `GPU_JOBS=n` changes the number. `JOBS=n` limits the
-whole build instead, as one build. For example:
+With `iv-gpu` the script builds the inequality modules with a limited number of Lean processes
+at a time, so that the GPU memory is not exhausted by the CUDA contexts of the large splits
+(12 fitted in 24 GB). Unless `GPU_JOBS` is set, the number is chosen from the GPU memory of
+device 0: 4 when the GPU has 24 GiB or more (or the size cannot be read), 2 when it has 12 to
+23 GiB (for example a 16 GB RTX 4080 SUPER), and 1 below 12 GiB. It is also capped by the
+RAM-based job limit. Four concurrent GPU workers can oversubscribe a 16 GB card: on one such
+card a run with 4 GPU workers filled the GPU memory, one check failed, and four large splits
+stayed busy for more than a day. The other parts use the RAM-based job count. `GPU_JOBS=n`
+changes the number. `JOBS=n` limits the whole build instead, as one build. For example:
 
     REALFP_GRID_CHECK=iv-gpu GPU_JOBS=12 bash scripts/verify_fast.sh
 
@@ -284,3 +289,15 @@ binaries; `lake build` without `lake exe cache get` compiles it (several hours).
   measured on such a machine, use 48 to 64 GB of RAM, or 32 GB with at least 16 GB of swap.
 * With `iv-gpu`, too many processes for the GPU memory make a check fail. Run the script
   again with a smaller `GPU_JOBS`: what was built is kept.
+
+On a machine with little RAM or little GPU memory:
+
+    JOBS=2 bash scripts/verify_fast.sh
+    GPU_JOBS=1 bash scripts/verify_fast.sh
+    GPU_JOBS=2 bash scripts/verify_fast.sh
+    REALFP_GRID_CHECK=iv-tape bash scripts/verify_fast.sh
+
+`JOBS=2` builds everything with 2 Lean processes, which also limits how many GPU checks run
+at once. `GPU_JOBS=1` or `GPU_JOBS=2` limits only the inequality modules. If the GPU memory is
+very small, `REALFP_GRID_CHECK=iv-tape` checks the certificates on the CPU and does not use
+the GPU. A failed or stopped run can be started again: what was built is kept.

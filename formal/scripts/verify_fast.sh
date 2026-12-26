@@ -13,16 +13,19 @@
 #                      C or CUDA kernels).  Default: iv-gpu if a CUDA GPU and libnvrtc are detected,
 #                      otherwise iv-tape.  See VERIFY.md.
 #   JOBS               Lean processes at a time, for the whole build (default: chosen from RAM,
-#                      all cores on 64+ GiB machines, 4 on 30-47 GiB, 2 below 30 GiB)
+#                      all cores on 64+ GiB machines, 8 on 48-63 GiB, 4 on 30-47 GiB, 2 below
+#                      30 GiB)
 #   GPU_JOBS           with iv-gpu and no explicit JOBS: Lean processes at a time for the
-#                      inequality modules, which share the GPU memory (default 4, capped by the
-#                      RAM-based job limit).  The rest of the proof is built first.
+#                      inequality modules, which share the GPU memory (default: chosen from the
+#                      GPU memory of device 0, 4 on 24+ GiB or if unknown, 2 on 12-23 GiB, 1
+#                      below 12 GiB; capped by the RAM-based job limit).  The rest of the proof
+#                      is built first.
 #   TARGET             what to build (default: Kepler, the whole proof)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export PATH=$HOME/.elan/bin:$PATH
 TARGET=${TARGET:-Kepler}
-GPU_JOBS=${GPU_JOBS:-4}
+USER_GPU_JOBS=${GPU_JOBS:-}
 USER_JOBS=${JOBS:-}
 
 # Preflight: check required tools (Lean, C compiler for realfp's FFI, and standard archive tools).
@@ -135,7 +138,33 @@ for name in nv_names:
 if hn is None:
     print("no:no-nvrtc")
     raise SystemExit(0)
-print(f"yes:{cnt.value}")
+vram = "?"
+try:
+    dev = ctypes.c_int(0)
+    hc.cuDeviceGet.argtypes = [ctypes.POINTER(ctypes.c_int), ctypes.c_int]
+    hc.cuDeviceGet.restype = ctypes.c_int
+    if hc.cuDeviceGet(ctypes.byref(dev), 0) == 0:
+        nbytes = 0
+        fn = getattr(hc, "cuDeviceTotalMem_v2", None)
+        if fn is not None:
+            total = ctypes.c_size_t(0)
+            fn.argtypes = [ctypes.POINTER(ctypes.c_size_t), ctypes.c_int]
+            fn.restype = ctypes.c_int
+            if fn(ctypes.byref(total), dev.value) == 0:
+                nbytes = total.value
+        if nbytes == 0:
+            fn = getattr(hc, "cuDeviceTotalMem", None)
+            if fn is not None:
+                total32 = ctypes.c_uint(0)
+                fn.argtypes = [ctypes.POINTER(ctypes.c_uint), ctypes.c_int]
+                fn.restype = ctypes.c_int
+                if fn(ctypes.byref(total32), dev.value) == 0:
+                    nbytes = total32.value
+        if nbytes > 0:
+            vram = str((nbytes + (1 << 29)) >> 30)
+except Exception:
+    vram = "?"
+print(f"yes:{cnt.value}:{vram}")
 PY
 )
 
@@ -149,7 +178,29 @@ else
   export REALFP_GRID_CHECK
 fi
 
-echo "== system: ${ncpu} CPUs, ${mem_gib:-?} GiB RAM (+ ${swap_gib:-?} GiB swap), C compiler ${cc_found}, GPU probe ${gpu_probe}"
+# GPU memory of device 0, from the probe (yes:<count>:<GiB>, or ? if it could not be read).
+gpu_vram_gib=""
+if [[ "$gpu_probe" == yes:*:* ]]; then
+  gpu_vram_gib=${gpu_probe##*:}
+fi
+# GPU_JOBS: an explicit value wins; otherwise choose from the GPU memory.
+if [ -n "$USER_GPU_JOBS" ]; then
+  GPU_JOBS=$USER_GPU_JOBS
+else
+  GPU_JOBS=4
+  if [[ "$gpu_vram_gib" =~ ^[0-9]+$ ]]; then
+    if [ "$gpu_vram_gib" -lt 12 ]; then
+      GPU_JOBS=1
+    elif [ "$gpu_vram_gib" -lt 24 ]; then
+      GPU_JOBS=2
+    fi
+  fi
+fi
+gpu_vram_text="${gpu_vram_gib:-unknown}"
+[ "$gpu_vram_text" = "?" ] && gpu_vram_text="unknown"
+[[ "$gpu_vram_text" =~ ^[0-9]+$ ]] && gpu_vram_text="$gpu_vram_text GiB"
+
+echo "== system: ${ncpu} CPUs, ${mem_gib:-?} GiB RAM (+ ${swap_gib:-?} GiB swap), C compiler ${cc_found}, GPU probe ${gpu_probe}, GPU VRAM ${gpu_vram_text}, GPU_JOBS ${GPU_JOBS}${USER_GPU_JOBS:+ (set by GPU_JOBS)}"
 if [ -n "$mem_note" ]; then
   echo "$mem_note"
 fi
@@ -161,7 +212,7 @@ elif [ "$REALFP_GRID_CHECK" = iv-gpu ] && [[ "$gpu_probe" != yes:* ]]; then
 fi
 
 if [ "${VERIFY_PREFLIGHT_ONLY:-0}" = "1" ]; then
-  echo "preflight: REALFP_GRID_CHECK=$REALFP_GRID_CHECK USER_JOBS=${USER_JOBS:-<unset>} auto_jobs=${auto_jobs:-all} GPU_JOBS=$GPU_JOBS"
+  echo "preflight: REALFP_GRID_CHECK=$REALFP_GRID_CHECK USER_JOBS=${USER_JOBS:-<unset>} auto_jobs=${auto_jobs:-all} GPU_VRAM=${gpu_vram_gib:-unknown} GPU_JOBS=$GPU_JOBS${USER_GPU_JOBS:+ (set by GPU_JOBS)}"
   exit 0
 fi
 
