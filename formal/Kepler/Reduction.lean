@@ -3,8 +3,8 @@ The Kepler conjecture from the classification of tame graphs alone.
 
 This is `Kepler.kepler_conjecture` (`Kepler/Skeleton.lean`) without its last step: the nonlinear
 inequalities are proved and used, and the classification of tame graphs is a hypothesis.  The
-module does not import `KeplerTameCheck`, the four runs of the enumeration of tame graphs (about
-five hours), so it can be built without them:
+module does not import `KeplerTameCheck`, the runs of the enumeration of tame graphs (65 modules,
+12 CPU-hours), so it can be built without them:
 
     lake build Kepler.Reduction
 

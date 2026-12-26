@@ -1,0 +1,20 @@
+# Light checks only: the full proof needs hours and much memory (formal/VERIFY.md).
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: No sorry, admit or axiom in the Lean sources
+        run: |
+          if git grep -nwE 'sorry|admit' -- 'formal/*.lean' | grep -v '`sorry`'; then exit 1; fi
+          if git grep -nE '^[[:space:]]*((private|protected|noncomputable)[[:space:]]+)*axiom[[:space:]]' -- 'formal/*.lean'; then exit 1; fi
+      - name: The generated Lean files are up to date
+        run: bash formal/scripts/check_generated.sh

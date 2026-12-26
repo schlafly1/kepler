@@ -10,7 +10,7 @@ packing, `tauVEF` of a face is at least `d_tame` of its number of darts, from th
 * `FaceData.tau_eq`: `tauVEF` of the face is `tau_fun` of that local fan;
 * `adm1_big`: the faces with at least four darts, from `JEJTVGB_std_concl`;
 * `adm1`: `adm_1`, and `tame_of_gaps4`: `MQMSMAB` from the main estimate and the four parts that
-  are not yet proved.
+  are proved in later files.
 -/
 import KeplerSample.LocalDih
 
@@ -140,7 +140,7 @@ theorem adm1 (h : contravening V) (hmain : lpMainEstimate) :
     rw [hf] at h9 h3 ⊢
     exact adm1_big h hmain hx (by omega)
 
-/-- `MQMSMAB`, from the main estimate and what is not yet proved: `tame_11b`, `tame_12o`, `adm_2`
+/-- `MQMSMAB`, from the main estimate and what is proved in later files: `tame_11b`, `tame_12o`, `adm_2`
 and `adm_3`. -/
 theorem tame_of_gaps4 (h : contravening V) (hmain : lpMainEstimate)
     (h11b : (hypermapOfFan V (ESTD V)).Tame11b) (h12 : (hypermapOfFan V (ESTD V)).Tame12o)

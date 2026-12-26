@@ -254,7 +254,7 @@ theorem KIZHLTL4 : KIZHLTL4_concl := by
   exact h1
 
 /-- The Kepler conjecture, from the nonlinear inequalities, the classification of tame graphs,
-and the three statements of the packing chapter that are not proved yet. -/
+and the three statements of the packing chapter that are proved in later files. -/
 theorem kepler_conjecture_of_three (h : Flyspeck.TheNonlinearInequalities)
     (hclass : Tame.TameClassification) (sg : SumGammaX_concl) (ox : OXLZLEZ_concl)
     (ts : TSKAJXY_concl) : KeplerConjecture :=

@@ -4,7 +4,7 @@ The first half of the main statement, stage 23: `TSKAJXY` for the 3-cells
 
 * `gammaX_three_nonneg`: `0 ≤ gammaX V X lmfun` for a 3-cell `X` that is not null. No condition
   on the critical edges is needed;
-* `TSKAJXY_2`: the statement for the 2-cells, **not proved**;
+* `TSKAJXY_2`: the statement for the 2-cells, proved in a later file;
 * `TSKAJXY_of_2`: `TSKAJXY_concl` from the 2-cells.
 -/
 import KeplerSample.Tskajxy3
@@ -43,7 +43,7 @@ theorem gammaX_three_nonneg (H : Flyspeck.P_pack_nonlinear_non_ox3q1h) {V : Set 
     (bd e02 (by linarith) (by linarith) hD2)
     (bd e01 (by linarith) (by linarith) hD3) hD
 
-/-- `TSKAJXY` for the cells `mcell 2 V ul` that are not null.  **Not proved.** -/
+/-- `TSKAJXY` for the cells `mcell 2 V ul` that are not null.  Proved in a later file. -/
 def TSKAJXY_2 : Prop :=
   ∀ (V : Set Space) (ul : List Space), Saturated V → Packing V → BarV V 3 ul →
     ¬ NullSet (mcell 2 V ul) → criticalEdgeX V (mcell 2 V ul) = ∅ →

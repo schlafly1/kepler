@@ -162,7 +162,7 @@ theorem kc_imp_the_kc (h : keplerConjectureVol) : KeplerConjecture := by
 
 /-- `Oxlzlez.PACKING_CHAPTER_MAIN_CONCLUSION`, the conclusion of the packing chapter: if the
 conjecture fails, some packing in the annulus violates the local annulus inequality.
-**Not proved.** -/
+Proved in a later file. -/
 def PackingChapterMainConclusion : Prop :=
   ¬ keplerConjectureVol → Flyspeck.P_pack_nonlinear_non_ox3q1h → Flyspeck.P_ox3q1h →
     ∃ V : Set Space, Packing V ∧ V ⊆ ballAnnulus ∧ 12 < scriptL V
@@ -177,7 +177,7 @@ def FCDJDOT_concl : Prop :=
 /-- `kepler_conjecture_with_assumptions`: the Kepler conjecture, from the nonlinear
 inequalities, the classification of tame graphs, and the two statements of the first half.
 The second is proved (`fcdjdot`, and `kepler_conjecture_of_packing` in `CellProof.lean`); the
-first is not proved yet. -/
+first is proved in later files. -/
 theorem kepler_conjecture_of_parts (h : Flyspeck.TheNonlinearInequalities)
     (hclass : Tame.TameClassification) (hpack : PackingChapterMainConclusion)
     (hfcd : FCDJDOT_concl) : KeplerConjecture := by

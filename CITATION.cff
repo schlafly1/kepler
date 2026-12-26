@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The Kepler conjecture in Lean 4"
+type: software
+authors:
+  - family-names: Schlafly
+    given-names: Roger
+    orcid: "https://orcid.org/0009-0006-9524-245X"
+license: MIT
+repository-code: "https://github.com/schlafly1/kepler"
+keywords:
+  - Kepler conjecture
+  - sphere packing
+  - Flyspeck
+  - Lean 4
+  - formal verification

@@ -12,7 +12,7 @@ of the standard fan of a contravening packing is a tame planar hypermap.
 * `tau0_lt_tgt`: `4 π - 20 sol0 < tgt` (from `Flyspeck_constants.bounds`), proved from a
   polynomial lower bound of the cosine;
 * `total_weight_lt`: the total weight of `tauVEF` is less than `tgt`, half of `tame_13a`;
-* `tame_of_gaps`: `MQMSMAB` from what is not yet proved: `tame_9a`, `tame_11b`, `tame_12o`, and
+* `tame_of_gaps`: `MQMSMAB` from what is proved in later files: `tame_9a`, `tame_11b`, `tame_12o`, and
   that `tauVEF` is an admissible weight.
 -/
 import KeplerIneq.Records
@@ -292,7 +292,7 @@ theorem total_weight_lt (h : contravening V) :
   unfold Hypermap.totalWeight
   exact lt_trans (HRXEFDM h) tau0_lt_tgt
 
-/-- `MQMSMAB`, from what is not yet proved: `tame_9a`, `tame_11b`, `tame_12o`, and that
+/-- `MQMSMAB`, from what is proved in later files: `tame_9a`, `tame_11b`, `tame_12o`, and that
 `tauVEF` is an admissible weight. -/
 theorem tame_of_gaps (h : contravening V) (h9 : (hypermapOfFan V (ESTD V)).Tame9a)
     (h11b : (hypermapOfFan V (ESTD V)).Tame11b) (h12 : (hypermapOfFan V (ESTD V)).Tame12o)

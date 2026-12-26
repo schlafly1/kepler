@@ -298,7 +298,7 @@ packing in the annulus. -/
 theorem fcdjdot : FCDJDOT_concl := fcdjdot_of_cellBound cellBound
 
 /-- The Kepler conjecture, from the nonlinear inequalities, the classification of tame graphs,
-and the conclusion of the packing chapter (which is not proved yet). -/
+and the conclusion of the packing chapter (proved in later files). -/
 theorem kepler_conjecture_of_packing (h : Flyspeck.TheNonlinearInequalities)
     (hclass : Tame.TameClassification) (hpack : PackingChapterMainConclusion) :
     KeplerConjecture :=

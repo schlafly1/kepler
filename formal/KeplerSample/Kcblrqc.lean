@@ -7,7 +7,7 @@ packing, `tauVEF` satisfies `adm_2`.
 * `KCBLRQC`: at a node, there is an exceptional face or the sum of `tauVEF` over the faces that
   meet the node is at least `b_tame p q`;
 * `adm2`: `adm_2`;
-* `tame_of_gaps6`: `MQMSMAB` from what is not yet proved, `tame_12o` and `adm_3`.
+* `tame_of_gaps6`: `MQMSMAB` from what is proved in later files, `tame_12o` and `adm_3`.
 
 The hypotheses are `lpMainEstimate` and the nonlinear inequalities `kcblrqc_ineq_def`.  The two
 lemmas of `local/lp_details.hl` are `quad_4240815464_a` of `QuadA.lean` and
@@ -97,7 +97,7 @@ theorem adm2 (h : contravening V) (hmain : lpMainEstimate)
   · omega
   · exact h'
 
-/-- `MQMSMAB`, from what is not yet proved: `tame_12o`, and that `tauVEF` satisfies `adm_3`. -/
+/-- `MQMSMAB`, from what is proved in later files: `tame_12o`, and that `tauVEF` satisfies `adm_3`. -/
 theorem tame_of_gaps6 (h : contravening V) (hmain : lpMainEstimate)
     (ineqs : Flyspeck.P_kcblrqc_ineq_def)
     (h12 : (hypermapOfFan V (ESTD V)).Tame12o)

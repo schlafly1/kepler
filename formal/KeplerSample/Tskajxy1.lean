@@ -264,7 +264,7 @@ theorem gammaX_one_cell {V : Set Space} (hP : Packing V) {u u1 u2 u3 : Space}
     nlinarith
   nlinarith [mul_nonneg hv (sub_nonneg.2 hq)]
 
-/-- `TSKAJXY` for the cells `mcell k V ul`, `2 ≤ k ≤ 4`, that are not null.  **Not proved.** -/
+/-- `TSKAJXY` for the cells `mcell k V ul`, `2 ≤ k ≤ 4`, that are not null.  Proved in a later file. -/
 def TSKAJXY_234 : Prop :=
   ∀ (V : Set Space) (ul : List Space) (k : ℕ), Saturated V → Packing V → BarV V 3 ul →
     2 ≤ k → k ≤ 4 → ¬ NullSet (mcell k V ul) → criticalEdgeX V (mcell k V ul) = ∅ →

@@ -5,7 +5,7 @@ The first half of the main statement, stage 22: `TSKAJXY` for the 4-cells
 * `tri_dual`, `rho_cross`, `circum_rad2`: the square of the circumradius of four points that
   are not in a plane is `rad2_x` of the squares of the six distances (`GDRQXLG`);
 * `gammaX_four_nonneg`: a 4-cell that is not null and has no critical edge has `gammaX ≥ 0`;
-* `TSKAJXY_23`: the statement for the 2-cells and the 3-cells, which is not proved;
+* `TSKAJXY_23`: the statement for the 2-cells and the 3-cells, proved in a later file;
   `TSKAJXY_of_23`: `TSKAJXY_concl` from it.
 -/
 import KeplerSample.Gamma4B
@@ -189,7 +189,7 @@ theorem gammaX_four_nonneg (H : Flyspeck.P_pack_nonlinear_non_ox3q1h) {V : Set S
   rw [hg, lmfun_fly]
   exact gamma4_nonneg H B1.1 B2.1 B3.1 B4.1 B5.1 B6.1 B1.2 B2.2 B3.2 B4.2 B5.2 B6.2 hd hr
 
-/-- `TSKAJXY` for the cells `mcell k V ul`, `k = 2, 3`, that are not null.  **Not proved.** -/
+/-- `TSKAJXY` for the cells `mcell k V ul`, `k = 2, 3`, that are not null.  Proved in a later file. -/
 def TSKAJXY_23 : Prop :=
   ∀ (V : Set Space) (ul : List Space) (k : ℕ), Saturated V → Packing V → BarV V 3 ul →
     2 ≤ k → k ≤ 3 → ¬ NullSet (mcell k V ul) → criticalEdgeX V (mcell k V ul) = ∅ →

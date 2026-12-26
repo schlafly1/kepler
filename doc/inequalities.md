@@ -2,15 +2,15 @@
 
 Roger Schlafly
 
-Draft of 11 December 2026.
+11 December 2026.
 
 ## Abstract
 
-The formal proof of the Kepler conjecture (Flyspeck) rests on a list of nonlinear real inequalities in at most six variables. Their verification in HOL Light took about 5,000 processor-hours. We re-verified the complete list, the 812 records of `nonlinear/prep.hl`, in Lean 4 with the `realfp` library, on a single 20-core ARM workstation with one GPU. All 812 records are proved, with no `sorry`. The run took 133 CPU-hours and 13.1 hours of elapsed time, with a peak of 22.3 GB of memory for the largest record. That is about 38 times less processor time and about 12 times less elapsed time than the original.
+The formal proof of the Kepler conjecture (Flyspeck) rests on a list of nonlinear real inequalities in at most six variables. Their verification in HOL Light took about 5,000 processor-hours. I re-verified the complete list, the 812 records of `nonlinear/prep.hl`, in Lean 4 with the `realfp` library, on a single 20-core ARM workstation with one GPU. All 812 records are proved, with no `sorry`. The run took 133 CPU-hours and 13.1 hours of elapsed time, with a peak of 22.3 GB of memory for the largest record. That is about 38 times less processor time and about 12 times less elapsed time than the original.
 
 A second pass re-checked every certificate on the CPU alone in 76 CPU-hours (4.5 hours elapsed), so the result does not depend on the GPU.
 
-The comparison is not like for like. The original proofs are checked by the HOL Light kernel. Ours rely on compiled code (`native_decide`), and the statements are a mechanical translation that has not been proved equivalent to the HOL Light originals. Section 8 states exactly what is trusted.
+The comparison is not like for like. The original proofs are checked by the HOL Light kernel. Mine rely on compiled code (`native_decide`), and the statements are a mechanical translation that has not been proved equivalent to the HOL Light originals. Section 8 states exactly what is trusted.
 
 ## 1. Background
 
@@ -89,7 +89,7 @@ The ratio is 38 in processor time and 12 in elapsed time. An earlier estimate of
 
 Three things qualify the ratio. The hardware is twelve years newer. The trust base is weaker (section 8). The elapsed time could be lower, because pass B ran one record at a time although most of its records need under 12 GB.
 
-The gain in method comes from three sources. The search is untrusted and runs in native floating point, so only the final subdivision is checked. The check itself is compiled code, not kernel inference. The certificate format prunes with centred forms and monotonicity, so fewer boxes are needed than a plain bisection would use.
+The gain in method comes from three sources. The search is untrusted and runs in native floating point, so only the final subdivision is checked. The check itself is compiled code, not kernel inference. The certificate format prunes with centered forms and monotonicity, so fewer boxes are needed than a plain bisection would use.
 
 ## 4. Setup
 
@@ -170,7 +170,7 @@ QZECFIC wt0 sqrt8 failed after 9.6 × 10⁸ boxes. Its statement contains a term
 
 Five records are equalities at one point of the box: GRKIBMP B V2, OMKYNLT 3336871894, TSKAJXY-RIBCYXU sharp, TSKAJXY-IYOUOBF sharp v2 and QZECFIC wt0 corner. No subdivision can prove them, because the margin goes to zero.
 
-Flyspeck handles them in `sharp.hl` by monotonicity, and we follow the same plan in Lean:
+Flyspeck handles them in `sharp.hl` by monotonicity, and I follow the same plan in Lean:
 
 1. **Corner.** Prove the exact identity at the sharp point by hand. This needs exact values such as dih_x(4,4,4,4,4,4) = arccos(1/3) and arctan(√2/4) = π/2 − arccos(1/3). They are in `sharp_common.lean`, and the five corner identities are in `corner_*.lean`.
 2. **Corner box.** On a small box next to the sharp point, show that the function is monotone in each relevant variable. Each partial derivative is given with a `HasDerivAt` proof term, and its sign is proved by `interval_grid`. Mathlib's `antitoneOn_of_deriv_nonpos` and `monotoneOn_of_deriv_nonneg` then carry the inequality from the corner to the box.
@@ -196,7 +196,7 @@ These five took most of the human effort of the final run. Almost all their mach
 ## 8. What is trusted
 
 - **Lean's kernel and Mathlib's axioms** (`propext`, `Classical.choice`, `Quot.sound`).
-- **`native_decide`.** The certificate checker is a Lean function over 64-bit interval arithmetic, executed as compiled code. This trusts the Lean compiler, the C compiler and the floating-point rounding behaviour of the machine. realfp's proof that the checker is sound is ordinary Lean and is checked by the kernel.
+- **`native_decide`.** The certificate checker is a Lean function over 64-bit interval arithmetic, executed as compiled code. This trusts the Lean compiler, the C compiler and the floating-point rounding behavior of the machine. realfp's proof that the checker is sound is ordinary Lean and is checked by the kernel.
 - **GPU check.** In passes A and B, certificates of 2 × 10⁶ hex digits or more were checked on the GPU, which adds the axiom `RealFP.Grid.gpu_check_trusted` for 219 records. Section 9 removes this by re-checking everything on the CPU.
 - **The translation.** The Lean definitions in `PrepPreamble.lean` are transcriptions of the HOL Light definitions. They have not been proved equal to them, and no tool connects the two systems. An error in a definition would make a Lean theorem say something other than the Flyspeck record. Most definitions are exercised by many records, which gives some protection against errors that make statements false, but none against errors that make them weaker.
 - **Sufficiency.** That these 812 records imply `the_nonlinear_inequalities` is proved in HOL Light, not in Lean.

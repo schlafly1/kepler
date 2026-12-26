@@ -2,11 +2,11 @@
 
 Roger Schlafly
 
-Draft of 12 December 2026
+12 December 2026
 
 ## Abstract
 
-The proof of the Kepler conjecture by Hales rests on a classification: every tame plane graph is isomorphic to one of a finite list, the archive, which today has 19,715 graphs. In the formal proof (Flyspeck) this is the one part that was done in Isabelle/HOL, by Bauer and Nipkow, and it enters the HOL Light proof as an assumption, `import_tame_classification`. We ported the definitions to Lean 4 and proved the classification there. The proof has two parts. A computation enumerates 2,122,001,239 graphs, finds 361,969 final ones, and checks that each is isomorphic to a graph of the archive; it runs as compiled code, in about five hours for the longest of four runs, or in 65 pieces side by side. A proof of 2,200 lines shows that the enumeration, which prunes heavily, loses no tame graph. For this second part the Isabelle development has about 11,000 lines; ours is shorter because it uses a much weaker invariant, which does not mention planarity. The Lean theorem depends on the three standard axioms and on four uses of `native_decide`, and on no `sorry`. The definitions were translated by hand, and their agreement with the Isabelle and HOL Light definitions is not checked by a machine. We state exactly what is checked and what is trusted.
+The proof of the Kepler conjecture by Hales rests on a classification: every tame plane graph is isomorphic to one of a finite list, the archive, which today has 19,715 graphs. In the formal proof (Flyspeck) this is the one part that was done in Isabelle/HOL, by Bauer and Nipkow, and it enters the HOL Light proof as an assumption, `import_tame_classification`. I ported the definitions to Lean 4 and proved the classification there. The proof has two parts. A computation enumerates 2,122,001,239 graphs, finds 361,969 final ones, and checks that each is isomorphic to a graph of the archive; it runs as compiled code, in about five hours for the longest of four runs, or in 65 pieces side by side. A proof of 2,200 lines shows that the enumeration, which prunes heavily, loses no tame graph. For this second part the Isabelle development has about 11,000 lines; mine is shorter because it uses a much weaker invariant, which does not mention planarity. The Lean theorem depends on the three standard axioms and on 65 uses of `native_decide`, and on no `sorry`. The definitions were translated by hand, and their agreement with the Isabelle and HOL Light definitions is not checked by a machine. I state exactly what is checked and what is trusted.
 
 ## 1. Background
 
@@ -27,7 +27,7 @@ HOL Light cannot run the Isabelle computation, so Flyspeck states the classifica
 
 and uses it as a hypothesis. The definitions on the right were translated from Isabelle to HOL Light by hand [1, section 8].
 
-Our aim is a proof of the Kepler conjecture in one system, Lean 4. This manuscript reports the first part that is complete in the sense of Flyspeck: the classification is a Lean theorem, with no hypothesis left open.
+My aim is a proof of the Kepler conjecture in one system, Lean 4. This manuscript reports the first part that is complete in the sense of Flyspeck: the classification is a Lean theorem, with no hypothesis left open.
 
 ## 2. Definitions
 
@@ -54,7 +54,7 @@ The seed `Seed p` is a polygon with `p + 3` vertices: one final face and one non
 
     def PlaneGraphs (g : Graph) : Prop := ∃ p, PlaneGraphsP p g
 
-`RTranCl f a b` says that `b` is reached from `a` by repeatedly choosing an element of the list `f` of successors. There is no topology in this definition. A plane graph is, by definition, what the enumeration generates. That every graph of a counterexample is of this form is a part of the Flyspeck proof that we have not ported.
+`RTranCl f a b` says that `b` is reached from `a` by repeatedly choosing an element of the list `f` of successors. There is no topology in this definition. A plane graph is, by definition, what the enumeration generates. That every graph of a counterexample is of this form is a part of the Flyspeck proof that this paper does not treat (section 7).
 
 ### 2.2 Tame graphs
 
@@ -118,9 +118,9 @@ Every final graph of the enumeration is reached from a graph of the frontier, an
 
 ### 4.2 Difference from the Isabelle computation
 
-The Isabelle computation collects the final graphs in a set modulo isomorphism, implemented by tries, and compares that set with the archive in both directions [4]. We need one direction only, that each final graph is in the archive, and test each final graph as it appears. Nothing is stored but the work list of the depth-first search, which stays short. The verified data structures of [4] (sets over a quasi-order, tries, a worklist combinator for partial functions) have no counterpart here; the fuel replaces the treatment of termination.
+The Isabelle computation collects the final graphs in a set modulo isomorphism, implemented by tries, and compares that set with the archive in both directions [4]. I need one direction only, that each final graph is in the archive, and test each final graph as it appears. Nothing is stored but the work list of the depth-first search, which stays short. The verified data structures of [4] (sets over a quasi-order, tries, a worklist combinator for partial functions) have no counterpart here; the fuel replaces the treatment of termination.
 
-The other direction, that every archive graph is generated, is not needed for the classification. We checked it outside the proof (section 4.3).
+The other direction, that every archive graph is generated, is not needed for the classification. I checked it outside the proof (section 4.3).
 
 ### 4.3 Results
 
@@ -169,7 +169,7 @@ This is `total_weight_lowerbound`.
 
 The Isabelle invariant `inv` has eleven parts. Five correspond to those below. The others say that the faces are distinct up to rotation, in the graph and at each vertex; that distinct faces have no edge in common; that no face is the reverse of another; that each edge of a nonfinal face has its opposite in a final face; and that there are at least two faces. The proofs that splitting a face preserves all of this take most of the 11,000 lines.
 
-We asked what the lower bound needs, and found that five properties are enough.
+I asked what the lower bound needs, and found that five properties are enough.
 
     structure Inv (g : Graph) : Prop where
       faces_ok : ∀ f ∈ g.faces, 3 ≤ f.vertices.length ∧ f.vertices.Nodup
@@ -179,7 +179,7 @@ We asked what the lower bound needs, and found that five properties are enough.
       subset : ∀ f ∈ g.faces, ∀ v ∈ f.vertices, v < g.countVertices
       sym : ∀ a b, g.Edge a b → g.Edge b a
 
-In words: a face has at least three vertices, all distinct; there is a face list for each vertex; the faces at a vertex are the faces that contain it, as a multiset; the vertices of faces are vertices of the graph; and if `b` follows `a` in some face, then `a` follows `b` in some face. Nothing says that the faces are distinct, that an edge lies in one face only, or that the graph is planar. A multiset is used because we do not prove that the faces are distinct.
+In words: a face has at least three vertices, all distinct; there is a face list for each vertex; the faces at a vertex are the faces that contain it, as a multiset; the vertices of faces are vertices of the graph; and if `b` follows `a` in some face, then `a` follows `b` in some face. Nothing says that the faces are distinct, that an edge lies in one face only, or that the graph is planar. A multiset is used because I do not prove that the faces are distinct.
 
 `Inv` is internal to the proof. It does not occur in the statement of the classification, so a weak invariant costs nothing in what is proved.
 
@@ -187,7 +187,7 @@ In words: a face has at least three vertices, all distinct; there is a face list
 
 `squanderLowerBound g` is the sum of `d |f|` over the final faces, plus `ExcessNotAt g`. For a vertex `v` all of whose faces are final, `ExcessAt g v` is the amount by which the vertex condition exceeds the face conditions: `b t q − t·d 3 − q·d 4` at a vertex with triangles and quadrilaterals only, and 6295 at a vertex of type (5, 0, 1). `ExcessNotAt g` is the maximum, found by a recursive search, of the sum of `ExcessAt g v` over a set of vertices no two of which are close. A vertex is close to `v` if it follows `v` in a face at `v`, or is opposite to `v` in a quadrilateral at `v`.
 
-The Isabelle proof partitions the vertices and faces of the graph and sums over the parts. Ours has four steps.
+The Isabelle proof partitions the vertices and faces of the graph and sums over the parts. Mine has four steps.
 
 1. *A witness.* The search returns its maximum on some list `V` of vertices, a sublist of the list of all vertices, such that for `u` before `v` in `V`, `v` is not close to `u` (`ExcessNotAt_witness`).
 2. *Separation.* A triangle or quadrilateral contains at most one vertex of `V` (`separated_small`). If it contained `u` and `v`, one of them would follow the other in the face, or they would be opposite in a quadrilateral. If `v` follows `u`, or they are opposite, `v` is close to `u`. If `u` follows `v`, then by the symmetry of edges `v` follows `u` in another face at `u`, and again `v` is close to `u`. This is the only use of `sym`.
@@ -208,11 +208,11 @@ In an extension the number of vertices does not decrease, and the degree of a ve
 
 This is the longest part (about 1,300 lines). It has to follow the functions that the Isabelle authors wrote for execution: `between`, `splitFace`, `subdivFace'`, the enumerator of index lists, and `indexToVertexList`.
 
-*Cyclic lists.* We write `Rot xs ys` if `xs = p ++ q` and `ys = q ++ p` for some `p`, `q`. All facts about faces are stated for a rotation of the vertex list that starts where it is convenient. In a list without repetition that is a rotation of `a :: b :: t`, the successor of `a` is `b`; in a rotation of `a :: l ++ b :: m`, the vertices between `a` and `b` are `l`. The edges of a face that is a rotation of `x :: K` are the consecutive pairs of `x :: K ++ [x]` (`face_edge_iff`).
+*Cyclic lists.* I write `Rot xs ys` if `xs = p ++ q` and `ys = q ++ p` for some `p`, `q`. All facts about faces are stated for a rotation of the vertex list that starts where it is convenient. In a list without repetition that is a rotation of `a :: b :: t`, the successor of `a` is `b`; in a rotation of `a :: l ++ b :: m`, the vertices between `a` and `b` are `l`. The edges of a face that is a rotation of `x :: K` are the consecutive pairs of `x :: K ++ [x]` (`face_edge_iff`).
 
 *Splitting.* `splitFace g u w f ws` cuts the face `f` from `u` to `w` through new vertices `ws`. If `f` is a rotation of `u :: l ++ w :: m`, the new faces are `ws.reverse ++ u :: l ++ [w]` and `w :: m ++ u :: ws`. With the previous lemma the edges of `f` and of the two new faces can be compared: the new faces have the edges of `f`, and a path from `u` to `w` through `ws` in both directions. So symmetry is preserved. The face lists at the vertices are updated by four replacements, and the multiset condition is checked for vertices in `l`, in `m`, for `u`, `w` and the new vertices (`splitFace_spec`).
 
-*Subdividing.* `subdivFace' g f u n vos` walks along a list `vos` of optional vertices and splits whenever the next vertex is not the successor of the present one, or new vertices are pending. We describe the list by a predicate `Targets R vos`: the targets are vertices of `R`, in the order of `R`, and the last target is the last element of `R`. The invariant of the walk is that `f` is a rotation of `u :: R ++ C`, where `R` is the part still ahead and `C` the part of the new face already built (`subdivFace'_spec`). The proof is by induction on `vos` and gives, with `Inv`, the size of the face that becomes final.
+*Subdividing.* `subdivFace' g f u n vos` walks along a list `vos` of optional vertices and splits whenever the next vertex is not the successor of the present one, or new vertices are pending. I describe the list by a predicate `Targets R vos`: the targets are vertices of `R`, in the order of `R`, and the last target is the last element of `R`. The invariant of the walk is that `f` is a rotation of `u :: R ++ C`, where `R` is the part still ahead and `C` the part of the new face already built (`subdivFace'_spec`). The proof is by induction on `vos` and gives, with `Inv`, the size of the face that becomes final.
 
 *The enumerator.* An index list of the enumerator is `0 :: mid ++ [|f| − 1]` with `mid` weakly increasing (`enumerator_spec`). Its image under `indexToVertexList` satisfies `Targets` (`targets_hideDups`).
 
@@ -240,7 +240,7 @@ Lean reports
       Tame.check_tri_0._native.native_decide.ax_1_1, Tame.check_quad_0._native.native_decide.ax_1_1,
       ... (65 in all: one for each slice of the enumeration)]
 
-The completeness of the pruning and the reduction are checked by the Lean kernel. The four enumerations are run as compiled code, and Lean accepts their answers; this trusts the Lean compiler and the C compiler. It is the same kind of trust as in the Isabelle proof, which evaluates generated ML code, and as in our proofs of the nonlinear inequalities and the linear programs.
+The completeness of the pruning and the reduction are checked by the Lean kernel. The four enumerations are run as compiled code, and Lean accepts their answers; this trusts the Lean compiler and the C compiler. It is the same kind of trust as in the Isabelle proof, which evaluates generated ML code, and as in my proofs of the nonlinear inequalities and the linear programs.
 
 The search for isomorphisms and the hash table need no trust. A wrong candidate is rejected by `IsIso`, and a missing one makes the check fail.
 
@@ -248,17 +248,17 @@ The search for isomorphisms and the hash table need no trust. A wrong candidate 
 
 **The translation.** The definitions were ported by hand from the Isabelle theories. The theorem is about the Lean definitions. That `PlaneGraphs`, `tame`, `Iso` and the archive agree with those of Isabelle, and with those of HOL Light behind `import_tame_classification`, is not checked by a machine. Flyspeck has the same gap between Isabelle and HOL Light, and for the same reason: the translation was done by hand.
 
-The exact reproduction of the archive is evidence for the port of the enumeration and of isomorphism: an error in `nextPlane`, in the pruning or in `IsIso` would very probably change the set of final graphs. It is weaker evidence for `tame`, which is not executed. The computation runs only the pruning tests, and `tame` enters through the proofs of section 5. An error that made the Lean `tame` stronger than Flyspeck's would leave our theorem true and make it too weak to use.
+The exact reproduction of the archive is evidence for the port of the enumeration and of isomorphism: an error in `nextPlane`, in the pruning or in `IsIso` would very probably change the set of final graphs. It is weaker evidence for `tame`, which is not executed. The computation runs only the pruning tests, and `tame` enters through the proofs of section 5. An error that made the Lean `tame` stronger than Flyspeck's would leave my theorem true and make it too weak to use.
 
-We compared `tame` by hand with both sources: `Tame.thy` of Isabelle, and `import_tame_classification.hl` of Flyspeck, which holds the HOL Light definition used in the final theorem (with supporting definitions in `tame_defs.hl`). The constants, the three admissibility conditions and the six tameness conditions agree term by term. One difference is immaterial. The faces at a vertex `v` are the entry `v` of the face lists, which Isabelle and HOL Light leave unspecified when `v` is out of range, and which is the empty list in Lean. Tameness refers to vertices below the number of vertices only, and for a graph of the enumeration the face lists have that length (the part `len` of `Inv`).
+I compared `tame` by hand with both sources: `Tame.thy` of Isabelle, and `import_tame_classification.hl` of Flyspeck, which holds the HOL Light definition used in the final theorem (with supporting definitions in `tame_defs.hl`). The constants, the three admissibility conditions and the six tameness conditions agree term by term. One difference is immaterial. The faces at a vertex `v` are the entry `v` of the face lists, which Isabelle and HOL Light leave unspecified when `v` is out of range, and which is the empty list in Lean. Tameness refers to vertices below the number of vertices only, and for a graph of the enumeration the face lists have that length (the part `len` of `Inv`).
 
-We compared `PlaneGraphs` and `Iso` in the same way with the HOL Light definitions (`tame_defs.hl`, `tame_defs2.hl` and `import_tame_classification.hl`), following every definition they depend on, about 45 in all. The enumeration agrees definition by definition. The differences are of one kind: where HOL Light applies a partial function outside its domain (`HD`, `LAST`, `EL`, `the`, the minimum of an empty list), its value is unspecified, and Lean returns a default. No such application occurs on a graph of the enumeration. For most of them this is immediate or follows from `Inv`: a face has at least three vertices, and there is a face list for each vertex. For the list of heights it needs that there is a height for each vertex. That is proved in Lean as well (`heights_length`, in `TameProofs/Heights.lean`); it is not used in the classification. Isomorphism is stated differently: HOL Light uses sets of faces and their quotient by rotation, where Lean uses lists and bounded quantifiers. The two say the same, because rotation is an equivalence relation and a rotation by `n` is a rotation by `n` modulo the length. This is proved in Lean: `TameProofs/IsoEquiv.lean` restates the HOL Light definitions, with a set as a predicate, and proves that `iso_fgraph` holds exactly when `Iso` does (`isoFgraph_iff`). The theorem `tame_classification_hol` states the classification with that form of isomorphism. What remains by hand is that the restated definitions are those of HOL Light, eleven short lines. The HOL Light archive is the list of the graphs of `archive_all.ml` in their order.
+I compared `PlaneGraphs` and `Iso` in the same way with the HOL Light definitions (`tame_defs.hl`, `tame_defs2.hl` and `import_tame_classification.hl`), following every definition they depend on, about 45 in all. The enumeration agrees definition by definition. The differences are of one kind: where HOL Light applies a partial function outside its domain (`HD`, `LAST`, `EL`, `the`, the minimum of an empty list), its value is unspecified, and Lean returns a default. No such application occurs on a graph of the enumeration. For most of them this is immediate or follows from `Inv`: a face has at least three vertices, and there is a face list for each vertex. For the list of heights it needs that there is a height for each vertex. That is proved in Lean as well (`heights_length`, in `TameProofs/Heights.lean`); it is not used in the classification. Isomorphism is stated differently: HOL Light uses sets of faces and their quotient by rotation, where Lean uses lists and bounded quantifiers. The two say the same, because rotation is an equivalence relation and a rotation by `n` is a rotation by `n` modulo the length. This is proved in Lean: `TameProofs/IsoEquiv.lean` restates the HOL Light definitions, with a set as a predicate, and proves that `iso_fgraph` holds exactly when `Iso` does (`isoFgraph_iff`). The theorem `tame_classification_hol` states the classification with that form of isomorphism. What remains by hand is that the restated definitions are those of HOL Light, eleven short lines. The HOL Light archive is the list of the graphs of `archive_all.ml` in their order.
 
 These reviews are not machine checks.
 
 **The archive.** The archive files were converted by a script from Flyspeck's `formal_graph/archive/*.ML`. Flyspeck's HOL Light proof uses its own copy, `archive_all.ml`. A script (`scripts/cmp_archive.py`) compares the two: they hold the same 19,715 graphs, with the same faces and vertices in the same order. The comparison is done outside Lean, and it does not cover the HOL Light term that Flyspeck builds from `archive_all.ml`.
 
-**The geometry.** That a counterexample to the Kepler conjecture yields a tame plane graph in the sense of these definitions is the body of the Flyspeck proof. It was not in Lean when this was written; it is now (section 7).
+**The geometry.** That a counterexample to the Kepler conjecture yields a tame plane graph in the sense of these definitions is the body of the Flyspeck proof. It is in Lean too, outside this paper (section 7).
 
 ## 7. Where this stands in the whole proof
 
@@ -267,11 +267,7 @@ The repository has a Lean skeleton with the shape of Flyspeck's final theorem:
     theorem kepler_conjecture : KeplerConjecture :=
       kepler_of_tame_and_nonlinear tame_classification nonlinear_inequalities
 
-`KeplerConjecture` is stated with Mathlib, as Flyspeck states it: for every packing `V` there is a constant `c` such that the number of points of `V` in the ball of radius `r` is at most `π r³/√18 + c r²` for all `r ≥ 1`. `tame_classification` is the theorem of this manuscript. The other two items are marked `sorry`: the proof of the nonlinear inequalities as one Lean proposition (the proposition itself is stated, by a translation of the HOL Light sources), and the reduction, which is the text part of Flyspeck and its use of the linear programs. The inequalities themselves and the linear programs are proved in Lean in the form described in the companion manuscripts, and are not yet connected to the skeleton.
-
-So one of the two hypotheses of Flyspeck's final theorem is now a Lean theorem, subject to the translation of section 6.2.
-
-*Added 21 December 2026.* The other two items are now proved as well: `nonlinear_inequalities` from 813 statements checked with certificates, and `kepler_of_tame_and_nonlinear` by a port of the text part of Flyspeck with its linear programs. `Kepler.kepler_conjecture` has no hypothesis and no `sorry`. The manuscript `summary` describes the whole proof.
+`KeplerConjecture` is stated with Mathlib, as Flyspeck states it: for every packing `V` there is a constant `c` such that the number of points of `V` in the ball of radius `r` is at most `π r³/√18 + c r²` for all `r ≥ 1`. `tame_classification` is the theorem of this manuscript. The other two items are proved as well: `nonlinear_inequalities` from 813 statements checked with certificates, and `kepler_of_tame_and_nonlinear` by a port of the text part of Flyspeck with its linear programs. `Kepler.kepler_conjecture` has no hypothesis and no `sorry`. The paper [`summary`](summary.md) describes the whole proof.
 
 ## 8. Further work
 

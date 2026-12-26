@@ -16,7 +16,7 @@
 \title{The Flyspeck linear programs in Lean 4:\\
 42,501 infeasibility certificates checked in three minutes}
 \author{Roger Schlafly}
-\date{Draft of 11 December 2026, with a note of 21 December 2026}
+\date{11 December 2026, with a note of 21 December 2026}
 
 \begin{document}
 \maketitle
@@ -24,7 +24,7 @@
 \begin{abstract}
 The formal proof of the Kepler conjecture (Flyspeck) eliminates each of 19,715
 tame planar graphs by linear programming. Flyspeck reports about 15 hours for
-the verification of these linear programs in HOL Light. We regenerated all of
+the verification of these linear programs in HOL Light. I regenerated all of
 them from Flyspeck's own model, in exact rational arithmetic with interval
 enclosures for the irrational constants, and checked in Lean~4 with the
 \realfp{} library that every one is infeasible. There are 42,501 linear
@@ -36,7 +36,7 @@ of the graph is infeasible for every choice of real data inside the stated
 intervals. The result is narrower than Flyspeck's. The certificate check
 relies on compiled code (\code{native\_decide}); the exhaustiveness of the
 case splits and the correspondence between the linear programs and sphere
-packings are not proved in Lean. We state exactly what is checked and what is
+packings are not proved in Lean. I state exactly what is checked and what is
 trusted.
 \end{abstract}
 
@@ -111,9 +111,9 @@ rationals.
 
 \subsection{Case splitting}
 
-We ported the branching of Flyspeck's \code{lpproc.ml} and \code{hard\_lp.ml}
+I ported the branching of Flyspeck's \code{lpproc.ml} and \code{hard\_lp.ml}
 to Python. A node of the case tree is solved as a linear program without
-\main, maximising the sum of the \code{ln[i]}. If the maximum is at most
+\main, maximizing the sum of the \code{ln[i]}. If the maximum is at most
 11.9999 (Flyspeck's threshold) or the program is infeasible, the node is a
 leaf. Otherwise it is split:
 \begin{itemize}
@@ -137,7 +137,7 @@ case. The second effect is what makes the children stronger than the parent.
 \subsection{Exact data}
 
 GLPK computes in floating point, so the coefficients it produces are rounded.
-In a first run we used them as they were. The checked statements were then
+In a first run I used them as they were. The checked statements were then
 about linear programs close to the intended ones, with $\pi$ replaced by a
 17-digit decimal.
 
@@ -152,7 +152,7 @@ products and quotients.
 
 Two safeguards apply. Every exact coefficient, right-hand side and bound is
 compared with GLPK's floating-point value and must agree to $10^{-9}$, and the
-set of variables in each row must be the same, so an error in our parser would
+set of variables in each row must be the same, so an error in my parser would
 be noticed. And a Lean file, \code{Constants.lean}, proves that the four
 intervals contain the true constants. Those proofs use \realfp's
 kernel-checked interval tactic and depend on the three standard axioms only.
@@ -175,7 +175,7 @@ exactly, because the bounds on $x$ absorb the residual $r$, so a
 floating-point $y$ is enough.
 
 The vector $y$ comes from the search at no extra cost. The solver
-(HiGHS~\cite{highs}, through scipy) returns the dual solution of ``maximise
+(HiGHS~\cite{highs}, through scipy) returns the dual solution of ``maximize
 the sum of \code{ln} without \main'', and that vector together with
 multiplier 1 on \main{} is a certificate. For 195 leaves the program is
 infeasible even without \main, the solver returns no duals, and \realfp's
@@ -283,7 +283,7 @@ Peak memory of a process & 0.15 GB \\
 
 The elapsed time is that of the largest graph, which runs on one core. The
 exact evaluation in Python (0.11~s per leaf) costs more than solving the
-linear programs, and was not optimised.
+linear programs, and was not optimized.
 
 \subsection{The linear programs}
 
@@ -386,7 +386,7 @@ all data in its intervals. The soundness theorem of the check is proved in
 \realfp{} from the three standard axioms. Its application uses
 \code{native\_decide}: the check is run as compiled code, including \realfp's
 C interval kernels, and Lean accepts the result. Each batch theorem therefore
-depends on one compiler-trust axiom. This is the same trust as in our proofs
+depends on one compiler-trust axiom. This is the same trust as in my proofs
 of the nonlinear inequalities.
 
 Lean also checks, with standard axioms only, that the intervals for $\pi$,
@@ -398,7 +398,7 @@ $\sqrt8$, $\mathrm{sol}_0$ and $\rho_{218}$ contain those numbers.
 \begin{description}
 \item[The data.] The theorems say ``for all data in the intervals''. That the
 linear program defined by Flyspeck's model lies in the intervals is the claim
-of our generator. It is supported by exact arithmetic and by the comparison
+of my generator. It is supported by exact arithmetic and by the comparison
 with GLPK, and not by a Lean proof. In particular the enclosures of derived
 quantities such as $\mathrm{sol}_0/\pi$ are computed by interval arithmetic in
 Python. A Lean proof would need the model itself as a Lean definition.
@@ -411,7 +411,7 @@ deductions before solving it. One marks edges and triangles as long or short
 when that follows from the case. The other uses \main: with 13 nodes, too
 many high nodes contradict it, and then the remaining nodes are low. Of the
 61,724 tree nodes, 35,241 use such a deduction, nearly all in the 15 hard
-graphs. We ported the deductions as they are. No certificate checks them.
+graphs. I ported the deductions as they are. No certificate checks them.
 \item[The geometry.] That the rows of the linear programs hold for the
 quantities of a real packing is Flyspeck's theory of linear programming
 inequalities, proved in HOL Light. That the 19,715 graphs are all the tame
@@ -420,11 +420,11 @@ graphs is a separate part of Flyspeck. Neither is in Lean.
 points above: a wrong dual vector is rejected by Lean.
 \end{description}
 
-\subsection{What Flyspeck proves that we do not}
+\subsection{What Flyspeck proves that I do not}
 
 Flyspeck's linear programs are HOL Light theorems, derived inside the logic
 from the nonlinear inequalities and the properties of tame hypermaps, and
-their infeasibility is proved by the HOL Light kernel. Our result replaces
+their infeasibility is proved by the HOL Light kernel. My result replaces
 only the last step, the arithmetic of the certificates, and uses compiled code
 for it.
 
@@ -461,7 +461,7 @@ same check is interpreted and takes about six times longer.
 
 The gaps of Section~\ref{sec:gaps} suggest the order of further work. The
 model can be written as a Lean function from a case to a linear program with
-real coefficients; the enclosure hypotheses of our theorems then become
+real coefficients; the enclosure hypotheses of my theorems then become
 provable, and the theorems become statements about the true linear programs.
 The case tree can be represented in Lean with the covering property of each
 split as a lemma, and the two deductions can be replaced by certificates or
