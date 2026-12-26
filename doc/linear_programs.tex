@@ -113,7 +113,7 @@ rationals.
 
 I ported the branching of Flyspeck's \code{lpproc.ml} and \code{hard\_lp.ml}
 to Python. A node of the case tree is solved as a linear program without
-\main, maximising the sum of the \code{ln[i]}. If the maximum is at most
+\main, maximizing the sum of the \code{ln[i]}. If the maximum is at most
 11.9999 (Flyspeck's threshold) or the program is infeasible, the node is a
 leaf. Otherwise it is split:
 \begin{itemize}
@@ -175,7 +175,7 @@ exactly, because the bounds on $x$ absorb the residual $r$, so a
 floating-point $y$ is enough.
 
 The vector $y$ comes from the search at no extra cost. The solver
-(HiGHS~\cite{highs}, through scipy) returns the dual solution of ``maximise
+(HiGHS~\cite{highs}, through scipy) returns the dual solution of ``maximize
 the sum of \code{ln} without \main'', and that vector together with
 multiplier 1 on \main{} is a certificate. For 195 leaves the program is
 infeasible even without \main, the solver returns no duals, and \realfp's
@@ -283,7 +283,7 @@ Peak memory of a process & 0.15 GB \\
 
 The elapsed time is that of the largest graph, which runs on one core. The
 exact evaluation in Python (0.11~s per leaf) costs more than solving the
-linear programs, and was not optimised.
+linear programs, and was not optimized.
 
 \subsection{The linear programs}
 

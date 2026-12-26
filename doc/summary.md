@@ -14,7 +14,8 @@ a classification of tame graphs, a list of nonlinear inequalities, a family of
 linear programs, and the argument that joins them are all in Lean. A new Lean
 library, `realfp`, checks the numerical certificates. The computations run as
 compiled code outside the Lean kernel, and I state what is trusted. On one
-20-core computer with a GPU the whole proof is checked in a few hours.
+20-core computer with a 24 GB GPU the whole proof is checked in under
+three hours.
 
 ## Background
 
@@ -112,8 +113,24 @@ that the density is at most π/√18, with an error of order 1/r. It is
 the statement of Flyspeck. As there, the constant `c` may depend on
 `V`, and nothing is said about which packings are optimal: other packings
 made of the same hexagonal layers have the same density. The theorem is the
-upper bound. That the face-centered cubic packing attains it is an elementary
-computation.
+upper bound. That the face-centered cubic packing attains it is proved in
+`Kepler/FCC.lean`, independently of `Kepler.kepler_conjecture`. The
+file defines the face-centered cubic lattice `fcc`, the points
+√2(a, b, c) with a, b, c integers and a + b + c even, and proves
+that it is a packing (`fcc_packing`). By comparing the cells of the
+lattice with balls, it proves the two bounds with an error of order r²:
+there are constants such that for all r ≥ 1,
+
+> π r³/√18 − c₁ r² ≤ |`fcc` ∩ B(0, r)| ≤ π r³/√18 + c₂ r²
+
+(`fcc_density_lower_bound` and `fcc_density_upper_bound`), and
+hence |`fcc` ∩ B(0, r)|/r³ → π/√18 as r → ∞
+(`fcc_density_tendsto`). The same limit, written as the ratio of the
+volume of the balls of the packing whose centers lie in B(0, r) to the volume
+of B(0, r), is `fcc_packing_density_tendsto`. These theorems depend
+only on the three standard axioms of Lean, `propext`,
+`Classical.choice` and `Quot.sound`, with no `sorry` and no
+`native_decide`.
 
 The proof is put together as in Flyspeck's final theorem
 (`Kepler/Skeleton.lean`):
@@ -471,9 +488,10 @@ Lean: the two hypotheses of the implication are the same Lean propositions that
 the computations prove, and nothing is translated between them. The limitations
 are these.
 
-* *The upper bound.* The theorem bounds the density. It does not say
-  which packings attain the bound, and the constant `c` depends on the
-  packing.
+* *The upper bound.* The theorem bounds the density. That the
+  face-centered cubic lattice attains the bound is proved in
+  `Kepler/FCC.lean`, but neither theorem says which other packings attain
+  it, and the constant `c` depends on the packing.
 * *Compiled code.* A proof checked by the kernel alone would be
   stronger, but the enumeration of two billion graphs and the largest certificates
   are far beyond what the kernel can now do.
@@ -510,7 +528,32 @@ modules and the derivation of the 541 records 10 CPU-hours, which with the
 implication took 85 minutes side by side on the 20 cores; then the 813 modules
 of the inequalities, 62 minutes. A second run from a fresh copy, with the
 certificates downloaded from the release, took 2 hours 25 minutes for the build
-(84 and 60 minutes for the two parts) and 2 hours 51 minutes in all.
+(84 and 60 minutes for the two parts) and 2 hours 51 minutes in all. This
+computer is `proart`: Windows 11 on ARM64, with Ubuntu under WSL 2, 20
+cores, 78 GiB of memory for WSL, and an NVIDIA RTX Spark N1X with 24 GB. The
+times of Table 1 and of the abstract are for this computer.
+
+The same fast check with `iv-gpu` was run on other computers in December
+2026.
+
+* `spark`, an NVIDIA DGX Spark with a GB10, native Linux on ARM64, 20
+  cores and 122 GiB of unified memory: 2 hours 40 minutes in all, with a peak of
+  71.6 GiB of memory.
+* `kepler`, Windows 11 on ARM64 under WSL 2, 20 cores, 49 GiB of
+  memory for WSL, and an RTX Spark N1X with 64 GB: 3 hours 56 minutes with the
+  default of 8 workers. With 20 workers it took 3 hours 37 minutes, but the
+  workers filled the memory and the swap.
+* `aegis`, Windows 11 on x86-64 under WSL 2, 32 cores, 31 GiB of
+  memory for WSL, and a 16 GB RTX 4080 SUPER: about 5 hours 54 minutes, counted
+  in two parts. The first stage, with 4 workers, took 3 hours 29 minutes, and the
+  later stages, with `GPU_JOBS=2`, took 2 hours 25 minutes, starting from
+  the first stage already built.
+
+With the checker `iv-tape` on the CPU, which adds no GPU axiom, a run on
+`gx10`, a 20-core ARM workstation, took 7 hours 52 minutes on 21 December
+2026, before the slow parts were divided. A complete run with the pure Lean
+checker (`IV64_BACKEND=pure`, `REALFP_GRID_CHECK=lean`) has not
+finished.
 
 The slow check makes the stored data and the generated files again and then
 checks the whole proof: `bash scripts/rebuild_slow.sh FLYSPECK`, with a

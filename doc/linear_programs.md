@@ -46,7 +46,7 @@ The model contains four irrational constants: π, √8, sol0 = 3 arccos(1/3) −
 
 ### 2.3 Case splitting
 
-I ported the branching of Flyspeck's `lpproc.ml` and `hard_lp.ml` to Python. A node of the case tree is solved as a linear program without `main`, maximising the sum of the `ln[i]`. If the maximum is at most 11.9999 (Flyspeck's threshold) or the program is infeasible, the node is a leaf. Otherwise it is split:
+I ported the branching of Flyspeck's `lpproc.ml` and `hard_lp.ml` to Python. A node of the case tree is solved as a linear program without `main`, maximizing the sum of the `ln[i]`. If the maximum is at most 11.9999 (Flyspeck's threshold) or the program is infeasible, the node is a leaf. Otherwise it is split:
 
 - a quadrilateral face into 5 cases, a pentagon into 11, a hexagon into 7, according to which diagonals are short;
 - a triangle into two cases, by whether its edge lengths sum to at most or at least 6.25;
@@ -77,7 +77,7 @@ Write a linear program as rows aᵢ·x ≤ bᵢ or aᵢ·x = bᵢ and bounds l �
 
 If the right side is negative, there is no feasible x. This is the bound of Neumaier and Shcherbina [5]. It does not require Aᵀy = 0 exactly, because the bounds on x absorb the residual r, so a floating-point y is enough.
 
-The vector y comes from the search at no extra cost. The solver (HiGHS [6], through scipy) returns the dual solution of "maximise the sum of ln without `main`", and that vector together with multiplier 1 on `main` is a certificate. For 195 leaves the program is infeasible even without `main`, the solver returns no duals, and realfp's tool computes a certificate from a phase-one problem.
+The vector y comes from the search at no extra cost. The solver (HiGHS [6], through scipy) returns the dual solution of "maximize the sum of ln without `main`", and that vector together with multiplier 1 on `main` is a certificate. For 195 leaves the program is infeasible even without `main`, the solver returns no duals, and realfp's tool computes a certificate from a phase-one problem.
 
 realfp evaluates the right side in outward-rounded binary64 interval arithmetic. With interval data the only change is that the entries of A and b enter as intervals. The statement proved is then about every real linear program whose data lie in the intervals.
 
@@ -138,7 +138,7 @@ The trees are very uneven. Six graphs have more than 200 leaves, and five of the
 | of which certificate check in Python | 0.31 h |
 | Peak memory of a process | 0.15 GB |
 
-The elapsed time is that of the largest graph, which runs on one core. The exact evaluation in Python (0.11 s per leaf) costs more than solving the linear programs, and was not optimised.
+The elapsed time is that of the largest graph, which runs on one core. The exact evaluation in Python (0.11 s per leaf) costs more than solving the linear programs, and was not optimized.
 
 ### 4.3 The linear programs
 

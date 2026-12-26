@@ -192,7 +192,7 @@ one record at a time although most of its records need under 12~GB.
 The gain in method comes from three sources. The search is untrusted and runs
 in native floating point, so only the final subdivision is checked. The check
 itself is compiled code, not kernel inference. The certificate format prunes
-with centred forms and monotonicity, so fewer boxes are needed than a plain
+with centered forms and monotonicity, so fewer boxes are needed than a plain
 bisection would use.
 
 \section{Setup}
@@ -392,7 +392,7 @@ search.}
 \item \emph{Compiled evaluation} (\code{native\_decide}). The certificate
 checker is a Lean function over 64-bit interval arithmetic, executed as
 compiled code. This trusts the Lean compiler, the C compiler and the
-floating-point rounding behaviour of the machine. The proof that the checker
+floating-point rounding behavior of the machine. The proof that the checker
 is sound is ordinary Lean and is checked by the kernel.
 \item \emph{The GPU check.} In passes A and B, the larger certificates were
 checked on the GPU, which adds an axiom for 219 records.

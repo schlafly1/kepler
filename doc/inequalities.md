@@ -89,7 +89,7 @@ The ratio is 38 in processor time and 12 in elapsed time. An earlier estimate of
 
 Three things qualify the ratio. The hardware is twelve years newer. The trust base is weaker (section 8). The elapsed time could be lower, because pass B ran one record at a time although most of its records need under 12 GB.
 
-The gain in method comes from three sources. The search is untrusted and runs in native floating point, so only the final subdivision is checked. The check itself is compiled code, not kernel inference. The certificate format prunes with centred forms and monotonicity, so fewer boxes are needed than a plain bisection would use.
+The gain in method comes from three sources. The search is untrusted and runs in native floating point, so only the final subdivision is checked. The check itself is compiled code, not kernel inference. The certificate format prunes with centered forms and monotonicity, so fewer boxes are needed than a plain bisection would use.
 
 ## 4. Setup
 
@@ -196,7 +196,7 @@ These five took most of the human effort of the final run. Almost all their mach
 ## 8. What is trusted
 
 - **Lean's kernel and Mathlib's axioms** (`propext`, `Classical.choice`, `Quot.sound`).
-- **`native_decide`.** The certificate checker is a Lean function over 64-bit interval arithmetic, executed as compiled code. This trusts the Lean compiler, the C compiler and the floating-point rounding behaviour of the machine. realfp's proof that the checker is sound is ordinary Lean and is checked by the kernel.
+- **`native_decide`.** The certificate checker is a Lean function over 64-bit interval arithmetic, executed as compiled code. This trusts the Lean compiler, the C compiler and the floating-point rounding behavior of the machine. realfp's proof that the checker is sound is ordinary Lean and is checked by the kernel.
 - **GPU check.** In passes A and B, certificates of 2 × 10⁶ hex digits or more were checked on the GPU, which adds the axiom `RealFP.Grid.gpu_check_trusted` for 219 records. Section 9 removes this by re-checking everything on the CPU.
 - **The translation.** The Lean definitions in `PrepPreamble.lean` are transcriptions of the HOL Light definitions. They have not been proved equal to them, and no tool connects the two systems. An error in a definition would make a Lean theorem say something other than the Flyspeck record. Most definitions are exercised by many records, which gives some protection against errors that make statements false, but none against errors that make them weaker.
 - **Sufficiency.** That these 812 records imply `the_nonlinear_inequalities` is proved in HOL Light, not in Lean.

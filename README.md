@@ -2,7 +2,7 @@
 
 ## The Kepler conjecture
 
-The Kepler conjecture says that no packing of equal balls in three-dimensional space is denser than the familiar pile of cannonballs, the face-centred cubic packing. Its density is π/√18, about 0.7405. Kepler stated this in 1611, and it stood open for almost four centuries.
+The Kepler conjecture says that no packing of equal balls in three-dimensional space is denser than the familiar pile of cannonballs, the face-centered cubic packing. Its density is π/√18, about 0.7405. Kepler stated this in 1611, and it stood open for almost four centuries.
 
 ## The Hales proof
 
@@ -63,6 +63,6 @@ This builds the whole proof in Lean from the sources and the stored search resul
 
 The proofs by computation use `native_decide`, which trusts compiled code. If the certificates of the inequalities are checked on a GPU, one more axiom says that the GPU's results are trusted. The CPU checker also runs C code, which `#print axioms` does not show. To know what is proved, read [`formal/Kepler/Statement.lean`](formal/Kepler/Statement.lean): the other definitions, translated from HOL Light and Isabelle by hand or by script, are used only inside the proof, so an error in them could not make the final theorem false. See [`doc/summary.md`](doc/summary.md) and [`formal/README.md`](formal/README.md).
 
-## Licence
+## License
 
 MIT ([`LICENSE`](LICENSE)). [`NOTICE.md`](NOTICE.md) lists the work this is translated or derived from: Flyspeck, and the Isabelle development of Bauer and Nipkow.
