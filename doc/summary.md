@@ -601,15 +601,15 @@ version of HOL Light. The aim here was to remove those joints and to shorten the
 time, and it was possible only because Flyspeck had already found a proof that a
 computer can check.
 
-This work also depends heavily on Lean 4, Mathlib 4.37.1, and realfp 0.3.1.
+This work also depends heavily on Lean 4.36.0, Mathlib 4.36.0, and `realfp` 0.3.1.
 Lean entirely replaces the proof assistants used by Flyspeck. The details of the new
 Kepler proofs are quite a bit different from Flyspeck, because the new ones are written
-in Lean and build on the large body of theorems in Mathlib. The library realfp
-does all the number crunching, and it generates the Lean proofs for hundreds of inequalities.
+in Lean and build on the large body of theorems in Mathlib. The library `realfp`
+does all the number crunching, generating and checking the interval certificates for the linear programs and for hundreds of nonlinear inequalities.
 
 I used AI tools extensively to import the Flyspeck formulas, inequalities, reductions, and proofs,
 and to generate new Lean proofs.
-I also used several x86-64 and arm64 gpu computers, some with as much as 128GB of memory.
+I also used several x86-64 and ARM64 GPU computers, some with as much as 128 GB of memory.
 The computers did the number crunching and Lean verification. I also used AI tools to manage
 computer runs, edit documents, and maintain the public repository.
 
