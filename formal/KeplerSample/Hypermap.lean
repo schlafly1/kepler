@@ -134,7 +134,8 @@ theorem orbit_subset {s : Set α} {u : α → α} (hu : Permutes u s) {x : α} (
 theorem COM_POWER (n : ℕ) (f : α → α) : f^[n + 1] = f ∘ f^[n] := iterate_succ' f n
 theorem COM_POWER_FUNCTION (f : α → α) (x : α) (n : ℕ) : f (f^[n] x) = f^[n + 1] x :=
   (iterate_succ_apply' f n x).symm
-theorem POWER_FUNCTION (f : α → α) (x : α) (n : ℕ) : f^[n] (f x) = f^[n + 1] x := rfl
+theorem POWER_FUNCTION (f : α → α) (x : α) (n : ℕ) : f^[n] (f x) = f^[n + 1] x :=
+  (iterate_succ_apply f n x).symm
 theorem addition_exponents (m n : ℕ) (f : α → α) : f^[m + n] = f^[m] ∘ f^[n] := iterate_add f m n
 theorem multiplication_exponents (m n : ℕ) (f : α → α) : f^[m * n] = (f^[n])^[m] := by
   rw [Nat.mul_comm]; exact iterate_mul f n m

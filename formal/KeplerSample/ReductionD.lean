@@ -86,9 +86,9 @@ theorem beta_chain {f : Tame.Face} (hn : f.vertices.Nodup) (g : Tame.Graph) :
       have h1 := h (k + 1) (Nat.succ_lt_succ hk)
       rw [List.getElem?_cons_succ] at h1
       rw [h1, hc]
-      rfl)]
+      rw [iterate_succ_apply])]
     rw [hc]
-    rfl
+    rw [List.length_cons, iterate_succ_apply]
 
 /-- `subdiv_single_step_betwn`. -/
 theorem beta_between {f : Tame.Face} (hn : f.vertices.Nodup) (g : Tame.Graph) {u v : ℕ}

@@ -390,7 +390,7 @@ theorem quot_orbit (hg : GoodList L) (hend : (hypermapOfList L).IsEdgeNondegener
         omega
       rw [e] at hm ⊢
       obtain ⟨n, -, hn⟩ := ih (m - (k + 1)) (by omega) _ hzQ hm
-      exact ⟨n + 1, Nat.zero_le _, by rw [hn]; rfl⟩
+      exact ⟨n + 1, Nat.zero_le _, by rw [hn, iterate_succ_apply]⟩
 
 /-- The node of a dart of the quotient: the darts with the same first entry. -/
 theorem quot_node_eq (hg : GoodList L) (hn : GoodListNodes L)

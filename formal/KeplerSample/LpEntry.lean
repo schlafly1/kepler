@@ -67,7 +67,7 @@ theorem reachB_sound (L : List (List ℕ)) :
     · exact ⟨0, h⟩
     · obtain ⟨n, hn⟩ := reachB_sound L k _ _ h
       rw [nListB_eq] at hn
-      exact ⟨n + 1, hn⟩
+      exact ⟨n + 1, (iterate_succ_apply _ _ _).trans hn⟩
 
 variable {L : List (List ℕ)}
 

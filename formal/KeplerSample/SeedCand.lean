@@ -121,7 +121,7 @@ theorem fpath_spec {R : List (ℕ × ℕ)} (hRn : R.Nodup) (hRd : ∀ d ∈ R, d
     rw [e] at c l m ⊢
     refine ⟨contour_cons (hRd u hu) (Or.inl rfl) c, ?_, fun d hd => ?_⟩
     · rw [List.getLast?_cons_cons, l]
-      rfl
+      rw [iterate_succ_apply]
     · rcases List.mem_cons.1 hd with rfl | h
       · exact hu
       · exact m d h

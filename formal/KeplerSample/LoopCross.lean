@@ -206,7 +206,8 @@ theorem nu_iter_inj (hg : GoodList L) : ∀ (i : ℕ) {x y : ℕ × ℕ}, x ∈ 
   | succ i ih =>
     intro x y hx hy h
     exact nu_inj hg hx hy
-      (ih (fList_mem hg (eList_mem hg hx)) (fList_mem hg (eList_mem hg hy)) h)
+      (ih (fList_mem hg (eList_mem hg hx)) (fList_mem hg (eList_mem hg hy))
+        ((iterate_succ_apply _ _ _).symm.trans (h.trans (iterate_succ_apply _ _ _))))
 
 /-- The inverse of the node map. -/
 theorem nu_n (hg : GoodList L) : ∀ (k : ℕ) {d : ℕ × ℕ}, d ∈ dartsOfList L →
@@ -218,7 +219,7 @@ theorem nu_n (hg : GoodList L) : ∀ (k : ℕ) {d : ℕ × ℕ}, d ∈ dartsOfLi
     intro d hd
     have e : (fList L ∘ eList)^[k + 1] ((nList L)^[k + 1] d) =
         (fList L ∘ eList) ((fList L ∘ eList)^[k] ((nList L)^[k] (nList L d))) :=
-      iterate_succ_apply' _ _ _
+      by rw [iterate_succ_apply' (fList L ∘ eList) k, iterate_succ_apply (nList L) k]
     have hnd : nList L d ∈ dartsOfList L := (nList_iter hg hd 1).1
     rw [e, ih hnd]
     exact fe_nList hg hd

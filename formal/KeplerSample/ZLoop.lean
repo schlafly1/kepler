@@ -32,8 +32,10 @@ theorem face_conn {X : ℕ × ℕ → Prop} (hg : GoodList L) : ∀ (k : ℕ) (d
     exact conn_refl hd (h 0 (Nat.le_refl _))
   | succ k ih =>
     intro d hd h
-    have := ih (fList L d) (fList_mem hg hd) (fun j hj => h (j + 1) (by omega))
-    exact conn_cons hd (h 0 (Nat.zero_le _)) (Or.inl rfl) this
+    have := ih (fList L d) (fList_mem hg hd)
+      (fun j hj => (iterate_succ_apply (fList L) j d).symm ▸ h (j + 1) (by omega))
+    exact conn_cons hd (h 0 (Nat.zero_le _)) (Or.inl rfl)
+      ((iterate_succ_apply (fList L) k d).symm ▸ this)
 
 /-- The contour along a loop. -/
 theorem loop_conn {s : List (ℕ × ℕ)} (hs : s.Nodup) (hl : LoopList L s) :
@@ -45,7 +47,8 @@ theorem loop_conn {s : List (ℕ × ℕ)} (hs : s.Nodup) (hl : LoopList L s) :
     exact conn_refl (hl z hz).1 hz
   | succ k ih =>
     intro z hz
-    exact conn_cons (hl z hz).1 hz (hl z hz).2 (ih (nextEl s z) (nextEl_mem hs hz))
+    exact conn_cons (hl z hz).1 hz (hl z hz).2
+      ((iterate_succ_apply (nextEl s) k z).symm ▸ ih (nextEl s z) (nextEl_mem hs hz))
 
 /-- The last dart of the part of a dart of a loop: it is a dart at the same node. -/
 theorem part_end (hg : GoodList L) {N : List (List (ℕ × ℕ))} (hnorm : NormalList L N)
@@ -172,15 +175,17 @@ theorem z_in_loop (hg : GoodList L) (hn : GoodListNodes L) (hsep : LoopSep L)
       · have hjl : (fList L)^[j + 1] (lY L r x) ∈ l := by
           rw [← l_get hlk j h]
           exact List.getElem_mem _
-        exact hl _ hjl (hrsub _ hjr)
+        exact hl _ hjl (hrsub _ ((iterate_succ_apply (fList L) j (lY L r x)).symm ▸ hjr))
       · have hj' : j = l.length := by omega
         subst hj'
-        have hz' : (fList L)^[l.length + 1] (lY L r x) ∈ r := hjr
+        have hz' : (fList L)^[l.length + 1] (lY L r x) ∈ r :=
+          (iterate_succ_apply (fList L) l.length (lY L r x)).symm ▸ hjr
         rw [hlz] at hz'
         exact hzr hz'
     have hX0 := face_conn (X := fun d => d ∉ r) hg l.length _ (fList_mem hg hyd) h1
     have hX1 : Conn L (fun d => d ∉ r) (fList L (lY L r x)) (lZ L N r x) := by
-      have e : (fList L)^[l.length] (fList L (lY L r x)) = lZ L N r x := hlz
+      have e : (fList L)^[l.length] (fList L (lY L r x)) = lZ L N r x :=
+        (iterate_succ_apply (fList L) l.length (lY L r x)).symm.trans hlz
       rw [e] at hX0
       exact hX0
     have hzy1 : (lZ L N r x).1 ≠ (lY L r x).1 :=
