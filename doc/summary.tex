@@ -7,7 +7,12 @@
 \usepackage{booktabs}
 \usepackage{alltt}
 \usepackage[hidelinks]{hyperref}
-\usepackage[htt]{hyphenat}
+\hypersetup{pdftitle={The Kepler conjecture in Lean 4}, pdfauthor={Roger Schlafly}}
+\usepackage{hyphenat}
+% Break after an underscore without printing a hyphen.
+\makeatletter
+\renewcommand{\BreakableUnderscore}{\leavevmode\nobreak\hskip\z@skip\textunderscore\penalty\exhyphenpenalty\hskip\z@skip\relax}
+\makeatother
 \sloppy
 \emergencystretch=3em
 
@@ -549,11 +554,11 @@ of \realfp, and will need work to follow later ones.
 
 \section{Reproduction}\label{sec:repro}
 
-The sources are at \url{https://github.com/schlafly1/kepler}. With Lean's installer
+The sources are at \url{https://github.com/schlafly1/kepler}, at the tag \code{arxiv-v1}. With Lean's installer
 \code{elan}:
 
 \begin{alltt}
-git clone https://github.com/schlafly1/kepler
+git clone --branch arxiv-v1 https://github.com/schlafly1/kepler
 cd kepler/formal
 bash scripts/verify_fast.sh
 \end{alltt}
@@ -645,7 +650,7 @@ version of HOL Light. The aim here was to remove those joints and to shorten the
 time, and it was possible only because Flyspeck had already found a proof that a
 computer can check.
 
-This work also depends heavily on Lean 4.36.0, Mathlib 4.36.0, and \realfp{} 0.3.1.
+This work also depends heavily on Lean 4.37.1, Mathlib 4.37.1, and \realfp{} 0.3.1 (commit \code{1ec1e42}).
 Lean entirely replaces the proof assistants used by Flyspeck. The details of the new
 Kepler proofs are quite a bit different from Flyspeck, because the new ones are written
 in Lean and build on the large body of theorems in Mathlib. The library \realfp{}
@@ -664,24 +669,24 @@ L. T. Hoang, C. Kaliszyk, V. Magron, S. McLaughlin, T. T. Nguyen,
 Q. T. Nguyen, T. Nipkow, S. Obua, J. Pleso, J. Rute, A. Solovyev,
 T. H. A. Ta, N. T. Tran, T. D. Trieu, J. Urban, K. Vu, R. Zumkeller,
 \emph{A formal proof of the Kepler conjecture}, Forum of Mathematics, Pi
-\textbf{5} (2017), e2. arXiv:1501.02155.
+\textbf{5} (2017), e2. \href{https://doi.org/10.1017/fmp.2017.1}{doi:10.1017/fmp.2017.1}. arXiv:1501.02155.
 
 \bibitem{flyspeckrepo} The Flyspeck project,
 \url{https://github.com/flyspeck/flyspeck}.
 
 \bibitem{hales} T. C. Hales, \emph{A proof of the Kepler conjecture}, Annals
-of Mathematics \textbf{162} (2005), 1065--1185.
+of Mathematics \textbf{162} (2005), 1065--1185. \href{https://doi.org/10.4007/annals.2005.162.1065}{doi:10.4007/annals.2005.162.1065}.
 
 \bibitem{dsp} T. C. Hales, \emph{Dense Sphere Packings: A Blueprint for Formal
 Proofs}, London Mathematical Society Lecture Note Series 400, Cambridge
-University Press, 2012.
+University Press, 2012. \href{https://doi.org/10.1017/CBO9781139193894}{doi:10.1017/CBO9781139193894}.
 
 \bibitem{retrospective} T. Hales, \emph{The formal proof of the Kepler
 conjecture: a critical retrospective}, 2024. arXiv:2402.08032.
 
 \bibitem{marchal} C. Marchal, \emph{Study of the Kepler's conjecture: the
-problem of the closest packing}, Mathematische Zeitschrift, 2011.
-doi:10.1007/s00209-009-0644-2.
+problem of the closest packing}, Mathematische Zeitschrift \textbf{267} (2011),
+737--765. \href{https://doi.org/10.1007/s00209-009-0644-2}{doi:10.1007/s00209-009-0644-2}.
 
 \bibitem{gauss} C. F. Gauss, \emph{Untersuchungen \"uber die Eigenschaften der
 positiven tern\"aren quadratischen Formen von Ludwig August Seeber},
@@ -693,11 +698,11 @@ Kugel und im Raum}, Springer, 1953.
 
 \bibitem{nbs} T. Nipkow, G. Bauer and P. Schultz, \emph{Flyspeck I: Tame
 graphs}, in: Automated Reasoning (IJCAR 2006), Lecture Notes in Computer
-Science 4130, Springer, 2006, 21--35.
+Science 4130, Springer, 2006, 21--35. \href{https://doi.org/10.1007/11814771\_4}{doi:10.1007/11814771\_4}.
 
 \bibitem{nipkow} T. Nipkow, \emph{Verified efficient enumeration of plane
 graphs modulo isomorphism}, in: Interactive Theorem Proving (ITP 2011),
-Lecture Notes in Computer Science 6898, Springer, 2011, 281--296.
+Lecture Notes in Computer Science 6898, Springer, 2011, 281--296. \href{https://doi.org/10.1007/978-3-642-22863-6\_21}{doi:10.1007/978-3-642-22863-6\_21}.
 
 \bibitem{afp} G. Bauer and T. Nipkow, \emph{Flyspeck I: Tame graphs}, Archive
 of Formal Proofs, 2006. \url{https://isa-afp.org/entries/Flyspeck-Tame.html}
@@ -705,6 +710,7 @@ of Formal Proofs, 2006. \url{https://isa-afp.org/entries/Flyspeck-Tame.html}
 \bibitem{solovyev} A. Solovyev and T. C. Hales, \emph{Formal verification of
 nonlinear inequalities with Taylor interval approximations}, NASA Formal
 Methods 2013, Lecture Notes in Computer Science 7871, Springer, 2013, 383--397.
+\href{https://doi.org/10.1007/978-3-642-38088-4\_26}{doi:10.1007/978-3-642-38088-4\_26}.
 
 \bibitem{dim8} S. Hariharan, C. Birkbeck, S. Lee, H. K. G. Ma, B. Mehta,
 A. Poiroux and M. Viazovska, \emph{Progress in formalizing sphere packing in
@@ -712,26 +718,26 @@ dimension 8}, 2026. arXiv:2604.23468.
 
 \bibitem{lean4} L. de Moura and S. Ullrich, \emph{The Lean 4 theorem prover and
 programming language}, CADE 28, Lecture Notes in Computer Science 12699,
-Springer, 2021, 625--635.
+Springer, 2021, 625--635. \href{https://doi.org/10.1007/978-3-030-79876-5\_37}{doi:10.1007/978-3-030-79876-5\_37}.
 
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library},
-Proceedings of CPP 2020, ACM, 2020, 367--381.
+Proceedings of CPP 2020, ACM, 2020, 367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
 
 \bibitem{realfp} R. Schlafly, \emph{realfp},
 \url{https://github.com/schlafly1/realfp}.
 
 \bibitem{ineq} R. Schlafly, \emph{The Flyspeck nonlinear inequalities in
-Lean 4}, 2026, \code{doc/inequalities.pdf} in the repository.
+Lean 4}, 2026, \url{https://github.com/schlafly1/kepler/blob/arxiv-v1/doc/inequalities.pdf}.
 
 \bibitem{tame} R. Schlafly, \emph{The classification of tame graphs in
-Lean 4}, 2026, \code{doc/tame\_graphs.pdf} in the repository.
+Lean 4}, 2026, \url{https://github.com/schlafly1/kepler/blob/arxiv-v1/doc/tame_graphs.pdf}.
 
 \bibitem{lp} R. Schlafly, \emph{The Flyspeck linear programs in Lean 4}, 2026,
-\code{doc/linear\_programs.pdf} in the repository.
+\url{https://github.com/schlafly1/kepler/blob/arxiv-v1/doc/linear_programs.pdf}.
 
 \bibitem{highs} Q. Huangfu and J. A. J. Hall, \emph{Parallelizing the dual
 revised simplex method}, Mathematical Programming Computation \textbf{10}
-(2018), 119--142.
+(2018), 119--142. \href{https://doi.org/10.1007/s12532-017-0130-5}{doi:10.1007/s12532-017-0130-5}.
 
 \end{thebibliography}
 

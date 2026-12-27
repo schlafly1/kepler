@@ -505,11 +505,11 @@ are these.
 
 ## Reproduction
 
-The sources are at <https://github.com/schlafly1/kepler>. With Lean's installer
+The sources are at <https://github.com/schlafly1/kepler>, at the tag `arxiv-v1`. With Lean's installer
 `elan`:
 
 ```
-git clone https://github.com/schlafly1/kepler
+git clone --branch arxiv-v1 https://github.com/schlafly1/kepler
 cd kepler/formal
 bash scripts/verify_fast.sh
 ```
@@ -601,7 +601,7 @@ version of HOL Light. The aim here was to remove those joints and to shorten the
 time, and it was possible only because Flyspeck had already found a proof that a
 computer can check.
 
-This work also depends heavily on Lean 4.36.0, Mathlib 4.36.0, and `realfp` 0.3.1.
+This work also depends heavily on Lean 4.37.1, Mathlib 4.37.1, and `realfp` 0.3.1 (commit `1ec1e42`).
 Lean entirely replaces the proof assistants used by Flyspeck. The details of the new
 Kepler proofs are quite a bit different from Flyspeck, because the new ones are written
 in Lean and build on the large body of theorems in Mathlib. The library `realfp`
@@ -615,42 +615,42 @@ computer runs, edit documents, and maintain the public repository.
 
 ## References
 
-1. T. Hales, M. Adams, G. Bauer, T. D. Dang, J. Harrison, L. T. Hoang, C. Kaliszyk, V. Magron, S. McLaughlin, T. T. Nguyen, Q. T. Nguyen, T. Nipkow, S. Obua, J. Pleso, J. Rute, A. Solovyev, T. H. A. Ta, N. T. Tran, T. D. Trieu, J. Urban, K. Vu, R. Zumkeller, *A formal proof of the Kepler conjecture*, Forum of Mathematics, Pi 5 (2017), e2. arXiv:1501.02155.
+1. T. Hales, M. Adams, G. Bauer, T. D. Dang, J. Harrison, L. T. Hoang, C. Kaliszyk, V. Magron, S. McLaughlin, T. T. Nguyen, Q. T. Nguyen, T. Nipkow, S. Obua, J. Pleso, J. Rute, A. Solovyev, T. H. A. Ta, N. T. Tran, T. D. Trieu, J. Urban, K. Vu, R. Zumkeller, *A formal proof of the Kepler conjecture*, Forum of Mathematics, Pi 5 (2017), e2. [doi:10.1017/fmp.2017.1](https://doi.org/10.1017/fmp.2017.1). arXiv:1501.02155.
 
 2. The Flyspeck project, <https://github.com/flyspeck/flyspeck>.
 
-3. T. C. Hales, *A proof of the Kepler conjecture*, Annals of Mathematics 162 (2005), 1065–1185.
+3. T. C. Hales, *A proof of the Kepler conjecture*, Annals of Mathematics 162 (2005), 1065–1185. [doi:10.4007/annals.2005.162.1065](https://doi.org/10.4007/annals.2005.162.1065).
 
-4. T. C. Hales, *Dense Sphere Packings: A Blueprint for Formal Proofs*, London Mathematical Society Lecture Note Series 400, Cambridge University Press, 2012.
+4. T. C. Hales, *Dense Sphere Packings: A Blueprint for Formal Proofs*, London Mathematical Society Lecture Note Series 400, Cambridge University Press, 2012. [doi:10.1017/CBO9781139193894](https://doi.org/10.1017/CBO9781139193894).
 
 5. T. Hales, *The formal proof of the Kepler conjecture: a critical retrospective*, 2024. arXiv:2402.08032.
 
-6. C. Marchal, *Study of the Kepler's conjecture: the problem of the closest packing*, Mathematische Zeitschrift, 2011. doi:10.1007/s00209-009-0644-2.
+6. C. Marchal, *Study of the Kepler's conjecture: the problem of the closest packing*, Mathematische Zeitschrift 267 (2011), 737–765. [doi:10.1007/s00209-009-0644-2](https://doi.org/10.1007/s00209-009-0644-2).
 
 7. C. F. Gauss, *Untersuchungen über die Eigenschaften der positiven ternären quadratischen Formen von Ludwig August Seeber*, Göttingische gelehrte Anzeigen, July 1831. Reprinted in Journal für die reine und angewandte Mathematik 20 (1840), 312–320.
 
 8. L. Fejes Tóth, *Lagerungen in der Ebene, auf der Kugel und im Raum*, Springer, 1953.
 
-9. T. Nipkow, G. Bauer and P. Schultz, *Flyspeck I: Tame graphs*, in: Automated Reasoning (IJCAR 2006), Lecture Notes in Computer Science 4130, Springer, 2006, 21–35.
+9. T. Nipkow, G. Bauer and P. Schultz, *Flyspeck I: Tame graphs*, in: Automated Reasoning (IJCAR 2006), Lecture Notes in Computer Science 4130, Springer, 2006, 21–35. [doi:10.1007/11814771_4](https://doi.org/10.1007/11814771_4).
 
-10. T. Nipkow, *Verified efficient enumeration of plane graphs modulo isomorphism*, in: Interactive Theorem Proving (ITP 2011), Lecture Notes in Computer Science 6898, Springer, 2011, 281–296.
+10. T. Nipkow, *Verified efficient enumeration of plane graphs modulo isomorphism*, in: Interactive Theorem Proving (ITP 2011), Lecture Notes in Computer Science 6898, Springer, 2011, 281–296. [doi:10.1007/978-3-642-22863-6_21](https://doi.org/10.1007/978-3-642-22863-6_21).
 
 11. G. Bauer and T. Nipkow, *Flyspeck I: Tame graphs*, Archive of Formal Proofs, 2006. <https://isa-afp.org/entries/Flyspeck-Tame.html>
 
-12. A. Solovyev and T. C. Hales, *Formal verification of nonlinear inequalities with Taylor interval approximations*, NASA Formal Methods 2013, Lecture Notes in Computer Science 7871, Springer, 2013, 383–397.
+12. A. Solovyev and T. C. Hales, *Formal verification of nonlinear inequalities with Taylor interval approximations*, NASA Formal Methods 2013, Lecture Notes in Computer Science 7871, Springer, 2013, 383–397. [doi:10.1007/978-3-642-38088-4_26](https://doi.org/10.1007/978-3-642-38088-4_26).
 
 13. S. Hariharan, C. Birkbeck, S. Lee, H. K. G. Ma, B. Mehta, A. Poiroux and M. Viazovska, *Progress in formalizing sphere packing in dimension 8*, 2026. arXiv:2604.23468.
 
-14. L. de Moura and S. Ullrich, *The Lean 4 theorem prover and programming language*, CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021, 625–635.
+14. L. de Moura and S. Ullrich, *The Lean 4 theorem prover and programming language*, CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021, 625–635. [doi:10.1007/978-3-030-79876-5_37](https://doi.org/10.1007/978-3-030-79876-5_37).
 
-15. The mathlib Community, *The Lean mathematical library*, Proceedings of CPP 2020, ACM, 2020, 367–381.
+15. The mathlib Community, *The Lean mathematical library*, Proceedings of CPP 2020, ACM, 2020, 367–381. [doi:10.1145/3372885.3373824](https://doi.org/10.1145/3372885.3373824).
 
 16. R. Schlafly, *realfp*, <https://github.com/schlafly1/realfp>.
 
-17. R. Schlafly, *The Flyspeck nonlinear inequalities in Lean 4*, 2026, [`doc/inequalities.pdf`](inequalities.pdf) in the repository.
+17. R. Schlafly, *The Flyspeck nonlinear inequalities in Lean 4*, 2026, <https://github.com/schlafly1/kepler/blob/arxiv-v1/doc/inequalities.pdf>.
 
-18. R. Schlafly, *The classification of tame graphs in Lean 4*, 2026, [`doc/tame_graphs.pdf`](tame_graphs.pdf) in the repository.
+18. R. Schlafly, *The classification of tame graphs in Lean 4*, 2026, <https://github.com/schlafly1/kepler/blob/arxiv-v1/doc/tame_graphs.pdf>.
 
-19. R. Schlafly, *The Flyspeck linear programs in Lean 4*, 2026, [`doc/linear_programs.pdf`](linear_programs.pdf) in the repository.
+19. R. Schlafly, *The Flyspeck linear programs in Lean 4*, 2026, <https://github.com/schlafly1/kepler/blob/arxiv-v1/doc/linear_programs.pdf>.
 
-20. Q. Huangfu and J. A. J. Hall, *Parallelizing the dual revised simplex method*, Mathematical Programming Computation 10 (2018), 119–142.
+20. Q. Huangfu and J. A. J. Hall, *Parallelizing the dual revised simplex method*, Mathematical Programming Computation 10 (2018), 119–142. [doi:10.1007/s12532-017-0130-5](https://doi.org/10.1007/s12532-017-0130-5).

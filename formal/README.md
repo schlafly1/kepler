@@ -1,6 +1,6 @@
 # Skeleton of the proof and the classification of tame graphs
 
-A Lean 4 project (Lean 4.36.0, Mathlib v4.36.0) with six libraries.
+A Lean 4 project (Lean 4.37.1, Mathlib v4.37.1) with six libraries.
 
 * `Kepler` states the Kepler conjecture and puts the proof together
   (`Kepler.kepler_conjecture`, `Kepler/Skeleton.lean`). Nothing is marked `sorry`.

@@ -69,7 +69,7 @@ Install Lean's installer:
 
     curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
 
-The Lean version (4.36.0) is selected by `formal/lean-toolchain` and downloaded on first use.
+The Lean version (4.37.1) is selected by `formal/lean-toolchain` and downloaded on first use.
 
 ## Fast
 
@@ -122,7 +122,7 @@ checker. If you do not set it, `verify_fast.sh` probes for a CUDA GPU (`libcuda.
 | `iv-tape` | CPU, C code for the interval evaluations | nothing | 5 h 10 min for the 813 modules alone (measured: 10 Lean processes on 20 cores, 85 CPU-hours, 17 GB; other builds were running, so it is an upper bound). On another machine the full fast build took 7 h 52 min (20-core ARM workstation, `JOBS=6`, before the slow parts were divided) |
 | `iv-gpu` | CUDA GPU | `RealFP.Grid.VPure.gpu_tape_batch_trusted` | 1 h (measured) |
 | `cpu` | CPU, a C checker | nothing | 4.5 h in an earlier run of the separate files |
-| `lean` | CPU, pure Lean | nothing (no C or CUDA kernels when paired with `IV64_BACKEND=pure`) | multi-day (not yet measured end-to-end) |
+| `lean` | CPU, pure Lean | nothing (no C or CUDA kernels when paired with `IV64_BACKEND=pure`) | weeks (not yet measured end-to-end) |
 
 With `iv-gpu` the script builds the inequality modules with a limited number of Lean processes
 at a time, so that the GPU memory is not exhausted by the CUDA contexts of the large splits
@@ -230,7 +230,7 @@ need not be the same as the stored ones; `lp_pack.py` rewrites the modules that 
 Build realfp's search tool, at the commit that `lakefile.toml` names:
 
     git clone https://github.com/schlafly1/realfp
-    (cd realfp && git checkout cea1a2f && grid/build.sh)      # with CUDA if nvcc is on the PATH
+    (cd realfp && git checkout 1ec1e42 && grid/build.sh)      # with CUDA if nvcc is on the PATH
     export REALFP_GRID=$PWD/realfp/grid/build/realfp-grid
 
 Then build with an empty cache:
