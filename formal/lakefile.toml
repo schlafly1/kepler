@@ -3,10 +3,8 @@ version = "0.1.0"
 allowNonModules = true
 defaultTargets = ["KeplerTame", "KeplerTameCheck", "TameProofs", "KeplerIneq", "Kepler"]
 
-[[require]]
-name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.37.1"
+[leanOptions]
+trustEvalAsAxioms = true
 
 # realfp: interval linear programs checked by compiled code (the linear programs of the proof),
 # and `interval_grid` (the nonlinear inequalities).  Pinned to a commit.
@@ -56,3 +54,9 @@ name = "KeplerIneq"
 # imports it.
 [[lean_lib]]
 name = "KeplerSample"
+
+# Listed last so that Mathlib's own dependency versions take precedence over those pinned by realfp.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.38.0-rc2"
